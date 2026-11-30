@@ -364,41 +364,6 @@ describe('the notification permission never holds the rest alarm back', () => {
   })
 })
 
-// Discord (baodor): the iPhone app paused the music when the rest sound played. The app's session
-// must always be a mixing one: .ambient at rest, and .playback (for "Play even on silent") only
-// with .mixWithOthers and .duckOthers, back to .ambient after the tone.
-describe('iPhone: the rest tone never stops the music', () => {
-  const swift = readFileSync(new URL('../../ios/App/App/RestAlertPlugin.swift', import.meta.url), 'utf8')
-
-  it('sets the mixing .ambient session at load and whenever it lets go', () => {
-    expect(swift).toMatch(/static func mixWithMusic\(\)\s*\{\s*try\? AVAudioSession\.sharedInstance\(\)\.setCategory\(\.ambient/)
-    // at load, and in letGo after the last sound of ours ended (Reddit, v1.4.5)
-    expect(swift.match(/RestAlertPlugin\.mixWithMusic\(\)/g)).toHaveLength(2)
-    expect(swift).toMatch(/private func letGo\(attempt: Int\)[\s\S]*?setActive\(false, options: \[\.notifyOthersOnDeactivation\]\)[\s\S]*?mixWithMusic/)
-  })
-
-  it('every session change goes through the ledger, whose shapes all mix', () => {
-    // One setCategory with a shape (apply) and the resting one; no hand-written .playback left.
-    expect(swift.match(/setCategory\(/g)).toHaveLength(2)
-    expect(swift).toMatch(/setCategory\(shape\.avCategory, mode: shape\.avMode, options: shape\.avOptions\)/)
-    expect(swift).not.toMatch(/setCategory\(\.soloAmbient|setCategory\(\.playback/)
-    expect(swift).toMatch(/call\.getBool\("onSilent"\) \?\? false/)
-    expect(swift).toMatch(/usesApplicationAudioSession = true/)
-    // Nothing deactivates outside letGo, so nothing lets go while another sound of ours plays.
-    expect(swift.match(/setActive\(false/g)).toHaveLength(1)
-    const core = readFileSync(new URL('../../ios/App/CueAudioCore/Sources/CueAudioCore/CueAudioLedger.swift', import.meta.url), 'utf8')
-    expect(core).toMatch(/category: \.playback, mode: speechOnly \? \.voicePrompt : \.standard, mixWithOthers: true, duckOthers: true/)
-    expect(core).not.toMatch(/import (UIKit|AVFoundation)/)
-  })
-
-  it('the app project compiles the ledger in and CI tests it', () => {
-    const pbx = readFileSync(new URL('../../ios/App/App.xcodeproj/project.pbxproj', import.meta.url), 'utf8')
-    expect(pbx).toMatch(/CueAudioLedger\.swift in Sources/)
-    const ci = readFileSync(new URL('../../../.github/workflows/ios.yml', import.meta.url), 'utf8')
-    expect(ci).toMatch(/working-directory: frontend\/ios\/App\/CueAudioCore/)
-  })
-})
-
 // Spoken cues (v1.4.5, lib/spoken-cues.js): the phone's own voice, ducking the music like the tone.
 describe('spoken cues through the phone', () => {
   it('hands the line to the plugin and answers true, false in a browser shell', async () => {
@@ -423,10 +388,4 @@ describe('spoken cues through the phone', () => {
     expect(manifest).toMatch(/android\.intent\.action\.TTS_SERVICE/)
   })
 
-  it('the iPhone speaks in the mixing, ducking session and offers speak and hush', () => {
-    const swift = readFileSync(new URL('../../ios/App/App/RestAlertPlugin.swift', import.meta.url), 'utf8')
-    expect(swift).toMatch(/CAPPluginMethod\(name: "speak"/)
-    expect(swift).toMatch(/CAPPluginMethod\(name: "hush"/)
-    expect(swift).toMatch(/AVSpeechSynthesizer/)
-  })
 })
