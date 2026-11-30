@@ -1,0 +1,334 @@
+# The check every change goes through on the android-only branch: pull requests,
+# pushes to android-only, and manual runs. One workflow, one result: the last job,
+# `tests-ok`, is the one to mark as required in a ruleset. It is green when every job
+# that had something to check passed; jobs with nothing to check (a docs-only change)
+# are skipped, not red, so a required check never hangs waiting for a run that a path
+# filter swallowed.
+#
+# This is the Android-only fork: there is no server, no web app, no iOS, no MCP
+# server and no Docker images any more, so the api, mcp and images jobs from upstream
+# are gone. What remains is the phone app and the data it ships with.
+#
+# What runs is decided per job by the `changes` job (dorny/paths-filter), not by a workflow
+# level `paths:`. That way the workflow always reports, and a change to catalogue/ alone
+# does not spend four minutes building the frontend.
+#
+# The phone app still imports the shared Coach core that upstream stores under
+# api/coach/core (frontend/src/lib/coach-local.js, streak.js, routine-library.js, ...),
+# so those paths trigger the frontend and android jobs. api/ holds nothing else.
+#
+# Every run writes its numbers (tests and coverage per app area, slowest tests, runtime) to the
+# job summary through scripts/ci/test-report.mjs and keeps them as the `test-stats` artifact.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [android-only]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per PR or branch; a newer push makes the older run pointless.
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 26
+  FORCE_COLOR: '1'
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      frontend: ${{ steps.f.outputs.frontend == 'true' || github.event_name == 'workflow_dispatch' }}
+      android: ${{ steps.f.outputs.android == 'true' || github.event_name == 'workflow_dispatch' }}
+      catalogue: ${{ steps.f.outputs.catalogue == 'true' || github.event_name == 'workflow_dispatch' }}
+      routines: ${{ steps.f.outputs.routines == 'true' || github.event_name == 'workflow_dispatch' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: f
+        with:
+          # A push compares with the commit before it (its own branch), not with main.
+          base: ${{ github.event_name == 'push' && github.ref_name || '' }}
+          filters: |
+            frontend:
+              - '.github/workflows/test.yml'
+              - 'scripts/ci/**'
+              - 'frontend/src/**'
+              - 'frontend/public/**'
+              - 'frontend/scripts/**'
+              - 'frontend/index.html'
+              - 'frontend/vite.config.js'
+              - 'frontend/package*.json'
+              # The phone build and the Coach import the api's shared core.
+              - 'api/coach/core/**'
+              - 'api/coach/prompts/**'
+              - 'api/test/fixtures/**'
+              - 'catalogue/**'
+              - 'scripts/build-coach-*.mjs'
+            android:
+              - '.github/workflows/test.yml'
+              - 'frontend/android/**'
+              - 'frontend/package*.json'
+              - 'frontend/capacitor.config.json'
+              - 'frontend/scripts/check-mobile-bundle.mjs'
+              - 'frontend/scripts/check-app-media.mjs'
+              - 'scripts/android/**'
+              - 'scripts/catalogue/stage-media.mjs'
+              - 'api/coach/core/**'
+              - 'api/coach/prompts/**'
+            catalogue:
+              - '.github/workflows/test.yml'
+              - 'catalogue/**'
+              - 'scripts/catalogue/**'
+              - 'frontend/src/lib/exercises-data.js'
+              - 'frontend/src/instr/**'
+              - 'frontend/src/exercise-names/**'
+              - 'frontend/src/exercise-desc/**'
+            routines:
+              - '.github/workflows/test.yml'
+              - 'routines/**'
+              - 'scripts/routines/**'
+              - 'catalogue/exercises/**'
+              - 'api/coach/core/starter-plans.js'
+              - 'api/coach/core/routine-library.js'
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      # --ignore-scripts: nothing the tests or the web build need runs an install script.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: frontend
+      # Unit + component suite with v8 coverage and a JSON report for the stats step. No
+      # retries: a test that only passes the second time is a bug.
+      - name: Unit and component tests
+        working-directory: frontend
+        run: >
+          npx vitest run
+          --reporter=default --reporter=json --outputFile.json=test-results.json
+          --reporter=junit --outputFile.junit=junit.xml
+          --coverage --coverage.provider=v8 --coverage.include='src/**'
+          --coverage.reporter=json-summary --coverage.reporter=text-summary
+      # A broken import or bad JSX fails the build long before any test covers it.
+      - name: Web build
+        run: npm run build
+        working-directory: frontend
+      # The seasonal QA date hook (src/lib/season-clock.js) must be compiled out of a real build.
+      - name: No seasonal date hook in the build
+        run: node scripts/check-season-clock.mjs dist
+        working-directory: frontend
+      - name: Bundle size
+        run: node scripts/bundle-size.mjs --out bundle-size.json
+        working-directory: frontend
+      - name: Locale packs are in sync
+        run: node scripts/check-locales.mjs
+        working-directory: frontend
+      # check-locales compares the packs to each other, so a key missing from ALL of them is
+      # invisible to it. This walks src/ instead. Report-only (a known backlog of demo strings).
+      - name: Untranslated strings in src (report only)
+        run: node scripts/check-source-strings.mjs
+        working-directory: frontend
+      # The fatigue model must never read higher after a rest day than before it.
+      # Property probe over ~108k comparisons; too slow for the unit suite, cheap here.
+      - name: Fatigue model property probe
+        run: npm run test:fatigue-probe
+        working-directory: frontend
+      - name: Stats
+        if: always()
+        run: >
+          node scripts/ci/test-report.mjs --label Frontend --root frontend
+          --vitest frontend/test-results.json --coverage frontend/coverage/coverage-summary.json
+          --bundle frontend/bundle-size.json --out stats/frontend.json
+      # Tests without an assertion, duplicated tests, tests that read source text: report only.
+      - name: Test audit
+        if: always()
+        run: node scripts/ci/test-audit.mjs frontend/src frontend/scripts > /dev/null
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: stats-frontend
+          path: |
+            stats/frontend.json
+            frontend/junit.xml
+          retention-days: 30
+          if-no-files-found: ignore
+
+  catalogue:
+    needs: changes
+    if: needs.changes.outputs.catalogue == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Validate the catalogue
+        run: node scripts/catalogue/validate.mjs
+      - name: Generated files are up to date
+        run: node scripts/catalogue/build.mjs --check
+      - name: Media stay within 180 px (licence)
+        run: node scripts/catalogue/check-media.mjs
+      - name: The community library blocks every catalogue file (licence, by checksum)
+        run: node scripts/catalogue/media-hashes.mjs --check
+
+  # The community routines: every file checked the way the submit service checks a
+  # submission, the routines built once, and the tests of the build and filters.
+  # Seconds, no npm install.
+  routines:
+    needs: changes
+    if: needs.changes.outputs.routines == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Validate the routines
+        run: node scripts/routines/validate.mjs
+      - name: Build the routines site
+        run: node scripts/routines/build.mjs --out "$RUNNER_TEMP/routines"
+      - name: Routines tests (validator, build, filters, submit service)
+        run: node --test scripts/routines/routines.test.mjs
+
+  # The Android app compiles, its JVM unit tests pass, and the phone bundle inside it is the
+  # mobile flavour (check-mobile-bundle runs inside build:mobile). Debug and unsigned: signing
+  # is the release machine's job (scripts/android/build-release.sh).
+  android:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          # Only main and android-only write the Gradle cache; other branches and PRs read it.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/android-only' }}
+          add-job-summary: on-failure
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: frontend
+      - name: Phone bundle + cap sync
+        run: npm run build:mobile
+        working-directory: frontend
+      # The Wear OS watch app too (wear/, docs/WEAR_OS.md): its JVM tests (the sync protocol, the
+      # codec contract with the phone, the redesign's rules) and a release compile.
+      - name: JVM unit tests, sideload APK, play flavour compiles, F-Droid APK, openGym Offline APK, Wear OS
+        working-directory: frontend/android
+        run: ./gradlew --no-daemon testSideloadDebugUnitTest assembleSideloadDebug compilePlayDebugJavaWithJavac assembleFdroidRelease assembleOfflineDebug :wear:testDebugUnitTest :wear:compileReleaseKotlin
+      # The build F-Droid makes from this source (unsigned here, as on F-Droid's server): nothing
+      # from Google Play services, Firebase or ML Kit in it.
+      - name: F-Droid build is free of Google Play services
+        run: scripts/android/check-fdroid.sh
+      # openGym Offline (flavour "offline"): no INTERNET permission, no network SDK, no Google.
+      - name: openGym Offline has no network
+        run: scripts/android/check-offline.sh
+      # For trying it on a phone: a debug build (its own package, ch.duartesantos.opengym.offline.test),
+      # with the repository's 180 px animations only, kept a week.
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: opengym-offline-debug-apk
+          path: frontend/android/app/build/outputs/apk/offline/debug/*.apk
+          retention-days: 7
+          if-no-files-found: error
+      - name: Stats
+        if: always()
+        working-directory: frontend/android
+        run: |
+          {
+            echo "### Android"
+            for a in app/build/outputs/apk/sideload/debug/*.apk; do
+              [ -f "$a" ] && echo "- debug sideload APK: $(numfmt --to=iec "$(stat -c %s "$a")") ($(basename "$a"))"
+            done
+            for a in app/build/outputs/apk/fdroid/release/*.apk; do
+              [ -f "$a" ] && echo "- F-Droid APK (unsigned): $(numfmt --to=iec "$(stat -c %s "$a")") ($(basename "$a"))"
+            done
+            for a in app/build/outputs/apk/offline/debug/*.apk; do
+              [ -f "$a" ] && echo "- openGym Offline debug APK: $(numfmt --to=iec "$(stat -c %s "$a")") ($(basename "$a"))"
+            done
+            cat app/build/test-results/testSideloadDebugUnitTest/*.xml wear/build/test-results/testDebugUnitTest/*.xml 2>/dev/null \
+              | grep -o '<testsuite [^>]*' | sed -E 's/.*name="([^"]*)".*tests="([0-9]+)".*failures="([0-9]+)".*/- JVM: \1: \2 tests, \3 failed/' || true
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # One summary of the numbers of every suite that ran.
+  report:
+    needs: [frontend]
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: stats-*
+          merge-multiple: true
+          path: dl
+      - name: Test report
+        run: |
+          set -- $(find dl -name '*.json' | sort)
+          if [ $# -eq 0 ]; then echo "Nothing was tested in this run (no matching changes)." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          node scripts/ci/test-report.mjs --combine "$@" --out combined.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: test-stats
+          path: combined.json
+          retention-days: 90
+          if-no-files-found: ignore
+
+  # The single required check. Green when every job that ran passed and the others were
+  # skipped because nothing they check changed.
+  tests-ok:
+    needs: [changes, frontend, catalogue, routines, android]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every job passed or had nothing to check
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | node -e '
+            const n = JSON.parse(require("fs").readFileSync(0, "utf8"))
+            for (const [k, v] of Object.entries(n)) console.log(k.padEnd(10), v.result)
+            const bad = Object.entries(n).filter(([, v]) => !["success", "skipped"].includes(v.result))
+            if (bad.length) { console.log("::error::" + bad.map(([k, v]) => k + ": " + v.result).join(", ")); process.exit(1) }'
