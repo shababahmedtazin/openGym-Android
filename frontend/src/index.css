@@ -1,69 +1,78 @@
 /* ============================================================================
-   openGym — design system
+   openGym — design system (UI revamp, Phase 1)
    ----------------------------------------------------------------------------
-   Rebuilt around four rules, each aimed at a specific "generated" tell in the
-   previous sheet:
+   Five fixed themes, no accents, no custom colours. A theme is a complete,
+   pre-verified scheme: every text pair in it clears WCAG AA (4.5:1 body,
+   3:1 large text and UI), body text targets 7:1. The ratios are measured,
+   not eyeballed, and enforced by frontend/src/lib/theme-contrast.test.js —
+   if a token changes and a pair drops under the bar, CI goes red.
 
-   1. ONE TYPE SCALE, MOSTLY REGULAR WEIGHT. The old sheet set font-weight 700/800
-      on nearly every element, which flattens hierarchy — when everything shouts,
-      position is the only cue left. Here weight carries meaning: 600 for a title,
-      400 for its content, and size does the rest.
-   2. A NEUTRAL SURFACE RAMP. Cards are near-neutral greys a few points apart, not
-      saturated blue-greys. Colour is spent only on the accent and on status.
-   3. HAIRLINES, NOT BORDERS. Separators are sub-pixel and inset past the icon
-      rail, so a list reads as one object instead of a stack of outlined boxes.
-   4. MOTION THAT ACKNOWLEDGES, NOT ANIMATES. Presses scale ~2%, transitions run
-      140–220ms on an ease-out curve. Nothing bounces or slides for decoration.
+   Themes (data-theme on <html>): super (default, pure black), fiery,
+   summer, olive, sage (the only light theme). Old values dark/light and
+   every data-accent are gone; a stored 'dark' falls back to :root (super),
+   a stored 'light' is migrated to sage by lib/themes.js.
+
+   Shape language: 2px solid borders on cards and primary buttons, 0 blur,
+   14px card radius, pill primary buttons, uppercase 11px micro-labels.
    ========================================================================== */
 
 /* ---------------------------------------------------------------- tokens -- */
 :root {
-  /* surfaces — dark is the default */
-  --bg:        #000000;
-  --bg-el:     #0e0e10;   /* elevated backdrop (sheets, bars) */
-  --surface:   #1c1c1e;   /* card / grouped-list fill */
-  --surface-2: #2c2c2e;   /* pressed + nested fill */
-  --surface-3: #3a3a3c;   /* controls (segmented track, switch off) */
-  /* Things that float over the page (the tour bubble, a dialog, the rest timer, a chart's tooltip,
-     the back-to-top button): one step lighter than a card and edged with a hairline of light, so
-     in the dark theme they read as lifted rather than as one more card under a shadow you cannot
-     see on black (redesign 1.4.5, P11). In the light theme white with the shadow does that. */
-  --surface-raised: #2c2c2e;
+  --bg: #000000;
+  --bg-el: #0D0D0D;
+  --surface: #0D0D0D;
+  --surface-2: #1A1A1A;
+  --surface-3: #262626;
+  --surface-raised: #1A1A1A;
   --raised-line: rgba(255,255,255,.09);
-
-  /* text */
-  --label:     #ffffff;
-  --label-2:   rgba(235,235,245,.60);
-  --label-3:   rgba(235,235,245,.32);
-  --label-4:   rgba(235,235,245,.18);
-  --label-dim: rgba(235,235,245,.55);   /* .50 was 4.1:1 on a dialog's #2c2c2e; .55 is 4.7:1 there */
-
-  /* lines */
-  --sep:       rgba(84,84,88,.60);
-  --sep-op:    rgba(84,84,88,.34);   /* for edges sitting over blur */
-  --hair:      .5px;
-
-  /* system palette (iOS dark values) */
-  --blue:#0a84ff; --green:#30d158; --red:#ff453a; --orange:#ff9f0a;
-  --yellow:#ffd60a; --teal:#40c8e0; --indigo:#5e5ce6; --pink:#ff375f;
-  --purple:#bf5af2; --mint:#63e6e2; --brown:#ac8e68; --grey:#8e8e93;
-
-  /* accent (per-account, synced) */
-  --acc:  var(--green);
-  --acc-2:#248a3d;
-  --on-acc:#000000;
+  --label: #FFFFFF;
+  --label-2: #E8E8E8;
+  --label-3: #9A9A9A;
+  --label-4: #9A9A9A;
+  --label-dim: #E8E8E8;
+  --sep: #2E2E2E;
+  --sep-op: rgba(255,255,255,.25);
+  --hair: .5px;
+  --blue: #00E5FF;
+  --green: #7CFF00;
+  --red: #FF3B30;
+  --orange: #FF6B00;
+  --yellow: #FFD400;
+  --teal: #00E5FF;
+  --indigo: #FFD400;
+  --pink: #FF3B30;
+  --purple: #FF6B00;
+  --mint: #00E5FF;
+  --brown: #DCA15D;
+  --grey: #9A9A9A;
+  --acc: #FFD400;
+  --acc-2: #00E5FF;
+  --on-acc: #000000;
   --acc-soft: color-mix(in srgb, var(--acc) 16%, transparent);
   --acc-line: color-mix(in srgb, var(--acc) 38%, transparent);
-  /* The accent as text, an icon or a focus ring: the accent itself in the dark theme. In the light
-     theme the presets' fills (#34c759 green, #ff9500 orange, #ffcc00 yellow) are 2:1 on the page,
-     so every accent-coloured word (Add set, Next, the progression line, links) takes a darker
-     shade of the same hue that reaches 4.5:1 (design review 1.4.5). Fills keep --acc. */
-  --acc-ink: var(--acc);
+  --acc-ink: #FFD400;
+  --acc-edge: transparent;
+  --on-green: #000000;
+  --knob-ring: rgba(0,0,0,.28);
+  --green-ink: #7CFF00;
+  --red-ink: #FF3B30;
+  --orange-ink: #FF6B00;
+  --teal-ink: #00E5FF;
+  --blue-ink: #00E5FF;
+  --gold-ink: #FFD400;
+  --win-ink: #7CFF00;
+  --streak-ink: #FF6B00;
+  --frost: #00E5FF;
+  --frost-soft: rgba(0,229,255,.16);
+  --flame-soft: rgba(255,107,0,.14);
+  --flame-glow: rgba(255,107,0,.3);
+  --deco-1: #FFD400;
+  --deco-2: #00E5FF;
 
   /* geometry */
   --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px; --r-card:14px;
   --pad:16px;
-  --icon-stroke:1.7;
+  --icon-stroke:2.5;
 
   /* type scale (redesign 1.4.5, P1): the iPhone's text styles, in rem so a browser's text size
      and zoom scale the words and the layout around them together. Every text size in the sheets
@@ -112,77 +121,263 @@
   --conn:0px;
 }
 
-:root[data-theme="light"] {
-  --bg:        #f2f2f7;
-  --bg-el:     #f7f7fa;
-  --surface:   #ffffff;
-  --surface-2: #ececef;
-  --surface-3: #e3e3e8;
-  --surface-raised: #ffffff;
-  --raised-line: rgba(60,60,67,.10);
-
-  --label:     #000000;
-  /* .75, not the system's .60: at .60 the secondary text was 3.5:1 on a white card and 3.2:1 on
-     the grey page, under the 4.5:1 that 13-15px text needs. .75 is 5.2:1 and 4.9:1, still
-     plainly the second voice next to the black (design review 1.4.5). */
-  --label-2:   rgba(60,60,67,.75);
-  --label-3:   rgba(60,60,67,.30);
-  --label-4:   rgba(60,60,67,.16);
-  --label-dim: var(--label-2);
-
-  --sep:       rgba(60,60,67,.29);
-  --sep-op:    rgba(60,60,67,.20);
-
-  --blue:#007aff; --green:#34c759; --red:#ff3b30; --orange:#ff9500;
-  --yellow:#ffcc00; --teal:#30b0c7; --indigo:#5856d6; --pink:#ff2d55;
-  --purple:#af52de; --mint:#00c7be; --brown:#a2845e; --grey:#8e8e93;
-  --acc-2:#248a3d;
-  --on-acc:#ffffff;
+/* Super Contrast — the default theme. Pure black page, white ink (21:1), volt accent (14.7:1 as text, 14.7:1 black-on-volt for buttons). */
+:root[data-theme="super"] {
+  --bg:#000000;
+  --bg-el:#0D0D0D;
+  --surface:#0D0D0D;
+  --surface-2:#1A1A1A;
+  --surface-3:#262626;
+  --surface-raised:#1A1A1A;
+  --raised-line:rgba(255,255,255,.09);
+  --label:#FFFFFF;
+  --label-2:#E8E8E8;
+  --label-3:#9A9A9A;
+  --label-4:#9A9A9A;
+  --label-dim:#E8E8E8;
+  --sep:#2E2E2E;
+  --sep-op:rgba(255,255,255,.25);
+  --hair:.5px;
+  --blue:#00E5FF;
+  --green:#7CFF00;
+  --red:#FF3B30;
+  --orange:#FF6B00;
+  --yellow:#FFD400;
+  --teal:#00E5FF;
+  --indigo:#FFD400;
+  --pink:#FF3B30;
+  --purple:#FF6B00;
+  --mint:#00E5FF;
+  --brown:#DCA15D;
+  --grey:#9A9A9A;
+  --acc:#FFD400;
+  --acc-2:#00E5FF;
+  --on-acc:#000000;
+  --acc-soft:color-mix(in srgb, var(--acc) 16%, transparent);
+  --acc-line:color-mix(in srgb, var(--acc) 38%, transparent);
+  --acc-ink:#FFD400;
+  --acc-edge:transparent;
+  --on-green:#000000;
+  --knob-ring:rgba(0,0,0,.28);
+  --green-ink:#7CFF00;
+  --red-ink:#FF3B30;
+  --orange-ink:#FF6B00;
+  --teal-ink:#00E5FF;
+  --blue-ink:#00E5FF;
+  --gold-ink:#FFD400;
+  --win-ink:#7CFF00;
+  --streak-ink:#FF6B00;
+  --frost:#00E5FF;
+  --frost-soft:rgba(0,229,255,.16);
+  --flame-soft:rgba(255,107,0,.14);
+  --flame-glow:rgba(255,107,0,.3);
+  --deco-1:#FFD400;
+  --deco-2:#00E5FF;
 }
 
-/* The brand's own green, the logo's #a3e635 (1.4.5, the default for a new profile). Far lighter than
-   the system colours, so everything filled with it carries the brand's near-black (#0c0e12, 12.8:1)
-   and a switch's white knob gets its hairline ring. With this accent the status green (a done day,
-   a tick, the green settings tiles) is the same green, so the screen shows one green, not two; a
-   glyph on a green tile turns dark with it (--on-green, below). In the light theme the fill steps to
-   #84cc16, the next shade of the same lime, which still reads on white, and text takes #4a7a0e
-   (4.6:1 on the page, 5.2:1 on a card). */
-:root[data-accent="brand"] { --acc:#a3e635; --acc-2:#84cc16; --on-acc:#0c0e12; --knob-ring:rgba(0,0,0,.28); --green:#a3e635; --on-green:#0c0e12 }
-:root[data-theme="light"][data-accent="brand"] { --acc:#84cc16; --acc-2:#65a30d; --green:#84cc16; --green-ink:#4a7a0e; --win-ink:#4a7a0e }
-/* the other accents: Apple's system colours, so a recolour never looks off-system */
-:root[data-accent="lime"]  { --acc:var(--green);  --acc-2:#248a3d; --on-acc:#000 }
-:root[data-accent="sky"]   { --acc:var(--blue);   --acc-2:#0060df; --on-acc:#fff }
-:root[data-accent="orange"]{ --acc:var(--orange); --acc-2:#c76b00; --on-acc:#000 }
-:root[data-accent="violet"]{ --acc:var(--purple); --acc-2:#8944ab; --on-acc:#fff }
-:root[data-accent="pink"]  { --acc:var(--pink);   --acc-2:#d70036; --on-acc:#fff }
-:root[data-accent="red"]   { --acc:var(--red);    --acc-2:#d70015; --on-acc:#fff }
-:root[data-accent="teal"]  { --acc:var(--teal);   --acc-2:#0071a4; --on-acc:#000 }
-:root[data-accent="gold"]  { --acc:var(--yellow); --acc-2:#b25000; --on-acc:#000; --knob-ring:rgba(0,0,0,.28) }
-/* --acc-ink in the light theme, per preset: 4.5:1 or better on both --bg (#f2f2f7) and white. A
-   colour of the user's own gets its --acc-ink inline from lib/accent.js (inkIn), to the same 4.5:1
-   in both themes (redesign 1.4.5, P12). */
-:root[data-theme="light"][data-accent="brand"] { --acc-ink:#4a7a0e }
-:root[data-theme="light"][data-accent="lime"]  { --acc-ink:#1a7f37 }
-:root[data-theme="light"][data-accent="sky"]   { --acc-ink:#0062cc }
-:root[data-theme="light"][data-accent="orange"]{ --acc-ink:#a85200 }
-:root[data-theme="light"][data-accent="violet"]{ --acc-ink:#8944ab }
-:root[data-theme="light"][data-accent="pink"]  { --acc-ink:#d70036 }
-:root[data-theme="light"][data-accent="red"]   { --acc-ink:#d70015 }
-:root[data-theme="light"][data-accent="teal"]  { --acc-ink:#0071a4 }
-:root[data-theme="light"][data-accent="gold"]  { --acc-ink:#8f5e00 }
-/* Label colour on a filled accent button is picked per accent by measured contrast,
-   not by taste. Button text is 17px/600, so the AA bar is 3:1 (large text). White on
-   the light-theme green is 2.22:1 and on teal 2.57:1 — both fail, and green is the
-   DEFAULT accent, so every primary button in light mode was failing. Black scores
-   9.46 / 8.16 there. Blue, purple, pink and red keep white (3.5–4.1:1), which both
-   passes and matches the platform convention. */
-:root[data-theme="light"][data-accent="lime"],
-:root[data-theme="light"][data-accent="teal"]  { --on-acc:#000 }
-:root[data-theme="light"][data-accent="brand"] { --on-acc:#0c0e12 }
-:root[data-theme="light"][data-accent="sky"],
-:root[data-theme="light"][data-accent="violet"],
-:root[data-theme="light"][data-accent="pink"],
-:root[data-theme="light"][data-accent="red"]   { --on-acc:#fff }
+/* Blush Sage — the only light theme. Body text is black (16.7:1 on blush), not slate (6.0:1), so small copy stays AAA. Pink and sage-green are --deco-1/--deco-2 only: they never carry slate text (4.1:1, fails AA) and take black text where used. */
+:root[data-theme="sage"] {
+  --bg:#F7E1D6;
+  --bg-el:#FFFFFF;
+  --surface:#FFFFFF;
+  --surface-2:#DEDBD2;
+  --surface-3:#EFE9E2;
+  --surface-raised:#FFFFFF;
+  --raised-line:rgba(73,87,88,.10);
+  --label:#000000;
+  --label-2:#495758;
+  --label-3:#495758;
+  --label-4:#495758;
+  --label-dim:#495758;
+  --sep:rgba(73,87,88,.30);
+  --sep-op:rgba(73,87,88,.20);
+  --blue:#495758;
+  --green:#273617;
+  --red:#780001;
+  --orange:#8A4E1B;
+  --yellow:#8A4E1B;
+  --teal:#495758;
+  --indigo:#495758;
+  --pink:#780001;
+  --purple:#8A4E1B;
+  --mint:#495758;
+  --brown:#8A4E1B;
+  --grey:#5A6B6D;
+  --acc:#495758;
+  --acc-2:#273617;
+  --on-acc:#FFFFFF;
+  --acc-ink:#495758;
+  --acc-edge:transparent;
+  --on-green:#FFFFFF;
+  --green-ink:#273617;
+  --red-ink:#780001;
+  --orange-ink:#8A4E1B;
+  --teal-ink:#495758;
+  --blue-ink:#495758;
+  --gold-ink:#8A4E1B;
+  --win-ink:#273617;
+  --streak-ink:#8A4E1B;
+  --frost:#495758;
+  --frost-soft:rgba(73,87,88,.16);
+  --flame-soft:rgba(138,78,27,.14);
+  --flame-glow:rgba(138,78,27,.3);
+  --deco-1:#EDB0B8;
+  --deco-2:#B1C4B1;
+}
+
+/* Fiery Ocean — deep navy page, cream ink (12.4:1), maroon surfaces, red accent. Steel blue #669BBB is 4.6:1 on navy, so body-adjacent text uses the lighter #8FB8D4 (6.6:1). */
+:root[data-theme="fiery"] {
+  --bg:#002F49;
+  --bg-el:#0A2A3D;
+  --surface:#780001;
+  --surface-2:#0A2A3D;
+  --surface-3:#14344A;
+  --surface-raised:#780001;
+  --raised-line:rgba(254,240,213,.12);
+  --label:#FEF0D5;
+  --label-2:#FEF0D5;
+  --label-3:#8FB8D4;
+  --label-4:#8FB8D4;
+  --label-dim:#FEF0D5;
+  --sep:rgba(254,240,213,.25);
+  --sep-op:rgba(254,240,213,.18);
+  --blue:#8FB8D4;
+  --green:#7CFF00;
+  --red:#FF7A6E;
+  --orange:#FFB703;
+  --yellow:#FFB703;
+  --teal:#8FB8D4;
+  --indigo:#FFB703;
+  --pink:#FF7A6E;
+  --purple:#FFB703;
+  --mint:#8FB8D4;
+  --brown:#DCA15D;
+  --grey:#8FB8D4;
+  --acc:#C1121F;
+  --acc-2:#FEF0D5;
+  --on-acc:#FEF0D5;
+  --acc-ink:#FEF0D5;
+  --acc-edge:#FEF0D5;
+  --on-green:#000000;
+  --green-ink:#7CFF00;
+  --red-ink:#FF7A6E;
+  --orange-ink:#FFB703;
+  --teal-ink:#8FB8D4;
+  --blue-ink:#8FB8D4;
+  --gold-ink:#FFB703;
+  --win-ink:#7CFF00;
+  --streak-ink:#FFB703;
+  --frost:#8FB8D4;
+  --frost-soft:rgba(143,184,212,.16);
+  --flame-soft:rgba(255,183,3,.14);
+  --flame-glow:rgba(255,183,3,.3);
+  --deco-1:#C1121F;
+  --deco-2:#669BBB;
+}
+
+/* Refreshing Summer — deep navy page, white ink, amber accent (7.9:1). Never white text on teal #219EBC (3.1:1): teal fills take black text. */
+:root[data-theme="summer"] {
+  --bg:#023047;
+  --bg-el:#0A3A52;
+  --surface:#0A3A52;
+  --surface-2:#0F4A66;
+  --surface-3:#124A66;
+  --surface-raised:#0A3A52;
+  --raised-line:rgba(142,202,230,.12);
+  --label:#FFFFFF;
+  --label-2:#8ECAE6;
+  --label-3:#8ECAE6;
+  --label-4:#8ECAE6;
+  --label-dim:#8ECAE6;
+  --sep:rgba(142,202,230,.30);
+  --sep-op:rgba(142,202,230,.20);
+  --blue:#8ECAE6;
+  --green:#7CFF00;
+  --red:#FF7A6E;
+  --orange:#FB8500;
+  --yellow:#FFB703;
+  --teal:#219EBC;
+  --indigo:#FFB703;
+  --pink:#FF7A6E;
+  --purple:#FB8500;
+  --mint:#8ECAE6;
+  --brown:#DCA15D;
+  --grey:#8ECAE6;
+  --acc:#FFB703;
+  --acc-2:#FB8500;
+  --on-acc:#023047;
+  --acc-ink:#FFB703;
+  --acc-edge:transparent;
+  --on-green:#000000;
+  --green-ink:#7CFF00;
+  --red-ink:#FF7A6E;
+  --orange-ink:#FB8500;
+  --teal-ink:#8ECAE6;
+  --blue-ink:#8ECAE6;
+  --gold-ink:#FFB703;
+  --win-ink:#7CFF00;
+  --streak-ink:#FB8500;
+  --frost:#8ECAE6;
+  --frost-soft:rgba(142,202,230,.16);
+  --flame-soft:rgba(251,133,0,.14);
+  --flame-glow:rgba(251,133,0,.3);
+  --deco-1:#FFB703;
+  --deco-2:#8ECAE6;
+}
+
+/* Olive Garden Feast — dark-olive page, cream ink (12.3:1), tan accent (5.7:1). Brown #BC6C25 is 3.8:1 on cream and is graphics/large-text only, never body text. */
+:root[data-theme="olive"] {
+  --bg:#273617;
+  --bg-el:#2E4018;
+  --surface:#2E4018;
+  --surface-2:#2E3B1A;
+  --surface-3:#36441F;
+  --surface-raised:#2E3B1A;
+  --raised-line:rgba(254,250,223,.12);
+  --label:#FEFADF;
+  --label-2:#FEFADF;
+  --label-3:#DCA15D;
+  --label-4:#DCA15D;
+  --label-dim:#FEFADF;
+  --sep:rgba(254,250,223,.25);
+  --sep-op:rgba(254,250,223,.18);
+  --blue:#DCA15D;
+  --green:#7CFF00;
+  --red:#FF8A7A;
+  --orange:#FB8500;
+  --yellow:#FFB703;
+  --teal:#DCA15D;
+  --indigo:#FFB703;
+  --pink:#FF8A7A;
+  --purple:#FB8500;
+  --mint:#DCA15D;
+  --brown:#BC6C25;
+  --grey:#DCA15D;
+  --acc:#DCA15D;
+  --acc-2:#FEFADF;
+  --on-acc:#273617;
+  --acc-ink:#DCA15D;
+  --acc-edge:transparent;
+  --on-green:#000000;
+  --green-ink:#7CFF00;
+  --red-ink:#FF8A7A;
+  --orange-ink:#FB8500;
+  --teal-ink:#DCA15D;
+  --blue-ink:#DCA15D;
+  --gold-ink:#DCA15D;
+  --win-ink:#7CFF00;
+  --streak-ink:#DCA15D;
+  --frost:#DCA15D;
+  --frost-soft:rgba(220,161,93,.16);
+  --flame-soft:rgba(251,133,0,.14);
+  --flame-glow:rgba(251,133,0,.3);
+  --deco-1:#DCA15D;
+  --deco-2:#5F6C37;
+}
+
+/* No accents any more: the five themes above are complete schemes. The old
+   data-accent blocks, the custom-hex accent and the seasonal themes are deleted;
+   lib/themes.js owns the theme list and lib/theme-contrast.test.js enforces it. */
 /* Selected text and the text caret wear the accent too (#980), in both themes. The highlight is the
    38 % accent line, so the text on it stays the text colour and reads in light and dark alike;
    old Safari without color-mix() gets --acc-line's own stand-in (the @supports block below). The
@@ -191,39 +386,23 @@
 :root{caret-color:var(--acc-ink)}
 input,textarea,[contenteditable]{caret-color:var(--acc-ink)}
 
-/* Increase Contrast (iOS, macOS) and the other platforms' high-contrast settings. Apple's HIG
-   asks custom colours to supply a "significantly more differentiated increased contrast option";
-   the system colours below are the increased-contrast values from its colour table. Secondary
-   text and hairlines get firmer too, since those are what fade first. The brighter dark-theme
-   accents fall under 3:1 with white on a filled button (blue 2.2:1, red 2.9:1), so every accent
-   takes black text there; the darker light-theme ones keep the inks chosen above. */
+
+/* Increase Contrast: firm the secondary text and hairlines in every theme. No colour
+   is reintroduced here — the themes already clear the bars (theme-contrast.test.js). */
 @media (prefers-contrast: more){
   :root{
-    --blue:#5cb8ff; --green:#4ad968; --red:#ff6165; --orange:#ffa056;
-    --yellow:#fedf43; --teal:#3bddec; --indigo:#a7aaff; --pink:#ff8ac4;
-    --purple:#ea8dff; --mint:#54dfcb; --brown:#dba679; --grey:#aeaeb2;
-    --label-2:rgba(235,235,245,.78); --label-3:rgba(235,235,245,.55); --label-4:rgba(235,235,245,.36);
-    --label-dim:rgba(235,235,245,.66);
-    --sep:rgba(84,84,88,.95); --sep-op:rgba(84,84,88,.8);
-  }
-  :root:not([data-theme="light"]){ --on-acc:#000 }
-  :root[data-theme="light"]{
-    --blue:#1e6ef4; --green:#008932; --red:#e9152d; --orange:#c55300;
-    --yellow:#a16a00; --teal:#008198; --indigo:#564ade; --pink:#e7124d;
-    --purple:#b02fc2; --mint:#008575; --brown:#956d51; --grey:#6c6c70;
-    --label-2:rgba(60,60,67,.82); --label-3:rgba(60,60,67,.6); --label-4:rgba(60,60,67,.4);
+    --label-3:var(--label-2); --label-4:var(--label-2);
     --label-dim:var(--label-2);
-    --sep:rgba(60,60,67,.6); --sep-op:rgba(60,60,67,.5);
+    --sep:color-mix(in srgb, var(--label) 60%, transparent);
+    --sep-op:color-mix(in srgb, var(--label) 50%, transparent);
   }
-  /* The brand's green keeps its own shades; its words go one step deeper (7:1 on white). */
-  :root[data-theme="light"][data-accent="brand"]{ --green-ink:#3f6212; --acc-ink:#3f6212; --win-ink:#3f6212 }
 }
 
 /* ---------------------------------------------------------------- reset -- */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* Native controls (date and time pickers, scrollbars) follow the theme instead of drawing light on dark. */
 :root{color-scheme:dark}
-:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="sage"]{color-scheme:light}
 html{
   /* 100%, not 16px: the reader's own text size is the root every rem in the type scale grows from (P1). */
   font-size:100%;background:var(--bg);overscroll-behavior:none;overflow-x:clip;
@@ -387,13 +566,13 @@ button.conn:active{filter:brightness(1.12)}
 .conn-bar.quiet .conn .icn{font-size:var(--fs-footnote);color:var(--label-3)}
 .conn-bar.quiet .conn-a{padding:2px 9px;font-size:var(--fs-caption);color:var(--acc-ink);background:var(--acc-soft)}
 /* light: the green ink on its own 16% tint was 4.1:1; a shade darker is 5.7:1 */
-:root[data-theme="light"] .conn-bar.quiet .conn-a{color:color-mix(in srgb,var(--acc-ink) 80%,#000)}
-@supports not (color: color-mix(in srgb, red 50%, blue)){:root[data-theme="light"] .conn-bar.quiet .conn-a{color:var(--acc-ink)}}
+:root[data-theme="sage"] .conn-bar.quiet .conn-a{color:color-mix(in srgb,var(--acc-ink) 80%,#000)}
+@supports not (color: color-mix(in srgb, red 50%, blue)){:root[data-theme="sage"] .conn-bar.quiet .conn-a{color:var(--acc-ink)}}
 /* its × (#454): beside the line, not inside its button, so hiding it never also connects */
 .conn-bar.quiet .conn-row{display:flex;align-items:center;gap:2px}
 .conn-x{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:99px;color:var(--label-3);font-size:var(--fs-caption)}
 .conn-x:active{background:var(--surface-2)}
-:root[data-theme="light"] .conn-bar:not(.quiet) .conn-a{background:var(--surface)}
+:root[data-theme="sage"] .conn-bar:not(.quiet) .conn-a{background:var(--surface)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .conn-bar{background:var(--bg)}
 }
@@ -695,7 +874,7 @@ h4.sec{
   -webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);
   border-top:var(--hair) solid var(--sep-op);
 }
-:root[data-theme="light"] #tabbar{background:rgba(249,249,251,.94)}
+:root[data-theme="sage"] #tabbar{background:var(--surface)}
 /* 11px: the minimum text size Apple's HIG gives for iOS (11 pt) */
 #tabbar button{
   flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -752,7 +931,7 @@ h4.sec{
    fully opaque instead. Keep this in sync with the rules above. */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   #tabbar{background:var(--bg-el)}
-  :root[data-theme="light"] #tabbar{background:#f9f9fb}
+  :root[data-theme="sage"] #tabbar{background:var(--surface)}
   #timer{background:var(--surface-raised)}
   #toast{background:var(--surface-2)}
 }
@@ -764,7 +943,7 @@ h4.sec{
   .pp-pill{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.78)}
   .tr-bulk{background:var(--bg-el)}
   #tabbar{background:var(--bg-el)}
-  :root[data-theme="light"] #tabbar{background:#f9f9fb}
+  :root[data-theme="sage"] #tabbar{background:var(--surface)}
   #timer{background:var(--surface-raised)}
   #toast{background:var(--surface-2)}
   .conn-bar,.whdr.stick,.stats-index,.gl-sticky{background:var(--bg)}
@@ -923,8 +1102,8 @@ h4.sec{
 .search-row{display:flex;gap:8px}
 .search-row>.search{flex:1;min-width:0}
 .search-row>.ex-view-btn{width:46px;height:auto;border-radius:10px;background:var(--surface-2);font-size:var(--fs-title3)}
-:root[data-theme="light"] .search-row>.ex-view-btn{background:rgba(118,118,128,.12)}
-.search-row>.ex-view-btn.on,:root[data-theme="light"] .search-row>.ex-view-btn.on{background:var(--acc-soft);color:var(--acc-ink)}
+:root[data-theme="sage"] .search-row>.ex-view-btn{background:rgba(118,118,128,.12)}
+.search-row>.ex-view-btn.on,:root[data-theme="sage"] .search-row>.ex-view-btn.on{background:var(--acc-soft);color:var(--acc-ink)}
 
 /* ---------------------------------------------------------------- chips -- */
 .chips{
@@ -1003,7 +1182,7 @@ body.chips-dragging *{cursor:inherit}
 .field::placeholder,.input::placeholder{color:var(--label-3)}
 /* The two search boxes sit on a grey fill, where --label-3 is 2.6:1 (dark) and 1.7:1 (light); a placeholder is text */
 .search .input::placeholder,.searchf .field::placeholder{color:var(--label-2)}
-:root[data-theme="light"] .search .input::placeholder,:root[data-theme="light"] .searchf .field::placeholder{color:rgba(60,60,67,.8)}
+:root[data-theme="sage"] .search .input::placeholder,:root[data-theme="sage"] .searchf .field::placeholder{color:rgba(60,60,67,.8)}
 .field:focus,.input:focus{box-shadow:inset 0 0 0 2px var(--acc)}
 .field.area,textarea.input{min-height:92px;resize:vertical;line-height:1.42}
 .measure-date{display:block;margin-bottom:14px}
@@ -1084,7 +1263,7 @@ body.chips-dragging *{cursor:inherit}
   pointer-events:none;--icon-stroke:2.1;z-index:1;
 }
 .searchf .field{padding-inline-start:35px;padding-inline-end:36px;background:var(--surface-2);border-radius:10px}
-:root[data-theme="light"] .searchf .field{background:rgba(118,118,128,.12)}
+:root[data-theme="sage"] .searchf .field{background:rgba(118,118,128,.12)}
 .searchf .clear{
   position:absolute;inset-inline-end:8px;width:22px;height:22px;border-radius:50%;
   background:var(--label-3);color:var(--bg);display:flex;align-items:center;
@@ -1093,7 +1272,7 @@ body.chips-dragging *{cursor:inherit}
 /* legacy .search wrapper */
 .search{position:relative}
 .search .input{padding-inline-start:35px;background:var(--surface-2);border-radius:10px}
-:root[data-theme="light"] .search .input{background:rgba(118,118,128,.12)}
+:root[data-theme="sage"] .search .input{background:rgba(118,118,128,.12)}
 .search>svg{
   position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);z-index:1;
   width:16px;height:16px;stroke:var(--label-3);fill:none;stroke-width:2.1;stroke-linecap:round;
@@ -1151,7 +1330,7 @@ body.chips-dragging *{cursor:inherit}
   background:var(--surface-3);border-radius:9px;padding:2px;isolation:isolate;
 }
 .seg>button{flex:1 1 0;min-width:0}
-:root[data-theme="light"] .seg{background:rgba(118,118,128,.12)}
+:root[data-theme="sage"] .seg{background:rgba(118,118,128,.12)}
 .seg-sel{
   position:absolute;z-index:0;top:2px;bottom:2px;inset-inline-start:2px;
   width:calc((100% - 4px)/var(--n));
@@ -1160,12 +1339,12 @@ body.chips-dragging *{cursor:inherit}
   box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.06);
   transition:transform var(--med) var(--ease);
 }
-:root[data-theme="light"] .seg-sel{background:#fff}
+:root[data-theme="sage"] .seg-sel{background:#fff}
 /* Dark: the chosen segment is raised, a step lighter than its track, as on the iPhone. It used to
    be --surface on a --surface-3 track, darker than the track, so the choice read as a dent pressed
    into the control rather than the piece standing on it (design review 1.4.5). */
-:root:not([data-theme="light"]) .seg{background:rgba(118,118,128,.24)}
-:root:not([data-theme="light"]) .seg-sel{background:#636366;box-shadow:0 3px 8px rgba(0,0,0,.24),0 1px 1px rgba(0,0,0,.12)}
+:root:not([data-theme="sage"]) .seg{background:rgba(118,118,128,.24)}
+:root:not([data-theme="sage"]) .seg-sel{background:#636366;box-shadow:0 3px 8px rgba(0,0,0,.24),0 1px 1px rgba(0,0,0,.12)}
 .seg button{
   position:relative;z-index:1;padding:6px 8px;font-size:.875rem;font-weight:500;
   letter-spacing:-.006em;color:var(--label);display:flex;align-items:center;
@@ -1191,8 +1370,8 @@ body.chips-dragging *{cursor:inherit}
 .seg.seg-scroll>button{flex:1 0 auto;padding-inline:12px;white-space:nowrap;border-radius:7px;transition:background var(--fast),opacity var(--fast)}
 .seg.seg-scroll>.seg-sel{display:none}
 .seg.seg-scroll>button.on{background:var(--surface);box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.06)}
-:root[data-theme="light"] .seg.seg-scroll>button.on{background:#fff}
-:root:not([data-theme="light"]) .seg.seg-scroll>button.on{background:#636366}
+:root[data-theme="sage"] .seg.seg-scroll>button.on{background:#fff}
+:root:not([data-theme="sage"]) .seg.seg-scroll>button.on{background:#636366}
 /* Every segment as wide as the widest label (QA 10-05: with flex:1 1 0 the track was sized by the
    labels' sum but split evenly, so "Compact" / "Versteckt" got less than its own width and
    touched the segment's edge). A grid of equal 1fr columns sizes each to the widest one, so the
@@ -1217,7 +1396,7 @@ body.chips-dragging *{cursor:inherit}
 .lrow:has(.timef){flex-wrap:wrap}
 .lrow>.timef{margin-inline-start:auto}
 .timef::-webkit-calendar-picker-indicator{filter:invert(.5)}
-:root[data-theme="light"] .timef::-webkit-calendar-picker-indicator{filter:none}
+:root[data-theme="sage"] .timef::-webkit-calendar-picker-indicator{filter:none}
 
 /* --- stepper --- */
 .stp-w{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -2292,7 +2471,7 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
   bottom:max(var(--picker-keyboard-bottom,0px),var(--native-kb,0px));
   padding-bottom:20px;scroll-padding-bottom:20px;
 }
-:root[data-theme="light"] .sheet{background:var(--bg)}
+:root[data-theme="sage"] .sheet{background:var(--bg)}
 @keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
 .sheet .grab{width:36px;height:5px;border-radius:99px;background:var(--label-4);margin:6px auto 14px}
 .sheet h3{font-size:var(--fs-title3);font-weight:600;letter-spacing:-.021em;margin-bottom:14px}
@@ -2300,7 +2479,7 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
   position:sticky;top:0;z-index:2;margin-bottom:0;padding-bottom:10px;
   background:var(--bg-el);
 }
-:root[data-theme="light"] .picker-search{background:var(--bg)}
+:root[data-theme="sage"] .picker-search{background:var(--bg)}
 /* The swap picker's way to the Coach (#1003): full width above the lists, the accent on its icon. */
 .picker-coach{width:100%;margin:0 0 10px}
 .picker-coach .icn{color:var(--acc-ink)}
@@ -2318,7 +2497,7 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
   box-shadow:inset 0 0 0 var(--hair) var(--raised-line),0 20px 60px -12px rgba(0,0,0,.5);
   animation:pop .28s var(--ease);
 }
-:root[data-theme="light"] .center{background:#fff}
+:root[data-theme="sage"] .center{background:#fff}
 /* a dialog with real content in it (the workout summary) takes the width of the phone */
 .center.wide{width:min(94vw,440px);padding:18px}
 .fin-x{position:sticky;top:0;z-index:2;height:0;display:flex;justify-content:flex-end}
@@ -2381,7 +2560,7 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
 .sip-h{margin:18px 2px 8px}
 .sip-cell{color:var(--sip-c,var(--label))}
 .sip-cell .icn{--icon-stroke:2}
-:root[data-theme="light"] .sip-cell{color:var(--sip-cl,var(--label))}
+:root[data-theme="sage"] .sip-cell{color:var(--sip-cl,var(--label))}
 .sip-cell.on{background:var(--surface-2);color:var(--sip-c,var(--label));box-shadow:inset 0 0 0 2px var(--sip-c,var(--acc))}
 .sip-emoji{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:10px}
 .sip-e{font-size:var(--fs-title2);border-radius:11px}
@@ -2415,7 +2594,7 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
 .mk-card.on .mk-ic{background:var(--acc-soft);color:var(--acc-ink)}
 .mk-card.on .mk-ck{background:var(--acc);color:var(--on-acc);box-shadow:none}
 .mk-foot{position:sticky;bottom:0;padding:12px 0 4px;margin-top:12px;background:var(--bg-el)}
-:root[data-theme="light"] .mk-foot{background:var(--bg)}
+:root[data-theme="sage"] .mk-foot{background:var(--bg)}
 .iconbtn.mk-not{color:var(--label-3);padding:8px;margin:-8px 0}
 .iconbtn.mk-not:active{color:var(--label)}
 /* In the card view it sits on the picture, under the quick action (or in its place in the Library). */
@@ -2705,38 +2884,8 @@ button.mchip{border:none;font:inherit;font-size:var(--fs-caption);cursor:pointer
 /* a tile that holds a count beside other counts (import summaries, the finish sheet, admin): the body size, not the headline figure */
 .tile .v.v-sm{font-size:var(--fs-body);letter-spacing:var(--ls-body)}
 .tile.tappable:active{background:var(--press-fill)}
-/* The week streak (components/Streak.jsx): the flame, best + freezes, the medals, the parties.
-   Colours that carry meaning get a darker ink in the light theme, so a bar or a snowflake keeps
-   3:1 against white where the system orange, green and cyan do not. --gold-ink is also every
-   yellow that is text or a thin line elsewhere (the weight goal, effort, PR badges, warnings,
-   favourites): the system yellow is 1.6:1 on white, so in the light theme those read as blank
-   space (design review 1.4.5). Fills and tints keep --yellow. */
-:root{
-  --streak-ink:var(--orange); --win-ink:var(--green); --frost:#64d2ff; --frost-soft:rgba(100,210,255,.16);
-  --flame-soft:rgba(255,159,10,.14); --flame-glow:rgba(255,138,31,.3);
-  --gold-ink:var(--yellow);
-  /* The status greens and oranges as text, a glyph or a thin bar (the set-vs-last arrows, the
-     weekly-sets status, a level's steps): the system colours in the dark theme, a darker shade of
-     the same hue in the light one, where #34c759 and #ff9500 are 2:1 on white (1.4.5 features
-     pass). 4.5:1 on the page and on a card. Fills and tints keep --green / --orange. */
-  --green-ink:var(--green); --orange-ink:var(--orange);
-  /* Red as words (a form's problem line, Integrations pass): the system red in the dark theme;
-     in the light one #ff3b30 is 3.3:1 on the sheet, so the red preset's readable shade. */
-  --red-ink:var(--red);
-  /* Teal as words (a gym pin, a recovery row's glyph): #30b0c7 is 2.4:1 on white in the light theme. */
-  --teal-ink:var(--teal);
-  /* Blue as words (an activity row's glyph, gm-hooks): #0a84ff is 3.6:1 on white in the light theme. */
-  --blue-ink:var(--blue);
-}
-:root[data-theme="light"]{
-  --streak-ink:#e06a00; --win-ink:#1a7f37; --frost:#0a7fc4; --frost-soft:rgba(10,127,196,.12);
-  --flame-soft:rgba(255,149,0,.12); --flame-glow:rgba(224,106,0,.22);
-  --gold-ink:#8f5e00;
-  --green-ink:#1a7f37; --orange-ink:#a85200;
-  --red-ink:#d70015;
-  --teal-ink:#0e7490;
-  --blue-ink:#0058c4;
-}
+/* The status inks (--green-ink, --red-ink, --streak-ink, ...) live in the theme
+   blocks at the top of this file, one verified value per theme. */
 /* The flame: a warm gradient with a light core; three gentle flickers when it appears, then still. */
 .flame{display:inline-block;flex:none;overflow:visible;vertical-align:-.12em}
 .flame-s1{stop-color:#ff4d1a} .flame-s2{stop-color:#ff8a1f} .flame-s3{stop-color:#ffc23d}
@@ -2827,7 +2976,7 @@ button.mchip{border:none;font:inherit;font-size:var(--fs-caption);cursor:pointer
 .pbar-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;color:var(--label-2)}
 .pbar-n{flex:none;font-variant-numeric:tabular-nums}
 .pbar{display:block;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
-:root[data-theme="light"] .pbar{background:var(--surface-3)}
+:root[data-theme="sage"] .pbar{background:var(--surface-3)}
 .pbar i{display:block;height:100%;border-radius:inherit;background:var(--streak-ink);
   clip-path:inset(0 calc((1 - var(--p, 0)) * 100%) 0 0 round 99px);transition:clip-path .7s cubic-bezier(.23,1,.32,1)}
 @starting-style{.pbar i{clip-path:inset(0 100% 0 0 round 99px)}}
@@ -2968,7 +3117,7 @@ body.no-tabbar.resting #toast{bottom:calc(100px + var(--sab))}
   opacity:1;transform:none;visibility:visible;pointer-events:auto;
   transition:opacity var(--fast),transform 380ms cubic-bezier(.3,1.5,.5,1),visibility 0s;
 }
-:root[data-theme="light"] #totop{background:var(--surface)}
+:root[data-theme="sage"] #totop{background:var(--surface)}
 #totop:active{transform:scale(var(--press-scale-sm))}
 #totop:focus-visible{outline:2px solid var(--acc-ink);outline-offset:2px}
 #totop .icn{font-size:1.3125rem;--icon-stroke:2.1}
@@ -3304,7 +3453,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
    Lighter than :active, which goes all the way to --surface-3, so the two stay distinct. */
 @media (hover:hover){
   .today-row:hover{background:var(--surface-3);background:color-mix(in srgb,var(--surface-2),var(--surface-3) 60%)}
-  :root[data-theme="light"] .today-row:hover{background:var(--surface-3);background:color-mix(in srgb,var(--surface-2),var(--surface-3) 85%)}
+  :root[data-theme="sage"] .today-row:hover{background:var(--surface-3);background:color-mix(in srgb,var(--surface-2),var(--surface-3) 85%)}
 }
 
 /* --------------------------------------------------- desktop (≥1000px) --- */
@@ -3710,7 +3859,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
    map moves under it. The pin lifts a little while you drag. */
 .gmap{position:relative;height:clamp(200px,40dvh,380px);border-radius:var(--r-card);overflow:hidden;background:var(--surface-2);isolation:isolate}
 .gym-map{position:absolute;inset:0;z-index:0;background:var(--surface-2)}
-:root:not([data-theme="light"]) .gym-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+:root:not([data-theme="sage"]) .gym-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
 .gym-map.leaflet-container{font:inherit}
 .gym-map.leaflet-container .leaflet-control-attribution{font-size:.625rem;line-height:1.5;background:var(--surface);color:var(--label-2);opacity:.9;border-radius:8px 0 0 0;padding:1px 7px}
 .gym-map.leaflet-container .leaflet-control-attribution a{color:var(--label)}
@@ -3774,7 +3923,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .sbar-t{position:relative;height:8px;border-radius:4px;background:var(--surface-2)}
 .sbar-f{position:absolute;inset-block:0;inset-inline-start:0;border-radius:4px;background:var(--label-2)}
 .sbar-band{position:absolute;inset-block:0;background:rgba(48,209,88,.22);background:color-mix(in srgb,var(--green-ink) 22%,transparent)}
-:root[data-theme="light"] .sbar-band{background:rgba(26,127,55,.18);background:color-mix(in srgb,var(--green-ink) 18%,transparent)}
+:root[data-theme="sage"] .sbar-band{background:rgba(26,127,55,.18);background:color-mix(in srgb,var(--green-ink) 18%,transparent)}
 .sbar-row:has(.sbar-band) .sbar-f{inset-block:2px;border-radius:3px}
 .sbar-tick{position:absolute;inset-block:-3px;width:2px;border-radius:1px;background:var(--label)}
 .sbar-row.acc .sbar-f{background:var(--acc)}
@@ -3806,7 +3955,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .slegend li.muted{color:var(--label-dim)}
 .slegend-m{flex:none;width:10px;height:10px;border-radius:3px;background:var(--m,var(--label-2))}
 .slegend-m.band{width:14px;height:8px;border-radius:2px;background:rgba(48,209,88,.22);background:color-mix(in srgb,var(--green-ink) 22%,transparent)}
-:root[data-theme="light"] .slegend-m.band{background:rgba(26,127,55,.18);background:color-mix(in srgb,var(--green-ink) 18%,transparent)}
+:root[data-theme="sage"] .slegend-m.band{background:rgba(26,127,55,.18);background:color-mix(in srgb,var(--green-ink) 18%,transparent)}
 .slegend-m.tick{width:2px;height:12px;border-radius:1px;background:var(--label)}
 .slegend-m.dot{width:8px;height:8px;border-radius:50%}
 .slegend-v{color:var(--label);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -4542,7 +4691,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .gl-stage.off>:not(.gl-off){opacity:.4}
 .gl-off{position:absolute;inset-inline:0;top:50%;transform:translateY(-50%);margin:auto;width:max-content;max-width:80%;padding:6px 16px;border-radius:99px;
   background:var(--surface);color:var(--label);font-size:var(--fs-subhead);font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-:root:not([data-theme="light"]) .gl-stage{--gl-wall:#151820;--gl-mat:rgba(44,46,52,.92);--gl-ink:#f2f4f8;--gl-ink-2:rgba(242,244,248,.62);--gl-btn:rgba(255,255,255,.12)}
+:root:not([data-theme="sage"]) .gl-stage{--gl-wall:#151820;--gl-mat:rgba(44,46,52,.92);--gl-ink:#f2f4f8;--gl-ink-2:rgba(242,244,248,.62);--gl-btn:rgba(255,255,255,.12)}
 .gl-stage-island{justify-content:flex-start;background:var(--surface-2);min-height:0}
 .gl-stage-android{background:var(--surface-2);min-height:0;padding:12px}
 .gl-stage-app{min-height:0;background:var(--bg);padding:0}
@@ -4657,7 +4806,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .brand-lockup-mark{display:inline-block;height:1.07em;width:calc(1.07em * 352 / 174);vertical-align:-.175em;margin-inline-end:.2em;fill:#a3e635}
 .brand-lockup-open{color:#eef1f6}
 .brand-lockup-gym{color:#a3e635}
-:root[data-theme="light"] .brand-lockup-open{color:#12151b}
+:root[data-theme="sage"] .brand-lockup-open{color:#12151b}
 
 /* Add set / Warm-up / Remove: 44px tall, the leading glyph on the card's content edge; wrapped siblings share the same edge */
 .wk-add{min-height:44px;margin-inline-start:-14px}
