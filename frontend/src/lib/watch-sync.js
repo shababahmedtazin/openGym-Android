@@ -54,7 +54,7 @@ import { garminSnapshot, GARMIN_ACKED_MAX } from './garmin-snapshot.js'
 import { plannedType } from './health-connect.js'
 import { exView, exConverted, exUnitOf, viewEntry, viewRow, shownWeight, storedWeight } from './ex-unit.js'
 import { streakInfo } from './streak.js'
-import { accentValue, accentPair, customAccentVars } from './accent.js'
+import { resolveTheme, themeColors } from './themes.js'
 import { circuitClock } from './circuit.js'
 
 // A circuit's clock (lib/circuit.js, store/useCircuit.js), when one runs: its rests and its get
@@ -1113,13 +1113,11 @@ function ageOk (y) {
   return age >= 10 && age <= 100
 }
 
-/** The app's accent for the watch's black screen: a preset as is, the user's own colour made readable on black. */
+/** The theme's accent for the watch's black screen, and the ink on it. */
 export function watchAccent (S) {
   try {
-    const v = accentValue(S)
-    const own = customAccentVars(v, 'dark')
-    const pair = accentPair(v)
-    return { accent: own ? own['--acc'] : pair.accent, onAccent: own ? own['--on-acc'] : pair.ink }
+    const pair = themeColors(resolveTheme(S?.theme))
+    return { accent: pair.accent, onAccent: pair.ink }
   } catch { return {} }
 }
 
