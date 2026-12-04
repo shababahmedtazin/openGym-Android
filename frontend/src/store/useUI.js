@@ -134,7 +134,7 @@ const maybeRestNotification = async () => {
 }
 
 let toastTm = null
-const TOAST_MS = 2200
+const TOAST_MS = 3000
 const TOAST_ACTION_MS = 5000
 let toastLeft = 0
 let toastT0 = 0

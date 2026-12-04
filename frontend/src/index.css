@@ -942,7 +942,7 @@ h4.sec{
    fully opaque instead. Keep this in sync with the rules above. */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   #timer{background:var(--surface-raised)}
-  #toast{background:var(--surface-2)}
+  #toast{background:var(--surface-3)}
 }
 /* The setting itself, read directly. The @supports fallback above only fires where backdrop-filter
    is missing; a browser that has it keeps the bars see-through even with Reduce Transparency on.
@@ -952,7 +952,7 @@ h4.sec{
   .pp-pill{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.78)}
   .tr-bulk{background:var(--bg-el)}
   #timer{background:var(--surface-raised)}
-  #toast{background:var(--surface-2)}
+  #toast{background:var(--surface-3)}
   .conn-bar,.whdr.stick,.stats-index,.gl-sticky{background:var(--bg)}
   /* The badges over an animation and the dim behind a sheet: no frost, and the badge gets a
      darker pill so its white text no longer depends on what the picture shows behind it. */
@@ -2452,7 +2452,7 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
 }
 .sheet{
   position:absolute;inset-inline-start:0;inset-inline-end:0;bottom:0;background:var(--bg-el);
-  border-radius:var(--r-xl) var(--r-xl) 0 0;
+  border-radius:16px 16px 0 0;
   padding:8px 18px calc(20px + var(--sab));
   /* A tall sheet stops short of the status bar / Dynamic Island: every cap carries the top
      safe-area inset, which the layout viewport does not (viewport-fit=cover). */
@@ -2483,6 +2483,18 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
 :root[data-theme="sage"] .sheet{background:var(--bg)}
 @keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
 .sheet .grab{width:36px;height:5px;border-radius:99px;background:var(--label-4);margin:6px auto 14px}
+/* The sheet's own close: a 48dp disc top-right, in the grab handle's band so it sits over
+   the sheet's padding, not its content. A picker sheet hides it — its search field's clear
+   button lives in that same corner. */
+.sheet-x{position:absolute;top:8px;right:8px;z-index:2;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--label-2);background:var(--surface-2);box-shadow:0 4px 14px -4px rgba(0,0,0,.5)}
+.sheet-x:active{background:var(--surface-3)}
+.sheet-x .icn{font-size:var(--fs-subhead)}
+.sheet:has(.picker-search) .sheet-x{display:none}
+/* A sheet's primary action, stuck to the foot: full width, volt, the sheet's own background
+   behind it so the list scrolling under it does not show through. The negative margins bleed
+   it to the sheet's edges over the sheet's own padding. */
+.sheet-foot{position:sticky;bottom:0;margin:12px -18px calc(-20px - var(--sab));padding:12px 18px calc(20px + var(--sab));background:var(--bg-el);border-top:1px solid var(--sep)}
+:root[data-theme="sage"] .sheet-foot{background:var(--bg)}
 .sheet h3{font-size:var(--fs-title3);font-weight:600;letter-spacing:-.021em;margin-bottom:14px}
 .picker-search{
   position:sticky;top:0;z-index:2;margin-bottom:0;padding-bottom:10px;
@@ -3085,11 +3097,11 @@ button.mchip{border:none;font:inherit;font-size:var(--fs-caption);cursor:pointer
 #toast{
   position:fixed;left:50%;transform:translateX(-50%) translateY(6px);
   bottom:calc(96px + var(--sab));z-index:200;
-  background:var(--surface-2);background:color-mix(in srgb,var(--surface-2) 88%,transparent);
-  -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
-  /* 22px, not a pill radius: one line (about 41px high) still reads as a pill, and a toast that
-     wraps to four lines is a rounded box instead of a circle over the page. */
+  /* Solid, no blur: a toast is a status line, and the page showing through it made the words
+     fight the rows underneath. One line still reads as a pill at 22px. */
+  background:var(--surface-3);
   border-radius:var(--r-xl);padding:11px 20px;font-size:var(--fs-subhead);font-weight:500;
+  display:flex;align-items:center;justify-content:center;gap:8px;
   box-shadow:0 10px 30px -6px rgba(0,0,0,.5);
   opacity:0;pointer-events:none;transition:opacity var(--med),transform var(--med) var(--ease);
   /* As wide as its text up to 88vw. Without a width, left:50% left it half the screen to wrap
@@ -3100,6 +3112,7 @@ button.mchip{border:none;font:inherit;font-size:var(--fs-caption);cursor:pointer
 /* With an action (Undo): the message, then the button at the end, and the toast takes taps. */
 #toast.has-action{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 6px;text-align:start}
 #toast.has-action .toast-msg{flex:1;min-width:0;padding:7px 0}
+#toast .toast-ic{flex:none;color:var(--green-ink);font-size:var(--fs-subhead)}
 #toast .toast-act{flex:none;display:inline-flex;align-items:center;gap:5px;color:var(--acc-ink);font-weight:700;padding:8px 12px;border-radius:14px;min-height:36px}
 #toast .toast-act:active{background:var(--label-4);background:color-mix(in srgb,var(--label) 10%,transparent)}
 #toast .toast-act .icn{font-size:var(--fs-callout)}
@@ -3138,14 +3151,14 @@ body.totop-on.resting #app{padding-bottom:calc(232px + var(--sab))}
 
 /* ---------------------------------------------------------------- misc --- */
 .empty{text-align:center;color:var(--label-2);padding:44px 20px;font-size:var(--fs-subhead);line-height:1.45}
-.empty .ico{font-size:2.125rem;color:var(--label-2);margin-bottom:12px;display:flex;justify-content:center}
+.empty .ico{font-size:4rem;color:var(--label-2);margin-bottom:12px;display:flex;justify-content:center}
 /* An empty list with its first action in place (components/EmptyState.jsx, P9): the sentence and
    the button together, centred in a quiet frame where the rows will appear. */
 .empty-state{background:var(--surface);border-radius:var(--r-card);padding:28px 20px 22px;margin-block:4px 16px}
 .empty-state.in-sect{background:none;margin:0;padding:22px 16px 18px}
-.empty-state .ico{font-size:1.875rem;margin-bottom:10px}
+.empty-state .ico{font-size:4rem;color:var(--label-2);margin-bottom:12px;display:flex;justify-content:center}
 .empty-t{font-size:var(--fs-body);font-weight:600;color:var(--label);margin-bottom:4px}
-.empty-x{text-wrap:pretty}
+.empty-x{font-size:var(--fs-subhead);color:var(--label-2);text-wrap:pretty}
 .empty-acts{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:16px}
 .empty-acts>.btn{width:auto;min-width:min(240px,100%);padding-inline:20px}
 .steps-list{
