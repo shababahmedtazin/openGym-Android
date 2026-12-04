@@ -443,6 +443,10 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
   stroke-linecap:round;stroke-linejoin:round;
 }
 
+/* Block icons (components/Icon.jsx, Solid weight): filled silhouettes. A child with its own
+   stroke attribute (a bar) or style (a cut in --bg) keeps that; the rest fills. */
+.icn[data-weight="solid"]{fill:currentColor;stroke:none}
+
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 
 /* A glyph (components/Glyph.jsx): openGym's icon by default, the system emoji with Settings →

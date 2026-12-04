@@ -1,6 +1,6 @@
 import { memo } from 'react'
 
-// openGym icon set — hand-drawn on a 24×24 grid, stroke-based, single weight.
+// openGym icon set — hand-drawn on a 24×24 grid, two weights.
 //
 // Everything is one <svg> primitive with `currentColor`, so an icon inherits the
 // text colour and optical size of whatever it sits in. No emoji anywhere in the
@@ -8,10 +8,18 @@ import { memo } from 'react'
 // and can't take a theme colour, which is what made the old UI feel assembled
 // rather than designed.
 //
+// Two registries, one name list:
+//   · `S` — Solid (Block): filled silhouettes with a 2px cut line, the default.
+//     Filled reads at a glance mid-set; thin strokes disappear on a bright gym floor.
+//   · `P` — Outline: the old stroke set, kept for unselected tab items only
+//     (TabBar renders those in Outline, selected in Solid).
+// A name missing from S falls back to P, so the set can be redrawn in batches.
+//
 // Conventions, so a new icon never looks foreign next to an old one:
 //   · 24×24 viewBox, live area 3…21 — 3px of optical padding all round
-//   · strokes only (no fills) except where a shape reads better solid (star.fill)
-//   · round caps + round joins, stroke width from --icon-stroke (1.7 default)
+//   · Solid: closed shapes fill; a bar is a 2.6px stroke; inner detail is a cut
+//     in var(--bg) (2px) or dropped — no icon thinner than 2px at 24px size
+//   · Outline: strokes only, round caps + round joins, width from --icon-stroke
 //   · geometry snapped to .5 so it lands on pixel edges at 24px
 
 const P = {
@@ -222,20 +230,56 @@ const P = {
   flameHat: <><g transform="matrix(.82 0 0 .82 2.16 3.78)"><path vectorEffect="non-scaling-stroke" d="M12 20.4c3.2 0 5.4-2.1 5.4-5.1 0-3.9-3.4-5.6-2.6-9.8-2.5.8-4 2.9-4 5.1 0 1-.5 1.6-1.2 1.6-.8 0-1.2-.7-1.2-1.8-1.1 1.2-1.8 2.9-1.8 4.9 0 3 2.2 5.1 5.4 5.1Z" /></g><path d="M10.6 8.8C11.4 5 13.3 3 15.8 2.9c1.4 0 2.5.6 3.2 1.6l-1.6.8c.3.8.4 1.5.3 2.3" /><path d="M9.6 9.3l8.4-1.6" /><circle cx="19.9" cy="5.3" r="1.1" /></>,
 }
 
+// Block icons — the Solid weight. Filled silhouettes on the same 24x24 grid, live area
+// 3..21. Rules: a closed shape fills (no attributes needed — the stylesheet fills a
+// solid svg); a bar is a 2.6px stroke with round caps; inner detail is a cut in
+// var(--bg) (2px, via style) or dropped outright. Nothing thinner than 2px.
+const S = {
+  /* ---- navigation ---- */
+  house: <path fillRule="evenodd" d="M12 3.5 20 10v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5V10Z M10.2 21v-4a1.8 1.8 0 0 1 3.6 0V21Z" />,
+  calendar: <><rect x="3.4" y="5.2" width="17.2" height="15.4" rx="3.2" /><rect x="7" y="2.8" width="2.4" height="4" rx="1.2" /><rect x="14.6" y="2.8" width="2.4" height="4" rx="1.2" /></>,
+  chart: <><rect x="3.2" y="13" width="2.6" height="7.2" rx="1.3" /><rect x="8.2" y="6.4" width="2.6" height="13.8" rx="1.3" /><rect x="13.2" y="15.1" width="2.6" height="5.1" rx="1.3" /><rect x="18.2" y="9.6" width="2.6" height="10.6" rx="1.3" /></>,
+  magnifier: <><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth={3} /><path d="m15.8 15.8 4.7 4.7" fill="none" stroke="currentColor" strokeWidth={3} /></>,
+  gear: <path fillRule="evenodd" d="M20.48 10.59 20.48 13.41 18.58 13.72 17.87 15.43 19 17 17 19 15.43 17.87 13.72 18.58 13.41 20.48 10.59 20.48 10.28 18.58 8.57 17.87 7 19 5 17 6.13 15.43 5.42 13.72 3.52 13.41 3.52 10.59 5.42 10.28 6.13 8.57 5 7 7 5 8.57 6.13 10.28 5.42 10.59 3.52 13.41 3.52 13.72 5.42 15.43 6.13 17 5 19 7 17.87 8.57 18.58 10.28Z M15.1 12a3.1 3.1 0 1 1-6.2 0 3.1 3.1 0 0 1 6.2 0Z" />,
+
+  /* ---- training ---- */
+  dumbbell: <><rect x="6.6" y="7.9" width="2.8" height="8.2" rx="1.3" /><rect x="14.6" y="7.9" width="2.8" height="8.2" rx="1.3" /><rect x="9.4" y="10.8" width="5.2" height="2.4" rx="1.2" /><rect x="2.6" y="9.8" width="2" height="4.4" rx="1" /><rect x="19.4" y="9.8" width="2" height="4.4" rx="1" /></>,
+  barbell: <><rect x="2.9" y="10.8" width="18.2" height="2.4" rx="1.2" /><rect x="6.5" y="7.4" width="1.8" height="9.2" rx=".9" /><rect x="15.7" y="7.4" width="1.8" height="9.2" rx=".9" /></>,
+  figureRun: <><circle cx="14.2" cy="4.9" r="2.2" /><path d="M13.4 9.1 9.6 11.4l1.7 3.3-2.4 5.4M13.4 9.1l3.4 1.5 1.4 3.4M11.3 14.7l4.3.9 1.5 4.5M9.6 11.4 6 10.2" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  figureStrength: <><circle cx="12" cy="5.2" r="2.3" /><path d="M12 8.4v5.6M12 14 9.2 20.5M12 14l2.8 6.5M8 10.6h8M5.4 9.1v3M18.6 9.1v3" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  scale: <><rect x="3.4" y="4.4" width="17.2" height="16.2" rx="3.4" /><path d="M8.3 9.2a3.9 3.9 0 0 1 7.4 0" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2.5} /><path d="M12 9.2v2.5" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2.5} /></>,
+  flame: <path d="M12 20.4c3.2 0 5.4-2.1 5.4-5.1 0-3.9-3.4-5.6-2.6-9.8-2.5.8-4 2.9-4 5.1 0 1-.5 1.6-1.2 1.6-.8 0-1.2-.7-1.2-1.8-1.1 1.2-1.8 2.9-1.8 4.9 0 3 2.2 5.1 5.4 5.1Z" />,
+  snowflake: <path d="M12 3.4v17.2M4.6 7.7l14.8 8.6M4.6 16.3l14.8-8.6M9.8 4.8 12 6.6l2.2-1.8M9.8 19.2l2.2-1.8 2.2 1.8" fill="none" stroke="currentColor" strokeWidth={2.6} />,
+  timer: <><circle cx="12" cy="13.4" r="7.2" fill="none" stroke="currentColor" strokeWidth={3} /><path d="M12 9.6v3.8h2.8" fill="none" stroke="currentColor" strokeWidth={2.6} /><rect x="9.6" y="2.6" width="4.8" height="2" rx="1" /></>,
+  clock: <><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" strokeWidth={3} /><path d="M12 7.4V12l3.1 1.9" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  arm: <><circle cx="7" cy="5.8" r="2.2" /><path d="M7 8.8v4.6l-1.2 6.2M7 11.4l4.4 1.9" fill="none" stroke="currentColor" strokeWidth={2.6} /><rect x="12.2" y="10.8" width="2.3" height="5" rx=".9" /><rect x="15.9" y="10.8" width="2.3" height="5" rx=".9" /><path d="M14.5 13.3h1.4" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  abs: <><path d="M7.8 4.4h8.4v10.4a4.2 4.2 0 0 1-8.4 0Z" /><path d="M12 6.2v9M9 8.9h2.2M12.8 8.9h2.2M9 11.6h2.2M12.8 11.6h2.2M9.3 14.2h1.9M12.9 14.2h1.9" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2} /></>,
+  legs: <><path d="M8.4 4.2h7.2M9.9 4.2v4.9l-1.3 4.4.9 6.3M14.1 4.2v4.9l1.3 4.4-.9 6.3" fill="none" stroke="currentColor" strokeWidth={2.6} /><rect x="7.7" y="19" width="2.6" height="1.6" rx=".8" /><rect x="13.7" y="19" width="2.6" height="1.6" rx=".8" /></>,
+  pullup: <><rect x="3.6" y="3.9" width="16.8" height="2.4" rx="1.2" /><path d="M8.5 5.5v2.3M15.5 5.5v2.3" fill="none" stroke="currentColor" strokeWidth={2.6} /><circle cx="12" cy="9.6" r="2.1" /><path d="m8.5 7.8 3.5 5 3.5-5M12 13.3v3.9M12 17.2l-2.1 3.2M12 17.2l2.1 3.2" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  kettlebell: <><path d="M9.5 11V9.6a2.5 2.5 0 0 1 5 0V11" fill="none" stroke="currentColor" strokeWidth={2.6} /><path d="M14.9 11.8c2.2 1.5 3.6 3.9 3.6 6.4a1.6 1.6 0 0 1-1.6 1.6H7.1a1.6 1.6 0 0 1-1.6-1.6c0-2.5 1.4-4.9 3.6-6.4Z" /></>,
+}
+
 export const ICON_NAMES = Object.keys(P)
 
+export const SOLID_NAMES = Object.keys(S)
+
 /**
- * <Icon name="flame" />           — inherits font-size via `1em` sizing
- * <Icon name="flame" size={28} /> — explicit pixel size
+ * <Icon name="flame" />                  — Solid (Block) by default, inherits font-size via `1em` sizing
+ * <Icon name="flame" size={28} />        — explicit pixel size
+ * <Icon name="flame" weight="outline" /> — the old stroke set, for unselected tab items
  */
-function Icon({ name, size, className = '', style, ...rest }) {
-  const d = P[name]
+function Icon({ name, size, weight = 'solid', className = '', style, ...rest }) {
+  // Solid is the Block set; a name not redrawn yet falls back to the Outline
+  // registry, so it still renders in the old look.
+  const solid = weight !== 'outline' && S[name]
+  const d = solid || P[name]
   if (!d) return null
   const s = size ? { width: size, height: size } : null
   return (
     <svg
       className={'icn ' + className}
       data-icon={name}
+      data-weight={solid ? 'solid' : 'outline'}
       viewBox="0 0 24 24"
       aria-hidden="true"
       focusable="false"
