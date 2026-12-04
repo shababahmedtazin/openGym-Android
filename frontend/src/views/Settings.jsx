@@ -14,7 +14,8 @@ import { copyText } from '../lib/clipboard.js'
 import { useUI } from '../store/useUI.js'
 import { activeGym, gymLabel, switchGym } from '../lib/gym-inventory.js'
 import { startTour, TUTORIALS, TUTORIAL_COPY, tutorialDone } from '../lib/tour.js'
-import { ACCENTS, ACCENT_NAMES, todayISO, localTZ, weekStartOf, MONDAY, SUNDAY, fmtPlate } from '../lib/format.js'
+import { todayISO, localTZ, weekStartOf, MONDAY, SUNDAY, fmtPlate } from '../lib/format.js'
+import { THEMES, migrateTheme, themeById } from '../lib/themes.js'
 import { inventoryFor, ownsPlates } from '../lib/plates.js'
 import { BAR_TYPES, ownBarDefault } from '../lib/bar.js'
 import { dumbbellsOf, ownsNoDumbbells } from '../lib/dumbbells.js'
@@ -59,8 +60,6 @@ import { mediaStore } from '../lib/media-store.js'
 import { syncMedia, fetchToStore } from '../lib/media-sync.js'
 import { getMediaStatus, subscribeMediaStatus, pendingRefCount, localOnlyRefCount } from '../lib/media-owed.js'
 import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
-import { setRestAccent } from '../lib/rest-alert.js'
-import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '../lib/accent.js'
 import { checkForUpdate, downloadAndInstall, fetchChecksum, forgetDownloadedUpdate, RELEASES_PAGE } from '../lib/update.js'
 import { APK_VARIANT, VARIANT_NAMES } from '../lib/apk-variant.js'
 import { BUILTIN_PX } from '../lib/anim-quality.js'
@@ -106,9 +105,6 @@ import { reportSheet } from '../components/ReportSheet.jsx'
 import { csvExportSheet } from '../components/CsvExportSheet.jsx'
 import GymReminderPage, { GymEditPage, GymFindPage } from './GymReminder.jsx'
 import { readGymConfig } from '../lib/gym-reminder.js'
-import { THEMES, shownThemes, inSeason, seasonChoice, activeSeason } from '../lib/seasonal.js'
-import { adventOf, adventOpenable } from '../lib/advent.js'
-import { openSeasonal } from '../components/Seasonal.jsx'
 import { useNfcSupported, nfcStickerSheet } from '../components/Nfc.jsx'
 import { dailyModeOf, settleAll } from '../lib/weigh-ins.js'
 import { voiceShortcutsSheet, voiceRowTitle } from '../components/VoiceShortcuts.jsx'
@@ -494,7 +490,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   const layout = ['list', 'compact', 'focus'].includes(S.workoutView) ? S.workoutView : 'cards'
   const layoutLabel = { cards: t('Cards'), list: t('List'), compact: t('Compact') }[layout]
   const activeProfile = (S.equipProfiles || []).find(p => p.id === S.activeEquipId)
-  const themeLabel = { dark: t('Dark'), light: t('Light'), system: t('System') }[S.theme || 'dark'] || t('Dark')
+  const themeLabel = S.theme === 'system' ? t('System') : t(themeById(migrateTheme(S.theme)).name)
   // The value a root row shows, so most questions are answered without opening the page.
   const preview = {
     workout: () => (S.restSec > 0 ? t('{0} rest', fmtRest(S.restSec)) : t('No rest timer')) + ' · ' + layoutLabel,
@@ -503,7 +499,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     plan: () => (mode === 'rotation' ? t('Rotation') : t('Fixed Week')) + ' · ' + shortWeekday(weekStartOf(S) === SUNDAY ? 0 : 1),
     units: () => (S.unit || 'kg') + ' · ' + (LANGS[lang] || lang),
     equipment: () => (S.equipFilterOn && activeProfile ? activeProfile.name : activeEquipment(S)?.name || t('Everything')),
-    look: () => themeLabel + ' · ' + accentLabel(S),
+    look: () => themeLabel,
     modules: () => { const p = presetOf(S); return p === 'custom' ? t('Custom') : presetCopy()[p][0] },
     coach: () => (coachLocal?.mode === 'server' ? t('Your server') : coachLocal?.mode === 'byok' ? t('Your API key') : t('Off')),
     data: () => '',
@@ -1068,25 +1064,13 @@ export default function Settings({ page = null, find = null, via = null, entryKe
 
     look: () => <>
       <Section footer={DEMO || MOBILE || !user ? undefined : t('synced with your profile')}>
-        <Row icon="moon" iconTint="var(--indigo)" title={t('Theme')}>
-          <Segmented
-            className="seg-inline"
-            options={[
-              { value: 'dark', icon: 'moon', label: t('Dark') },
-              { value: 'light', icon: 'sun', label: t('Light') },
-              { value: 'system', icon: 'gear', label: t('System') },
-            ]}
-            value={S.theme || 'dark'}
-            onChange={v => update(s => { s.theme = v })}
-          />
-        </Row>
         <div className="lrow" style={{ flexWrap: 'wrap', rowGap: 12, paddingBottom: 14 }}>
-          <span className="lrow-i" style={{ '--tint': 'var(--purple)' }}><Icon name="palette" /></span>
-          <span className="lrow-m"><span className="lrow-t">{t('Accent color')}</span></span>
-          <span className="lrow-v">{accentLabel(S)}</span>
-          <AccentSwatches S={S} update={update} />
+          <span className="lrow-i" style={{ '--tint': 'var(--indigo)' }}><Icon name="moon" /></span>
+          <span className="lrow-m"><span className="lrow-t">{t('Theme')}</span></span>
+          <span className="lrow-v">{themeLabel}</span>
+          <ThemeSwatches S={S} update={update} />
         </div>
-        {/* The little pictures in the app (the streak flame, medals, freezes, the advent calendar):
+        {/* The little pictures in the app (the streak flame, medals, freezes):
             openGym's own icons by default, which follow the accent and the theme, or the phone's
             emoji for those who like them (components/Glyph.jsx). Synced like the theme. */}
         <Row icon="sparkles" iconTint="var(--orange)" title={t('Icons')} subtitle={t('The flame, the medals and friends.')}>
@@ -1138,11 +1122,6 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           />
         </Row>
       </Section>
-      {/* Halloween and whatever comes after it (lib/seasonal.js), on a page of their own. */}
-      {on('seasonal') && <Section>
-        <Row icon="pumpkin" iconTint="var(--orange)" title={t('Seasonal themes')} subtitle={t('Little extras for the time of year.')}
-          value={activeSeasonTitle(S)} accessory="chevron" onClick={() => open('themes')} />
-      </Section>}
       <Section title={t('On Home')}>
         {/* The gym check-in's own switch moved to Settings → Modules (1.4.4, lib/modules.js). */}
         {/* NFC stickers (components/Nfc.jsx): only where the phone or the browser can write one. */}
@@ -1186,50 +1165,6 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           <Switch checked={S.connStatus !== false} onChange={v => update(s => { s.connStatus = v; if (v) s.connLocal = true })} />
         </Row>}
       </Section>
-    </>,
-
-    // One section per seasonal theme (lib/seasonal.js). Auto shows it in its weeks; On keeps it
-    // all year, Off never. Synced like the rest of Look; once-a-day surprises stay per device.
-    themes: () => <>
-      {/* Only the themes that exist now: Christmas is there in December only (lib/seasonal.js
-          `hidden`), and since it only exists in its own weeks it is simply on or off. */}
-      {shownThemes().map(th => {
-        const choice = seasonChoice(S, th.id)
-        const set = (k, v) => update(s => { s.seasonal = { ...(s.seasonal || {}), [k]: v } })
-        const note = choice === 'off' ? t('Off, even in season. Fair enough.')
-          : th.hidden ? t(th.during)
-          : choice === 'on' ? t('On all year round. Bold choice.')
-          : inSeason(th) ? t(th.during) : t(th.back)
-        return <Section key={th.id} footer={note}>
-          <Row icon={th.icon} iconTint={th.tint} title={t(th.title)}>
-            {th.hidden
-              ? <Switch aria-label={t(th.title)} checked={choice !== 'off'} onChange={v => set(th.id, v ? 'auto' : 'off')} />
-              : <Segmented className="seg-inline"
-                options={[{ value: 'auto', label: t('Auto') }, { value: 'on', label: t('On') }, { value: 'off', label: t('Off') }]}
-                value={choice} onChange={v => set(th.id, v)} />}
-          </Row>
-          {th.colors && <Row icon="palette" iconTint="var(--purple)" title={t(th.colorsTitle)} subtitle={t(th.colorsNote)}>
-            <Switch aria-label={t(th.colorsTitle)} checked={S.seasonal?.[th.id + 'Colors'] === true}
-              onChange={v => set(th.id + 'Colors', v)} />
-          </Row>}
-          {/* On by default while the theme shows; nothing there is ever in the way of a set. */}
-          {th.workoutTitle && <Row icon="play" iconTint="var(--green)" title={t(th.workoutTitle)} subtitle={t(th.workoutNote)}>
-            <Switch aria-label={t(th.workoutTitle)} checked={S.seasonal?.[th.id + 'Workout'] !== false}
-              onChange={v => set(th.id + 'Workout', v)} />
-          </Row>}
-        </Section>
-      })}
-      {/* Christmas: the advent calendar, for all of December (lib/advent.js), from the theme's chunk. */}
-      {activeSeason(S) === 'christmas' && adventOpenable() && <Section>
-        <Row icon="tree" iconTint="var(--green)" title={t('Advent calendar')}
-          subtitle={t('{0} of 24 doors open', adventOf(S).opened.length)} accessory="chevron"
-          onClick={() => openSeasonal('christmas', 'advent')} />
-      </Section>}
-      {/* While a theme with its own icon shows, a way to it in Look & Home (it is there all year). */}
-      {MOBILE && platformNow() && seasonWithIcon(S) && <Section>
-        <Row icon={seasonWithIcon(S).icon} iconTint={seasonWithIcon(S).tint} title={t(seasonWithIcon(S).appIconTitle)} accessory="chevron"
-          onClick={() => nav('/settings/look', { state: { find: 'App icon' } })} />
-      </Section>}
     </>,
 
     data: () => <>
@@ -1833,108 +1768,40 @@ function PushCard({ S, update, toast }) {
 // Equipment profiles ("Home", "Gym", ...) — each an id/name/eq-list; the active one filters
 // the Library, exercise picker, and flags routine entries that need something outside it
 // (see lib/equipment.js). Purely local/synced state — no server changes needed.
-// What the chosen accent is called: a preset's colour name, or the user's own.
-// The theme showing right now, by name, for the row that opens them.
-function activeSeasonTitle(S) {
-  const id = activeSeason(S)
-  const th = id && THEMES.find(x => x.id === id)
-  return th ? t(th.title) : null
-}
-
-// The showing theme, when it has a home-screen icon of its own to suggest.
-function seasonWithIcon(S) {
-  const th = THEMES.find(x => x.id === activeSeason(S))
-  return th?.appIcon ? th : null
-}
-
-function accentLabel(S) {
-  const k = accentKey(S)
-  return k === CUSTOM ? t('Your own color') : t(ACCENT_NAMES[k] || 'Green')
-}
-
-/**
- * The presets, then one swatch for a colour of the user's own (lib/accent.js). With no colour
- * of their own yet it is a rainbow ring, and a tap opens the system colour picker straight away.
- * Once there is one it is filled with it: a tap picks it again (it is kept while a preset is
- * chosen), and a tap on it while it is the accent opens the picker to change it. The picker is
- * the native <input type="color"> laid over the swatch, so the tap that opens it is the user's
- * own, which iOS Safari and the Android WebView both want.
- */
-// How long the colour picker has to rest before a colour is saved, when the browser sends no
-// `change` at the end (it should, once the picker closes).
-const OWN_COLOR_SETTLE_MS = 400
-
-function AccentSwatches({ S, update }) {
-  const key = accentKey(S)
-  const own = cleanHex(S.accentCustom)
-  const onCustom = key === CUSTOM
-  const pickPreset = k => { update(s => { s.accent = k }); setRestAccent(k) }
-  const pickOwn = hex => {
-    const c = cleanHex(hex)
-    if (!c || (onCustom && c === own)) return
-    update(s => { s.accent = CUSTOM; s.accentCustom = c })
-    setRestAccent(c)
-  }
-  // The picker sends a colour for every step of a drag (React's onChange is the `input` event).
-  // Those only repaint the page; the colour is saved, synced and sent to the native countdown
-  // once: on the picker's `change`, after it has rested a moment, or when Settings closes.
-  const inputRef = useRef(null)
-  const pending = useRef(null)
-  const timer = useRef(0)
-  const pickOwnRef = useRef(pickOwn)
-  pickOwnRef.current = pickOwn
-  const commit = () => {
-    clearTimeout(timer.current)
-    const c = pending.current
-    pending.current = null
-    if (c) pickOwnRef.current(c)
-  }
-  const preview = hex => {
-    const c = cleanHex(hex)
-    if (!c) return
-    const de = document.documentElement
-    applyAccent(de, c, de.dataset.theme)
-    pending.current = c
-    clearTimeout(timer.current)
-    timer.current = setTimeout(commit, OWN_COLOR_SETTLE_MS)
-  }
-  const hasInput = !(own && !onCustom)
-  useEffect(() => {
-    const el = inputRef.current
-    if (!el) return
-    const onChange = () => { pending.current = cleanHex(el.value) || pending.current; commit() }
-    el.addEventListener('change', onChange)
-    return () => el.removeEventListener('change', onChange)
-  }, [hasInput]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => commit, []) // eslint-disable-line react-hooks/exhaustive-deps
-  // The input is not controlled (React would put the saved colour back after every drag step);
-  // a colour changed elsewhere (sync, another tab) is put in by hand.
-  useEffect(() => {
-    if (!pending.current && inputRef.current) inputRef.current.value = own || '#a3e635'
-  }, [own])
-  const ownLabel = t('Your own color')
-  const grey = own && isGrey(own)
-  const notes = own && onCustom ? [
-    adjustedIn(own, 'dark') && (grey ? t('Greys show lighter in dark mode, so buttons don’t look switched off.') : t('A touch lighter in dark mode, so you can still read it.')),
-    adjustedIn(own, 'light') && (grey ? t('Greys show darker in light mode, so buttons don’t look switched off.') : t('A touch darker in light mode, so you can still read it.')),
-  ].filter(Boolean) : []
-  return <>
-    <div className="swatches" style={{ flexBasis: '100%', paddingInlineStart: 41 }}>
-      {Object.entries(ACCENTS).map(([k, c]) => (
-        <button key={k} className={'swatch' + (key === k ? ' on' : '')}
-          style={{ background: c }} onClick={() => pickPreset(k)} aria-label={t(ACCENT_NAMES[k] || k)} />
-      ))}
-      {!hasInput
-        ? <button className="swatch swatch-own" style={{ background: own }} onClick={() => pickOwn(own)} aria-label={ownLabel} />
-        : <span className={'swatch swatch-own' + (own ? ' on' : ' unset')} style={own ? { background: own, color: inkOn(own) } : undefined}>
-          {own ? <Icon name="pencil" /> : <Icon name="plus" />}
-          <input ref={inputRef} type="color" className="swatch-input" defaultValue={own || '#a3e635'}
-            onChange={e => preview(e.target.value)}
-            aria-label={own ? t('Change your own color') : t('Pick your own color')} />
-        </span>}
-    </div>
-    {notes.map(n => <span key={n} className="lrow-s swatch-note" style={{ flexBasis: '100%', paddingInlineStart: 41 }}>{n}</span>)}
-  </>
+// The five fixed themes (lib/themes.js), as swatch cards. Picking one writes S.theme;
+// 'System' follows the OS (dark → Super Contrast, light → Blush Sage). The cards show
+// each theme's page and accent side by side, so the pick is visible, not just a name.
+function ThemeSwatches({ S, update }) {
+  const current = migrateTheme(S.theme || 'super')
+  return <div style={{ display: 'grid', gap: 8, flexBasis: '100%' }}>
+    {THEMES.map(th => {
+      const on = current === th.id
+      return <button key={th.id} type="button" onClick={() => update(s => { s.theme = th.id })}
+        aria-label={th.name} aria-pressed={on}
+        style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 10, borderRadius: 14,
+          border: on ? `2px solid ${th.acc}` : '2px solid var(--sep)',
+          background: 'var(--surface)', color: 'var(--label)', textAlign: 'left' }}>
+        <span aria-hidden style={{ display: 'flex', width: 44, height: 28, borderRadius: 6, overflow: 'hidden', border: '1px solid var(--sep)', flex: 'none' }}>
+          <span style={{ flex: 1, background: th.bg }} />
+          <span style={{ flex: 1, background: th.acc }} />
+        </span>
+        <span style={{ fontWeight: on ? 700 : 400 }}>{th.name}</span>
+        {on && <span style={{ marginInlineStart: 'auto' }}><Icon name="check" /></span>}
+      </button>
+    })}
+    <button type="button" onClick={() => update(s => { s.theme = 'system' })}
+      aria-label={t('System')} aria-pressed={S.theme === 'system'}
+      style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 10, borderRadius: 14,
+        border: S.theme === 'system' ? '2px solid var(--acc)' : '2px solid var(--sep)',
+        background: 'var(--surface)', color: 'var(--label)', textAlign: 'left' }}>
+      <span aria-hidden style={{ display: 'flex', width: 44, height: 28, borderRadius: 6, overflow: 'hidden', border: '1px solid var(--sep)', flex: 'none' }}>
+        <span style={{ flex: 1, background: '#000000' }} />
+        <span style={{ flex: 1, background: '#F7E1D6' }} />
+      </span>
+      <span style={{ fontWeight: S.theme === 'system' ? 700 : 400 }}>{t('System')}</span>
+      {S.theme === 'system' && <span style={{ marginInlineStart: 'auto' }}><Icon name="check" /></span>}
+    </button>
+  </div>
 }
 
 // "9 equipment types · 14 machines": what a profile has, in one line (the machines, #923, in their own words).
