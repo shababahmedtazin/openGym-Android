@@ -2,7 +2,8 @@ import { useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { effectiveRoutineIds, effectiveRoutines } from '../lib/history.js'
-import { todayISO } from '../lib/format.js'
+import { todayISO, weekDayOffset, weekStartOf } from '../lib/format.js'
+import { streakInfo } from '../lib/streak.js'
 import { dayApart, nextSessionIds } from '../lib/day-sessions.js'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
@@ -14,10 +15,13 @@ import { retapTab } from '../lib/scroll-top.js'
 // render, so React saw a different component type each time and threw the button away and built a
 // fresh one — on a bar that is fixed on screen, and once a second for the whole of a rest. The
 // state it took with it is the DOM node itself: focus, the :active tint, any in-flight transition.
-function Tab({ active, icon, label, onClick, dot, tour }) {
+// Selected is the Solid weight in the readable accent; unselected is the Outline weight
+// in --label-2 (the weight change is what makes selection visible at a glance). The
+// flame is the streak-at-risk badge, on the Home tab only.
+function Tab({ active, icon, label, onClick, dot, flame, tour }) {
   return (
-    <button className={active ? 'on' : ''} onClick={onClick} data-tour={tour} aria-label={dot ? label + ', ' + t('Connection problem') : undefined}>
-      <span className="tab-ic"><Icon name={icon} />{dot && <span className="tab-dot" aria-hidden="true" />}</span><span>{label}</span>
+    <button className={active ? 'on' : ''} onClick={onClick} data-tour={tour} aria-label={dot ? label + ', ' + t('Connection problem') : flame ? label + ', ' + t('Streak at risk') : undefined}>
+      <span className="tab-ic"><Icon name={icon} weight={active ? 'solid' : 'outline'} />{dot && <span className="tab-dot" aria-hidden="true" />}{flame && <span className="tab-flame" aria-hidden="true"><Icon name="flame" /></span>}</span><span>{label}</span>
     </button>
   )
 }
@@ -50,6 +54,10 @@ export default function TabBar({ onStart, onPick }) {
   }
 
   const running = !!S.active && cur !== 'workout' && !S.active.editingWorkoutId && !S.active.backfill && S.active.start > 0
+  // The week streak is at risk when it is live, this week has no workout yet, and today
+  // is the week's last day. The streak counts weeks, so an unlogged Monday is not at risk.
+  const streak = streakInfo(S, todayISO())
+  const streakAtRisk = streak.current > 0 && !streak.thisWeekDone && weekDayOffset(new Date().getDay(), weekStartOf(S)) === 6
   const startWorkout = () => {
     // The press was held: the picker is open already, and this click is its release.
     if (hold.current === 'fired') { hold.current = null; return }
@@ -81,7 +89,7 @@ export default function TabBar({ onStart, onPick }) {
 
   return (
     <nav id="tabbar">
-      <Tab active={on('home')} icon="house" label={t('Home')} dot={trouble} onClick={() => switchTab('/home')} tour="tab-home" />
+      <Tab active={on('home')} icon="house" label={t('Home')} dot={trouble} flame={streakAtRisk} onClick={() => switchTab('/home')} tour="tab-home" />
       <Tab active={on('plan')} icon="calendar" label={t('Plan')} onClick={() => switchTab('/plan')} tour="tab-plan" />
       {/* On the workout screen itself there is nothing to resume, so the button reads as the
           tab it is and stays lit (#29); anywhere else it brings you back to the exercise you
@@ -94,9 +102,10 @@ export default function TabBar({ onStart, onPick }) {
         onPointerDown={holdStart} onPointerUp={holdEnd} onPointerLeave={holdEnd} onPointerCancel={holdEnd}
         onContextMenu={e => { if (!S.active && onPick) e.preventDefault() }}
         aria-label={running ? t('Resume') : undefined}>
-        <span className="cir"><Icon name="play" /></span>
-        {running ? <span className="tab-time"><Elapsed start={S.active.start} pausedAt={S.active.pausedAt} /></span>
-          : <span>{S.active ? (cur === 'workout' ? t('Workout') : S.active.editingWorkoutId ? t('Edit workout') : t('Resume')) : t('Start')}</span>}
+        <span className="cir">{running
+          ? <span className="tab-time"><Elapsed start={S.active.start} pausedAt={S.active.pausedAt} /></span>
+          : <Icon name="play" />}</span>
+        <span>{S.active ? (cur === 'workout' ? t('Workout') : S.active.editingWorkoutId ? t('Edit workout') : t('Resume')) : t('Start')}</span>
       </button>
       <Tab active={on('stats')} icon="chart" label={t('Stats')} onClick={() => switchTab('/stats')} tour="tab-stats" />
       <Tab active={on('library')} icon="dumbbell" label={t('Exercises')} onClick={() => switchTab('/library')} tour="tab-library" />
