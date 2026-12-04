@@ -7,7 +7,7 @@
 import React from 'react'
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import Icon, { ICON_NAMES } from './Icon.jsx'
+import Icon, { ICON_NAMES, SOLID_NAMES } from './Icon.jsx'
 
 // Bounding box of an icon's markup: path data (endpoints and control points, relative
 // and implicit commands included), circles and rects, expanded by 1.5px a side for
@@ -54,6 +54,7 @@ const bbox = markup => {
 
 describe('Block icons', () => {
   it('has 136 names', () => { expect(ICON_NAMES).toHaveLength(136) })
+  it('has a Solid drawing for every name', () => { expect(SOLID_NAMES).toHaveLength(136) })
   for (const name of ICON_NAMES) {
     it(`${name} renders solid and outline, neither empty`, () => {
       for (const weight of ['solid', 'outline']) {

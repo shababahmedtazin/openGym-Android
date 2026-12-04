@@ -349,6 +349,43 @@ const S = {
   camera: <><path d="M3.6 8.8a2 2 0 0 1 2-2h1.9l1.3-2.1h6.4l1.3 2.1h1.9a2 2 0 0 1 2 2v8.4a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2Z" /><circle cx="12" cy="12.8" r="3.3" style={{ fill: 'var(--bg)' }} /><circle cx="12" cy="12.8" r="1.2" /></>,
   image: <><rect x="3.6" y="4.8" width="16.8" height="14.4" rx="2.6" /><circle cx="8.6" cy="9.6" r="1.7" style={{ fill: 'var(--bg)' }} /><path d="m4.4 17.4 4.8-4.6 3.3 3 3-2.6 4.1 4" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2.5} /></>,
   warning: <><path d="M12 3.4 21.2 19.4H2.8Z" /><path d="M12 9.6v4.4" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2.5} /><circle cx="12" cy="16.6" r="1.2" style={{ fill: 'var(--bg)' }} /></>,
+
+  /* ---- v1.3.11 ---- */
+  speaker: <><path d="M4.6 9.4h3.2l4.6-3.8v12.8l-4.6-3.8H4.6Z" /><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  vibrate: <><rect x="8" y="4.2" width="8" height="15.6" rx="2" /><path d="M4.8 9v6M19.2 9v6M2.6 10.6v2.8M21.4 10.6v2.8" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  phoneScreen: <><rect x="6.6" y="3.4" width="10.8" height="17.2" rx="2.4" /><path d="M10.6 5.8h2.8" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2} /></>,
+  ruler: <><rect x="3.4" y="8" width="17.2" height="8" rx="1.6" /><path d="M7 8v3M10.4 8v2M13.8 8v3M17.2 8v2" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2} /></>,
+  palette: <><path d="M12 3.6a8.4 8.4 0 0 0 0 16.8c1.2 0 1.8-.7 1.8-1.6 0-1.1-.9-1.4-.9-2.4 0-.9.7-1.5 1.6-1.5h2.2a3.6 3.6 0 0 0 3.6-3.6c0-4.3-3.8-7.7-8.3-7.7Z" /><circle cx="8" cy="11.2" r="1.1" style={{ fill: 'var(--bg)' }} /><circle cx="11" cy="7.6" r="1.1" style={{ fill: 'var(--bg)' }} /><circle cx="15.2" cy="8.4" r="1.1" style={{ fill: 'var(--bg)' }} /></>,
+  swap: <path d="M4.4 8.2h14.4M15.2 4.6l3.6 3.6-3.6 3.6M19.6 15.8H5.2M8.8 12.2l-3.6 3.6 3.6 3.6" fill="none" stroke="currentColor" strokeWidth={2.6} />,
+  layout: <><rect x="4" y="4" width="16" height="7" rx="2" /><rect x="4" y="13" width="16" height="7" rx="2" /></>,
+  sides: <path d="M12 3.6v16.8M8.6 8.4 5.2 12l3.4 3.6M15.4 8.4l3.4 3.6-3.4 3.6" fill="none" stroke="currentColor" strokeWidth={2.6} />,
+  hourglass: <><rect x="6.8" y="3.8" width="10.4" height="2.4" rx="1.2" /><rect x="6.8" y="17.8" width="10.4" height="2.4" rx="1.2" /><path d="M8 3.8v2.6c0 2.2 4 3.6 4 5.6s-4 3.4-4 5.6v2.6M16 3.8v2.6c0 2.2-4 3.6-4 5.6s4 3.4 4 5.6v2.6" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  gauge: <><path d="M4.2 16.6a8 8 0 1 1 15.6 0" fill="none" stroke="currentColor" strokeWidth={2.6} /><path d="m12 14.4 3.6-4.6" fill="none" stroke="currentColor" strokeWidth={2.6} /><circle cx="12" cy="14.6" r="1.2" /></>,
+  chartLineSlash: <><path d="M3.6 20.2V4.4M3.6 20.2h16.8M6.4 16.4l3.9-4.8 3.1 2.7 5.2-6.6" fill="none" stroke="currentColor" strokeWidth={2.6} /><path d="M4.6 4.6 19.8 19.8" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2.5} /></>,
+  sunrise: <><path d="M3.6 17.4h16.8" fill="none" stroke="currentColor" strokeWidth={3} /><path d="M7.6 17.4a4.4 4.4 0 0 1 8.8 0M12 6.4v2.4M5.4 10.2 7 11.8M18.6 10.2 17 11.8" fill="none" stroke="currentColor" strokeWidth={2.6} /><path d="M8.4 20.4h7.2" fill="none" stroke="currentColor" strokeWidth={3} /></>,
+  plusCircle: <><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" strokeWidth={3} /><rect x="10.7" y="8.2" width="2.6" height="7.6" rx="1.3" /><rect x="8.2" y="10.7" width="7.6" height="2.6" rx="1.3" /></>,
+  stopwatch: <><circle cx="12" cy="13.4" r="7.2" fill="none" stroke="currentColor" strokeWidth={3} /><path d="M12 9.6v3.8" fill="none" stroke="currentColor" strokeWidth={2.6} /><rect x="9.6" y="2.6" width="4.8" height="2" rx="1" /><path d="M18 7.2l1.4-1.4" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  watch: <><rect x="6.6" y="6.4" width="10.8" height="11.2" rx="3" /><path d="M9 6.4l.6-3h4.8l.6 3M9 17.6l.6 3h4.8l.6-3" fill="none" stroke="currentColor" strokeWidth={2.6} /><path d="M12 9.6V12l1.6 1" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2} /></>,
+  slider: <><path d="M4.4 7.4h9.2M17.8 7.4h1.8M4.4 16.6h1.8M10.4 16.6h9.2" fill="none" stroke="currentColor" strokeWidth={2.6} /><circle cx="15.7" cy="7.4" r="2.1" /><circle cx="8.3" cy="16.6" r="2.1" /></>,
+
+  /* ---- v1.3.11 icon sweep ---- */
+  compact: <><rect x="4.4" y="5.4" width="15.2" height="2" rx="1" /><rect x="4.4" y="9.1" width="15.2" height="2" rx="1" /><rect x="4.4" y="12.9" width="15.2" height="2" rx="1" /><rect x="4.4" y="16.6" width="15.2" height="2" rx="1" /></>,
+  calculator: <><rect x="5.4" y="3.4" width="13.2" height="17.2" rx="2.6" /><path d="M8.6 7.6h6.8" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2} /><circle cx="9" cy="12" r="1.1" style={{ fill: 'var(--bg)' }} /><circle cx="12" cy="12" r="1.1" style={{ fill: 'var(--bg)' }} /><circle cx="15" cy="12" r="1.1" style={{ fill: 'var(--bg)' }} /><circle cx="9" cy="16.2" r="1.1" style={{ fill: 'var(--bg)' }} /><circle cx="12" cy="16.2" r="1.1" style={{ fill: 'var(--bg)' }} /><circle cx="15" cy="16.2" r="1.1" style={{ fill: 'var(--bg)' }} /></>,
+  merge: <path d="M6.4 3.8v3.4c0 3 5.6 4.6 5.6 8.2v4.8M17.6 3.8v3.4c0 3-5.6 4.6-5.6 8.2m-3.2 1.6 3.2 3.2 3.2-3.2" fill="none" stroke="currentColor" strokeWidth={2.6} />,
+  steps: <path d="M3.6 20v-.2h4.6v-4.6h4.6v-4.6h4.6V6h3V20Z" />,
+  pin: <><path d="M10.2 3.8v5.4l-3.4 3.8h10.4l-3.4-3.8V3.8Z" /><rect x="9.2" y="3.8" width="5.6" height="2.4" rx="1.2" /><rect x="10.8" y="13" width="2.4" height="7.2" rx="1.2" /></>,
+  mapPin: <><path d="M12 20.6s-6.4-5.6-6.4-10.6a6.4 6.4 0 0 1 12.8 0c0 5-6.4 10.6-6.4 10.6Z" /><circle cx="12" cy="10" r="2.4" style={{ fill: 'var(--bg)' }} /></>,
+  location: <path d="M19.8 4.2 4.6 10.5l6.5 2.4 2.4 6.5 6.3-15.2Z" />,
+  map: <><path d="M3.8 6.5 9 4.6l6 2.2 5.2-1.9v12.6L15 19.4l-6-2.2-5.2 1.9V6.5Z" /><path d="M9 4.6v12.6M15 6.8v12.6" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2} /></>,
+  copy: <><rect x="8.4" y="8.4" width="11.6" height="11.6" rx="2.4" /><path d="M15.6 8.4v-2A2.4 2.4 0 0 0 13.2 4H6.4A2.4 2.4 0 0 0 4 6.4v6.8a2.4 2.4 0 0 0 2.4 2.4h2" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  fingerprint: <path d="M5.2 9.2a7.8 7.8 0 0 1 13.6 0M4.8 14.4v-1.2a7.2 7.2 0 0 1 .4-2.4M18.8 9.2a7.6 7.6 0 0 1 .4 2.6v3M8.6 20a9.6 9.6 0 0 1-1.2-4.6v-2.2a4.6 4.6 0 0 1 9.2 0v1.6M12 13v2.6a9.4 9.4 0 0 0 1.6 5M16.6 18.2v.6c0 .6.1 1.2.2 1.6" fill="none" stroke="currentColor" strokeWidth={2.6} />,
+  plug: <><path d="M9.2 3.6v4M14.8 3.6v4" fill="none" stroke="currentColor" strokeWidth={2.6} /><path d="M6.6 7.6h10.8v3a5.4 5.4 0 0 1-10.8 0Z" /><path d="M12 16v4.4" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  webhook: <><circle cx="12" cy="6.4" r="2.6" /><circle cx="6.2" cy="16.8" r="2.6" /><circle cx="17.8" cy="16.8" r="2.6" /><path d="M10.7 8.7 7.5 14.5M13.3 8.7l3.2 5.8M8.8 16.8h6.4" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  ring: <><circle cx="12" cy="13.8" r="6.4" fill="none" stroke="currentColor" strokeWidth={3} /><path d="m9.7 5.4 2.3-1.8 2.3 1.8-2.3 1.8Z" /></>,
+  chat: <path d="M5.6 4.8h12.8a2.2 2.2 0 0 1 2.2 2.2v8a2.2 2.2 0 0 1-2.2 2.2H11l-4.4 3.4v-3.4h-1a2.2 2.2 0 0 1-2.2-2.2V7a2.2 2.2 0 0 1 2.2-2.2Z" />,
+  tree: <><path d="M12 3.4 7.6 9.4h2.3l-3.5 4.8h2.7L5.6 19h12.8l-3.5-4.8h2.7l-3.5-4.8h2.3ZM12 19v2" /><rect x="11" y="18.6" width="2" height="2.4" rx=".5" /></>,
+  smile: <><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" strokeWidth={3} /><path d="M8.7 14a3.9 3.9 0 0 0 6.6 0M9.4 9.7v.4M14.6 9.7v.4" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  flameHat: <><g transform="matrix(.82 0 0 .82 2.16 3.78)"><path d="M12 20.4c3.2 0 5.4-2.1 5.4-5.1 0-3.9-3.4-5.6-2.6-9.8-2.5.8-4 2.9-4 5.1 0 1-.5 1.6-1.2 1.6-.8 0-1.2-.7-1.2-1.8-1.1 1.2-1.8 2.9-1.8 4.9 0 3 2.2 5.1 5.4 5.1Z" /></g><path d="M10.6 8.8C11.4 5 13.3 3 15.8 2.9c1.4 0 2.5.6 3.2 1.6l-1.6.8c.3.8.4 1.5.3 2.3" fill="none" stroke="currentColor" strokeWidth={2.6} /><path d="M9.6 9.3l8.4-1.6" fill="none" stroke="currentColor" strokeWidth={2.6} /><circle cx="19.9" cy="5.3" r="1.1" /></>,
 }
 
 export const ICON_NAMES = Object.keys(P)
