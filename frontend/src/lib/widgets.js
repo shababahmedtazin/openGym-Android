@@ -35,7 +35,7 @@ import { deriveSessionName } from './session-merge.js'
 import { queueOf, weekTally } from './queue.js'
 import { workoutsLeft } from './week-left.js'
 import { todayISO, isoOf, fmtNum, weekStartOf, startOfWeek, weekKey, exerciseNameText } from './format.js'
-import { accentPair, accentValue } from './accent.js'
+import { resolveTheme, themeColors } from './themes.js'
 import { speedUnitOf } from './speed.js'
 import { isOn } from './modules.js'
 import { viewTarget, exUnitOf, shownWeight } from './ex-unit.js'
@@ -222,7 +222,7 @@ export function buildWidgetSnapshot (S, { today = todayISO() } = {}) {
   const streak = streakX.current
   const ws = weekStartOf(st)
   const weekFrom = isoOf(startOfWeek(today, ws))
-  const pair = accentPair(accentValue(st))
+  const pair = themeColors(resolveTheme(st?.theme))
   return {
     v: WIDGET_SNAPSHOT_VERSION,
     today,
