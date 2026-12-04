@@ -46,8 +46,8 @@ describe('design review 1.4.5: text inks', () => {
 
 // The shared rules the review fixed, each one a bug that showed on several screens.
 describe('design review 1.4.5: shared rules', () => {
-  it('raises the chosen segment in the dark theme (lighter than its track)', () => {
-    const track = rule(':root:not([data-theme="light"]) .seg'), thumb = rule(':root:not([data-theme="light"]) .seg-sel')
+  it('raises the chosen segment in the dark themes (lighter than its track)', () => {
+    const track = rule(':root:not([data-theme="sage"]) .seg'), thumb = rule(':root:not([data-theme="sage"]) .seg-sel')
     expect(track).toMatch(/background:rgba\(118,118,128,\.24\)/)
     expect(thumb).toMatch(/background:#636366/)
   })
@@ -131,7 +131,7 @@ describe('1.4.5 features pass', () => {
   })
   it('a ticked set fades its parts, not the number that carries the arrow', () => {
     expect(rule('.setrow.done')).toBe('')
-    expect(rule('.setrow.done>*:not(.n)')).toMatch(/opacity:\.6\b/)
+    expect(rule('.setrow.done>*:not(.n)')).toMatch(/opacity:\.65\b/)
     expect(rule('.setrow.done .n')).toMatch(/background:var\(--acc\);color:var\(--on-acc\)/)
   })
 })

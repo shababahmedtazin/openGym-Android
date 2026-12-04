@@ -41,6 +41,8 @@
  *     copy's on a tie. For plates and dumbbells the key is the unit, so the inventory of one unit
  *     is kept whole, as last edited; for dayNotes the key is the date, so each day's note is its own
  *   - advent: dropped — the calendar is gone, so a synced copy's advent state is left out
+ *   - accent: kept and cleaned — the fields are dead in the app (the store drops them on
+ *     read), but the merge stays faithful to either copy, like any other setting
  *   - challenges: per month, the picks made first and the union of the ones done (mergeChallenges)
  *   - `_ts`: the later of the two; `_rev` dropped (the server sets it); `active` left to the caller
  *
@@ -758,6 +760,13 @@ export function stampEdits(prev, next, now = Date.now()) {
     } else if (p !== n && !same(p, n)) { ed[k] = now; touched = true }
   }
   if (prev && prev.routines !== next.routines && orderMoved(prev.routines, next.routines)) { ed[ORDER_KEY] = now; touched = true }
+  // An own accent colour is one choice made in two fields: picking a new colour while the own
+  // colour is already on changes only accentCustom, and a preset picked earlier on another device
+  // then kept `accent` and won (QA 2026-10-06). Either one changed to an own colour stamps both.
+  if (touched && next.accent === 'custom' && (ed.accent === now || ed.accentCustom === now)) {
+    ed.accent = now
+    ed.accentCustom = now
+  }
   if (touched) {
     for (const [k, at] of Object.entries(ed)) {
       const dot = k.indexOf('.')
@@ -818,6 +827,20 @@ function applyEdits(out, n, o) {
 // `prefer` names the side whose settings, plan and per-exercise config win regardless of `_ts`:
 // on sign-in the server's profile is the truth and the device only contributes the entries it
 // logged while signed out. Without it the newer copy decides, as for a conflict between devices.
+const ACCENT_KEY = /^[a-z][a-z0-9-]{0,23}$/
+const cleanHex = v => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v.trim()) ? v.trim().toLowerCase() : null)
+// A merged copy's accent fields made safe, in place: a malformed `accentCustom` is dropped
+// and an `accent` that is not even a word goes back to the default.
+const cleanMergedAccent = s => {
+  if (!s || typeof s !== 'object') return s
+  if ('accentCustom' in s) {
+    const hex = cleanHex(s.accentCustom)
+    if (hex) s.accentCustom = hex; else delete s.accentCustom
+  }
+  if ('accent' in s && !(typeof s.accent === 'string' && ACCENT_KEY.test(s.accent))) s.accent = 'lime'
+  return s
+}
+
 export function mergeStates(a0, b0, { prefer } = {}) {
   if (!a0) return b0 ? clone(b0) : b0
   if (!b0) return clone(a0)
@@ -990,9 +1013,9 @@ export function mergeStates(a0, b0, { prefer } = {}) {
   delete out._wids
   delete out._unstamped   // the server's own notes (api/sync-stamps.js), never a client's
   delete out._prior
-  // The accent fields are gone (UI revamp): a synced copy's accent is dropped, not kept.
-  delete out.accent
-  delete out.accentCustom
+  // The accent fields end up in nothing now, but the merge stays faithful: whatever either
+  // copy brought, only a clean value goes on (was lib/accent.js sanitizeAccent).
+  cleanMergedAccent(out)
   // The day's value of a day with several weigh-ins follows the daily-value setting as merged.
   settleAll(out)
   // An exercise merged into another on either copy (#656, lib/exercise-merge.js exMerged): what

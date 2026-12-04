@@ -102,8 +102,8 @@ describe('applyImport: a copy that is yours and says where it came from', () => 
     applyImport(s, { type: 'look', payload: { flame: { v: 'bolt', c: '#ffc93c' }, freeze: { v: 'nosuchicon' }, accent: '#123456' }, origin })
     expect(s.flameIcon).toEqual({ k: 'icon', v: 'bolt', c: '#ffc93c' })
     expect(s.freezeIcon).toBeUndefined()
-    expect(s.accent).toBe('custom')
-    expect(s.accentCustom).toBe('#123456')
+    expect(s.accent).toBeUndefined()
+    expect(s.accentCustom).toBeUndefined()
   })
   it('a gym profile and the refs to fetch', () => {
     const s = {}

@@ -8,13 +8,10 @@ beforeEach(() => { localStorage.clear(); _resetWatchSync() })
 afterEach(() => _resetWatchSync())
 
 describe('the accent on the watch', () => {
-  it('sends a preset as the app draws it, and the user\'s own colour readable on black', () => {
-    expect(watchExtras({ accent: 'sky' })).toMatchObject({ accent: '#0a84ff', onAccent: '#ffffff' })
-    expect(watchExtras({})).toMatchObject({ accent: '#30d158', onAccent: '#000000' })
-    const own = watchExtras({ accent: 'custom', accentCustom: '#000080' })
-    expect(own.accent).toMatch(/^#[0-9a-f]{6}$/)
-    expect(own.accent).not.toBe('#000080')       // navy would vanish into the black screen
-    expect(own.onAccent).toMatch(/^#[0-9a-f]{6}$/)
+  it('sends the theme as the app draws it, on the watch black screen', () => {
+    expect(watchExtras({ theme: 'summer' })).toMatchObject({ accent: '#FFB703', onAccent: '#023047' })
+    expect(watchExtras({ theme: 'fiery' })).toMatchObject({ accent: '#C1121F', onAccent: '#FEF0D5' })
+    expect(watchExtras({})).toMatchObject({ accent: '#FFD400', onAccent: '#000000' })
   })
 })
 

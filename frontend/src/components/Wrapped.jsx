@@ -20,7 +20,6 @@ import { todayISO } from '../lib/format.js'
 import { cardPalette } from '../lib/card-draw.js'
 import { makeCanvas, toPng, currentAccent, isRtl } from '../lib/share-image.js'
 import { viewAspect, CARD_FONT } from '../lib/workout-card.js'
-import { reducedMotion } from '../lib/seasonal.js'
 import { t, useLang, dateLocale } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
 import BodyMap from './BodyMap.jsx'
@@ -100,6 +99,12 @@ function Card({ card, index, total, still, st, body, onHideBody }) {
   </div>
 }
 
+// Whether the system asks for reduced motion (was lib/seasonal.js reducedMotion):
+// the year's review plays still instead of drifting when it is on.
+const reducedMotion = () => {
+  try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches } catch (e) { return false }
+}
+
 export default function Wrapped() {
   const year = useWrappedUI(s => s.year)
   // Your month (v1.4.5, lib/month-story.js): the same stories for one calendar month.
@@ -120,6 +125,7 @@ export default function Wrapped() {
   const [i, setI] = useState(0)
   const [dir, setDir] = useState(1)
   const still = useMemo(() => reducedMotion(), [])
+
   // A sheet on top (Share) pauses the drifting glow: on phones it kept the GPU busy and the
   // picture took seconds to draw (#1103).
   const covered = useUI(s => s.sheets.length > 0)
