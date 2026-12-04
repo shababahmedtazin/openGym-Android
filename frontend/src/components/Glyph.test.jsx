@@ -8,7 +8,7 @@ import { createRoot } from 'react-dom/client'
 import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import Glyph from './Glyph.jsx'
+import Glyph, { splitEmoji } from './Glyph.jsx'
 import { Medal, StreakFlame, Freezes } from './Streak.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -33,6 +33,11 @@ describe('Glyph', () => {
   it('names itself when it is all there is', () => {
     const h = render(<Glyph icon="flame" label="Warm-up" />)
     expect(h.querySelector('.glyph').getAttribute('aria-label')).toBe('Warm-up')
+  })
+
+  it('splitEmoji takes a decorative emoji off a translated line, and it is never rendered', () => {
+    expect(splitEmoji('Your 2026 in openGym is ready 🎉')).toEqual({ text: 'Your 2026 in openGym is ready', emoji: '🎉' })
+    expect(splitEmoji('Plain')).toEqual({ text: 'Plain', emoji: '' })
   })
 
   it('the streak flame, the medals and the freezes carry no emoji beside the drawing', () => {
@@ -60,7 +65,7 @@ describe('no system emoji in the app\'s UI', () => {
   }
   const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2744}\u{2B50}\u{2705}\u{21BB}]/u
   // What may still hold one: a t('…') key (its words), a comment.
-  const allowed = line => /t\('[^']*[\u{1F300}-\u{1FAFF}]|\[\['\w+', /.test(line)
+  const allowed = line => /t\('[^']*[\u{1F300}-\u{1FAFF}]|\[\['\w+', /u.test(line)
   const code = line => line.replace(/\/\*.*?\*\//g, '').replace(/(^|\s)\/\/.*$/, '').replace(/^\s*\*.*$/, '')
   it('only inside a translated line or a comment', () => {
     const hits = []
