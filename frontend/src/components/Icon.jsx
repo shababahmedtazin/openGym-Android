@@ -257,6 +257,33 @@ const S = {
   legs: <><path d="M8.4 4.2h7.2M9.9 4.2v4.9l-1.3 4.4.9 6.3M14.1 4.2v4.9l1.3 4.4-.9 6.3" fill="none" stroke="currentColor" strokeWidth={2.6} /><rect x="7.7" y="19" width="2.6" height="1.6" rx=".8" /><rect x="13.7" y="19" width="2.6" height="1.6" rx=".8" /></>,
   pullup: <><rect x="3.6" y="3.9" width="16.8" height="2.4" rx="1.2" /><path d="M8.5 5.5v2.3M15.5 5.5v2.3" fill="none" stroke="currentColor" strokeWidth={2.6} /><circle cx="12" cy="9.6" r="2.1" /><path d="m8.5 7.8 3.5 5 3.5-5M12 13.3v3.9M12 17.2l-2.1 3.2M12 17.2l2.1 3.2" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
   kettlebell: <><path d="M9.5 11V9.6a2.5 2.5 0 0 1 5 0V11" fill="none" stroke="currentColor" strokeWidth={2.6} /><path d="M14.9 11.8c2.2 1.5 3.6 3.9 3.6 6.4a1.6 1.6 0 0 1-1.6 1.6H7.1a1.6 1.6 0 0 1-1.6-1.6c0-2.5 1.4-4.9 3.6-6.4Z" /></>,
+
+  /* ---- status / achievement ---- */
+  trophy: <><path d="M7.6 4h8.8v4.6a4.4 4.4 0 0 1-8.8 0Z" /><path d="M7.6 5.6H4.9v1.5a3 3 0 0 0 2.9 3M16.4 5.6h2.7v1.5a3 3 0 0 1-2.9 3" fill="none" stroke="currentColor" strokeWidth={2.6} /><rect x="10.7" y="13" width="2.6" height="3.4" rx=".8" /><path d="M8.6 20.4h6.8l-.7-4H9.3Z" /></>,
+  medal: <><path fillRule="evenodd" d="M17.2 14.8a5.2 5.2 0 1 1-10.4 0 5.2 5.2 0 0 1 10.4 0Z M13.9 14.8a1.9 1.9 0 1 1-3.8 0 1.9 1.9 0 0 1 3.8 0Z" /><path d="M9.1 9.9 6.4 3.6M14.9 9.9l2.7-6.3" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  target: <><circle cx="12" cy="12" r="8.2" /><circle cx="12" cy="12" r="5.5" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2.5} /></>,
+  star: <path d="m12 3.9 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z" />,
+  starFill: <path d="m12 3.9 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z" />,
+  crown: <><path d="M4.2 17.6 3.4 7.2l4.6 3.2L12 4.6l4 5.8 4.6-3.2-.8 10.4Z" /><rect x="3.4" y="16.6" width="17.2" height="2" rx="1" /></>,
+  bolt: <path d="M13.4 3.4 5.6 13.6h5.2l-.2 7 7.8-10.2h-5.2Z" />,
+  bed: <><rect x="2.6" y="6.4" width="1.8" height="12.2" rx=".9" /><rect x="3.4" y="14.2" width="17.2" height="4.4" rx="1.2" /><rect x="3.4" y="10.4" width="6.8" height="3.8" rx="1.8" /><rect x="10.8" y="10.4" width="9.8" height="3.8" rx="1.8" /></>,
+  stairs: <path d="M3.6 20v-.6h4.6v-4.6h4.6v-4.6h4.6V5.6h3V20Z" />,
+  battery: <><rect x="3.4" y="7.6" width="15" height="8.8" rx="2.2" /><rect x="19.6" y="10.6" width="1.8" height="2.8" rx=".9" /><path d="M6.4 10.6v2.8M9.4 10.6v2.8" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2.5} /></>,
+  shield: <path d="M12 3.6 5 6.2v5.5c0 4 2.9 7.5 7 8.7 4.1-1.2 7-4.7 7-8.7V6.2Z" />,
+  heart: <path d="M12 20c-.4 0-.8-.1-1-.4l-6.2-6a4.6 4.6 0 0 1 0-6.6 4.4 4.4 0 0 1 6.2 0l1 1 1-1a4.4 4.4 0 0 1 6.2 0 4.6 4.6 0 0 1 0 6.6l-6.2 6c-.2.3-.6.4-1 .4Z" />,
+  rocket: <><path d="M12 3.6c2.8 2.5 4.2 5.7 4.2 9.1v4.5H7.8v-4.5c0-3.4 1.4-6.6 4.2-9.1Z" /><circle cx="12" cy="10.3" r="1.8" style={{ fill: 'var(--bg)' }} /><path d="M7.8 14 5.2 16.6v3.8l2.6-2Z" /><path d="M16.2 14l2.6 2.6v3.8l-2.6-2Z" /></>,
+  sparkles: <><path d="m8.4 3.8 1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9L4.4 7.8l2.9-1.1Z" /><path d="m16.2 12.4.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8Z" /></>,
+  lightbulb: <><path d="M9.2 16.4a5.6 5.6 0 1 1 5.6 0v1.8H9.2Z" /><rect x="10" y="18.8" width="4" height="1.6" rx=".8" /></>,
+
+  /* ---- routine glyphs, rest ---- */
+  bench: <><rect x="3.4" y="13" width="10.4" height="2.4" rx="1.2" /><rect x="4.8" y="14.2" width="1.6" height="4.6" rx=".8" /><rect x="10.8" y="14.2" width="1.6" height="4.6" rx=".8" /><path d="M13.8 14.2l5.4-7.6M16.6 17.4l-1.8-2.2M16.6 17.4v1.4" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  plate: <path fillRule="evenodd" d="M20.2 12a8.2 8.2 0 1 1-16.4 0 8.2 8.2 0 0 1 16.4 0Z M14.7 12a2.7 2.7 0 1 1-5.4 0 2.7 2.7 0 0 1 5.4 0Z" />,
+  machine: <><rect x="11" y="3.6" width="2" height="3.1" rx="1" /><rect x="6.6" y="6.7" width="10.8" height="12.9" rx="1.9" /><path d="M9 10.1h6M9 13.2h6M9 16.3h6" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2.5} /></>,
+  machineOff: <><rect x="11" y="3.6" width="2" height="3.1" rx="1" /><rect x="6.6" y="6.7" width="10.8" height="12.9" rx="1.9" /><path d="M9 10.1h2.4M9 13.2h1.2M13.6 16.3H15" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2.5} /><path d="M4.2 4.2 19.8 19.8" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2.5} /></>,
+  bike: <><circle cx="6.2" cy="16.2" r="3.5" fill="none" stroke="currentColor" strokeWidth={2.6} /><circle cx="17.8" cy="16.2" r="3.5" fill="none" stroke="currentColor" strokeWidth={2.6} /><path d="m6.2 16.2 4.3-7.4h4.9l2.4 7.4M9.3 8.8h4.5M13.8 8.8l-2.6 7.4" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  swim: <><circle cx="8.8" cy="8.2" r="1.8" /><path d="m10.9 10 4.6-2.2 3.3 3.4" fill="none" stroke="currentColor" strokeWidth={2.6} /><path d="M3.5 15.6c1.6-1.3 3.1-1.3 4.7 0s3.1 1.3 4.7 0 3.1-1.3 4.7 0c.9.7 1.7.9 2.6.5" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  boxing: <><path d="M7.6 8.6A4.6 4.6 0 0 1 12.2 4h1.6a5.4 5.4 0 0 1 5.4 5.4v2.4a3 3 0 0 1-3 3H7.6Z" /><path d="M7.6 14.8v2.3a2.6 2.6 0 0 0 2.6 2.6h5.2a2.6 2.6 0 0 0 2.6-2.6v-2.3Z" /><path d="M7.6 9.8H6.3a1.8 1.8 0 0 0 0 3.6h1.3Z" /></>,
+  stretch: <><circle cx="14.4" cy="5.4" r="1.9" /><path d="M14.4 8.2c-3 1.4-5 4-5.8 7.4M8.6 15.6 6.2 20M8.6 15.6l4.6 4.4M12.6 9.6 18 12" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
 }
 
 export const ICON_NAMES = Object.keys(P)
