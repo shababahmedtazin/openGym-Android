@@ -1,29 +1,20 @@
-// The home-screen icons a phone can switch to (Settings → Look & Home → App icon). Plain data, no
-// imports: scripts/app-icons.mjs draws every icon file from this list and the settings row lists
-// the same ids, so the picker can never offer an icon the native projects do not have.
+// The home-screen icons a phone can switch to (Settings → Look & Home → App icon), one per theme:
+// the icon wears the theme's colours, so the home screen matches the app. Plain data, no imports:
+// scripts/app-icons.mjs draws every icon file from this list and the settings row lists the same
+// ids, so the picker can never offer an icon the native projects do not have.
 //
-// `name` is the English key the row passes to t(). `ios` is the AppIcon set in the asset catalog
-// (null: the primary icon) and `android` the activity-alias in AndroidManifest.xml. `art` is a
-// hand-made SVG the script renders instead of the glyph; `bg`/`fg` are then just its main colours.
+// `name` is the English key the row passes to t() — the theme's name, so the icon and the theme
+// are the same choice. `android` is the activity-alias in AndroidManifest.xml. The first one,
+// Super Contrast, is the one a new install starts with (the manifest enables IconSuper).
 export const APP_ICON_VARIANTS = [
-  { id: 'default', name: 'Original', bg: '#0c0e12', fg: '#a3e635', ios: null, android: 'IconDefault' },
-  { id: 'light', name: 'Light', bg: '#ffffff', fg: '#65a30d', ios: 'AppIcon-Light', android: 'IconLight' },
-  { id: 'mono', name: 'Mono', bg: '#0c0e12', fg: '#f2f2f7', ios: 'AppIcon-Mono', android: 'IconMono' },
-  { id: 'neon', name: 'Green', bg: '#a3e635', fg: '#0c0e12', ios: 'AppIcon-Neon', android: 'IconNeon' },
-  { id: 'sky', name: 'Blue', bg: '#0a84ff', fg: '#ffffff', ios: 'AppIcon-Sky', android: 'IconSky' },
-  { id: 'orange', name: 'Orange', bg: '#ff9f0a', fg: '#0c0e12', ios: 'AppIcon-Orange', android: 'IconOrange' },
-  { id: 'pink', name: 'Pink', bg: '#ff375f', fg: '#ffffff', ios: 'AppIcon-Pink', android: 'IconPink' },
-  { id: 'violet', name: 'Purple', bg: '#bf5af2', fg: '#ffffff', ios: 'AppIcon-Violet', android: 'IconViolet' },
-  // All year, Halloween theme or not: some people are spooky in March.
-  { id: 'halloween', name: 'Halloween', bg: '#0d0517', fg: '#ff7a1a', art: 'resources/icons/halloween.svg', ios: 'AppIcon-Halloween', android: 'IconHalloween' },
-  // Christmas only in December (`months`, 1-based): the theme is a surprise every year until
-  // 1 December (lib/seasonal.js `hidden`), its icon too. One already on the home screen stays
-  // offered all year. The native projects carry it in every build.
-  { id: 'christmas', name: 'Christmas', bg: '#070b16', fg: '#a3e635', art: 'resources/icons/christmas.svg', ios: 'AppIcon-Christmas', android: 'IconChristmas', months: [12] },
+  { id: 'super', name: 'Super Contrast', bg: '#000000', fg: '#FFD400', android: 'IconSuper' },
+  { id: 'fiery', name: 'Fiery Ocean', bg: '#002F49', fg: '#FEF0D5', android: 'IconFiery' },
+  { id: 'summer', name: 'Refreshing Summer', bg: '#023047', fg: '#FFB703', android: 'IconSummer' },
+  { id: 'olive', name: 'Olive Garden Feast', bg: '#273617', fg: '#FEFADF', android: 'IconOlive' },
+  { id: 'sage', name: 'Blush Sage', bg: '#F7E1D6', fg: '#495758', android: 'IconSage' },
 ]
 
 export const APP_ICON_IDS = APP_ICON_VARIANTS.map(v => v.id)
 
-/** The icons the picker offers on `now`: all but a seasonal one out of its months (unless worn). */
-export const offeredIcons = (now, current) => APP_ICON_VARIANTS.filter(v =>
-  !v.months || v.id === current || v.months.includes(now.getMonth() + 1))
+/** The icons the picker offers: every theme, all year. */
+export const offeredIcons = () => APP_ICON_VARIANTS

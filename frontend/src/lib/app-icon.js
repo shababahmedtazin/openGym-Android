@@ -22,7 +22,7 @@ export async function appIconState() {
     if (!w) return null
     const r = await w.p.getIcon()
     if (!r || !r.supported) return null
-    return { name: APP_ICON_IDS.includes(r.name) ? r.name : 'default' }
+    return { name: APP_ICON_IDS.includes(r.name) ? r.name : 'super' }
   } catch {
     return null
   }

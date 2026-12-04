@@ -9,8 +9,8 @@ package ch.duartesantos.opengym;
 final class AppIcons {
     private AppIcons() {}
 
-    static final String[] IDS = {"default", "light", "mono", "neon", "sky", "orange", "pink", "violet", "halloween", "christmas"};
-    static final String[] ALIASES = {"IconDefault", "IconLight", "IconMono", "IconNeon", "IconSky", "IconOrange", "IconPink", "IconViolet", "IconHalloween", "IconChristmas"};
+    static final String[] IDS = {"super", "fiery", "summer", "olive", "sage"};
+    static final String[] ALIASES = {"IconSuper", "IconFiery", "IconSummer", "IconOlive", "IconSage"};
 
     /** The alias for an icon id, or null for an id this build does not have. */
     static String aliasFor(String id) {
@@ -21,7 +21,7 @@ final class AppIcons {
     /**
      * The icon in use, from which aliases were enabled by hand (setComponentEnabledSetting); the
      * flags are in the order of ALIASES. Until the first switch none is, and the manifest's own
-     * choice holds: the original.
+     * choice holds: Super Contrast.
      */
     static String current(boolean[] enabledByHand) {
         for (int i = 0; i < ALIASES.length && i < enabledByHand.length; i++) if (enabledByHand[i]) return IDS[i];
