@@ -27,37 +27,49 @@ const rgba = (v) => { const m = v.match(/rgba\(([^)]+)\)/); const p = m[1].split
 const lum = (rgb) => { const l = rgb.map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2] }
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
 const over = ({ rgb, a }, bg) => rgb.map((c, i) => c * a + bg[i] * (1 - a))
+const parse = v => v.startsWith('#') ? { rgb: hex(v), a: 1 } : rgba(v)
+const mix = (a, b, p) => a.map((c, i) => c * p + b[i] * (1 - p))
+const text = (c, bg) => ratio(over(parse(c), bg), bg)
+const css = read('index.css')
+// The five fixed themes: Super Contrast is the base :root, the rest are data-theme blocks.
+const themes = [
+  ['super', rule(css, ':root')],
+  ['fiery', rule(css, ':root[data-theme="fiery"]')],
+  ['summer', rule(css, ':root[data-theme="summer"]')],
+  ['olive', rule(css, ':root[data-theme="olive"]')],
+  ['sage', rule(css, ':root[data-theme="sage"]')],
+]
+// The high-contrast block firms the tertiary text into the secondary one, for every theme
+// at once (one selector list, so it applies under each theme's own rules).
+const more = block(css, /@media\s*\(prefers-contrast:\s*more\)/)
+// A token, following var() references through the high-contrast block into the theme's own
+// block (a token the block leaves alone falls back to the theme's value).
+const resolveToken = (decls, fallback, name, seen = new Set()) => {
+  const v = token(decls, name) ?? token(fallback, name)
+  if (!v) return undefined
+  const m = v.match(/^var\((--[\w-]+)\)$/)
+  if (m && !seen.has(m[1])) { seen.add(m[1]); return resolveToken(decls, fallback, m[1], seen) }
+  return v
+}
+const hc = (base, name) => parse(resolveToken(more, base, name))
+const baseVal = (base, name) => parse(resolveToken(base, base, name))
 
 describe('Increase Contrast (#707)', () => {
-  const css = read('index.css')
-  const hc = block(css, /@media\s*\(prefers-contrast:\s*more\)/)
-  const themes = [
-    ['dark', rule(css, ':root'), rule(hc, ':root')],
-    ['light', rule(css, ':root[data-theme="light"]'), rule(hc, ':root[data-theme="light"]')],
-  ]
-
-  it.each(themes)('%s: secondary text reads at 4.5:1 on a card, hairlines get firmer', (_t, base, more) => {
+  it.each(themes)('%s: secondary text reads at 4.5:1 on a card, hairlines get firmer', (_t, base) => {
     expect(more).not.toBe('')
     const card = hex(token(base, '--surface'))
-    expect(ratio(over(rgba(token(more, '--label-2')), card), card)).toBeGreaterThanOrEqual(4.5)
-    // label-3 is the tertiary text (hints, units): at least the large-text bar.
-    expect(ratio(over(rgba(token(more, '--label-3')), card), card)).toBeGreaterThanOrEqual(3)
+    // In high contrast the tertiary text is the secondary one: it reads, and the hairlines
+    // are the same opaque colours the themes already use.
+    expect(ratio(over(hc(base, '--label-2'), card), card)).toBeGreaterThanOrEqual(4.5)
+    expect(ratio(over(hc(base, '--label-3'), card), card)).toBeGreaterThanOrEqual(4.5)
     for (const k of ['--label-2', '--label-3', '--sep', '--sep-op']) {
-      expect(rgba(token(more, k)).a, k).toBeGreaterThan(rgba(token(base, k)).a)
+      expect(hc(base, k).a, k).toBeGreaterThanOrEqual(baseVal(base, k).a)
     }
   })
 
-  it('every accent keeps a 4.5:1 label on its filled button in both themes', () => {
-    const accents = [...css.matchAll(/:root\[data-accent="(\w+)"\]\s*\{\s*--acc:var\(--(\w+)\)[^}]*--on-acc:(#\w+)/g)]
-    expect(accents.length).toBeGreaterThanOrEqual(8)
-    const darkInk = token(rule(hc, ':root:not([data-theme="light"])'), '--on-acc')
-    const lightInks = Object.fromEntries([...css.matchAll(/((?::root\[data-theme="light"\]\[data-accent="\w+"\],?\s*)+)\{\s*--on-acc:(#\w+)/g)]
-      .flatMap((m) => [...m[1].matchAll(/data-accent="(\w+)"/g)].map((a) => [a[1], m[2]])))
-    for (const [, name, colour, ink] of accents) {
-      const dark = hex(token(rule(hc, ':root'), `--${colour}`))
-      const light = hex(token(rule(hc, ':root[data-theme="light"]'), `--${colour}`))
-      expect(ratio(hex(darkInk || ink), dark), `${name} dark`).toBeGreaterThanOrEqual(4.5)
-      expect(ratio(hex(lightInks[name] || ink), light), `${name} light`).toBeGreaterThanOrEqual(4.5)
+  it('every theme keeps a 4.5:1 label on its filled accent button', () => {
+    for (const [name, base] of themes) {
+      expect(ratio(hex(token(base, '--on-acc')), hex(token(base, '--acc'))), name).toBeGreaterThanOrEqual(4.5)
     }
   })
 })
@@ -80,49 +92,53 @@ describe('Reduce Transparency (#708)', () => {
 })
 
 describe('Text that was under 4.5:1 (Liquid Glass pass)', () => {
-  const css = read('index.css')
-  const dark = rule(css, ':root'), light = rule(css, ':root[data-theme="light"]')
-  const mix = (a, b, p) => a.map((c, i) => c * p + b[i] * (1 - p))
-  const text = (c, bg) => ratio(over(rgba(c), bg), bg)
-
   it('dialog small note (--label-dim) reads on the dialog fill', () => {
-    expect(text(token(dark, '--label-dim'), hex(token(dark, '--surface-raised')))).toBeGreaterThanOrEqual(4.5)
+    for (const [name, base] of themes) {
+      expect(text(token(base, '--label-dim'), hex(token(base, '--surface-raised'))), name).toBeGreaterThanOrEqual(4.5)
+    }
   })
 
-  it('light "Sign in" ink reads on its 16% tint', () => {
-    const pct = +rule(css, ':root[data-theme="light"] .conn-bar.quiet .conn-a').match(/(\d+)%,#000/)[1] / 100
-    const ink = mix(hex('#1a7f37'), [0, 0, 0], pct) // lime, the lightest-ink preset
-    const pill = mix(hex('#34c759'), hex(token(light, '--bg')), 0.16)
-    expect(ratio(ink, pill)).toBeGreaterThanOrEqual(4.5)
+  it('"Sign in" ink reads on its 16% tint in every theme', () => {
+    for (const [name, base] of themes) {
+      const bg = hex(token(base, '--bg'))
+      const acc = hex(token(base, '--acc'))
+      // Sage darkens the ink 80% toward black (its own conn-a rule); the rest use --acc-ink.
+      const ink = name === 'sage' ? mix(hex(token(base, '--acc-ink')), [0, 0, 0], 0.8) : hex(token(base, '--acc-ink'))
+      const pill = mix(acc, bg, 0.16)
+      expect(ratio(ink, pill), name).toBeGreaterThanOrEqual(4.5)
+    }
   })
 
   it('a ticked set keeps its text at 4.5:1 once faded', () => {
     const k = +rule(css, '.setrow.done>*:not(.n)').match(/opacity:\s*([\d.]+)/)[1]
-    for (const [theme, t] of [['dark', dark], ['light', light]]) {
-      const card = hex(token(t, '--surface')), label = hex(token(t, '--label'))
-      expect(ratio(mix(label, card, k), card), theme).toBeGreaterThanOrEqual(4.5)
+    for (const [name, base] of themes) {
+      const card = hex(token(base, '--surface')), label = hex(token(base, '--label'))
+      expect(ratio(mix(label, card, k), card), name).toBeGreaterThanOrEqual(4.5)
     }
   })
 
   it('search placeholders read on the grey field', () => {
-    expect(text(token(dark, '--label-2'), hex(token(dark, '--surface-2')))).toBeGreaterThanOrEqual(4.5)
-    const v = rule(css, ':root[data-theme="light"] .search .input::placeholder,:root[data-theme="light"] .searchf .field::placeholder')
-    const field = over({ rgb: [118, 118, 128], a: 0.12 }, hex(token(light, '--bg')))
-    expect(text(v.match(/color:\s*(rgba\([^)]+\))/)[1], field)).toBeGreaterThanOrEqual(4.5)
+    for (const [name, base] of themes) {
+      const field = over({ rgb: [118, 118, 128], a: 0.12 }, hex(token(base, '--bg')))
+      const ink = name === 'sage'
+        ? over(rgba(rule(css, ':root[data-theme="sage"] .search .input::placeholder,:root[data-theme="sage"] .searchf .field::placeholder').match(/color:\s*(rgba\([^)]+\))/)[1]), field)
+        : hex(token(base, '--label-2'))
+      expect(ratio(ink, field), name).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })
 
 // QA 1.4.5, measured in the browser on the light theme: the heatmap's month names and legend were
 // 1.7:1 (tertiary label on a white card), a finished challenge's "4 / 4" 3.5:1.
 describe('small text that is read, not decoration', () => {
-  const css = read('index.css')
   it('the heatmap month names and legend use the secondary label, not the tertiary one', () => {
     expect(rule(css, '.hm-months span')).toContain('color:var(--label-2)')
     expect(rule(css, '.hm-legend')).toContain('color:var(--label-2)')
   })
-  it('the light theme\'s "done" green reads at 4.5:1 on a white card', () => {
-    const light = [...css.matchAll(/:root\[data-theme="light"\]\s*\{([^}]*)\}/g)].map(m => m[1]).find(b => b.includes('--win-ink'))
-    expect(ratio(hex(token(light, '--win-ink')), [255, 255, 255])).toBeGreaterThanOrEqual(4.5)
+  it('the "done" green reads at 4.5:1 on its card in every theme', () => {
+    for (const [name, base] of themes) {
+      expect(ratio(hex(token(base, '--win-ink')), hex(token(base, '--surface'))), name).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })
 

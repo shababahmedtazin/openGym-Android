@@ -40,7 +40,7 @@
  *     have, the entry set last by its own `_ts`, a clear included (mergeStampedMap), the newer
  *     copy's on a tie. For plates and dumbbells the key is the unit, so the inventory of one unit
  *     is kept whole, as last edited; for dayNotes the key is the date, so each day's note is its own
- *   - advent: of the same year, the union of the doors opened and the challenges done (mergeAdvent)
+ *   - advent: dropped — the calendar is gone, so a synced copy's advent state is left out
  *   - challenges: per month, the picks made first and the union of the ones done (mergeChallenges)
  *   - `_ts`: the later of the two; `_rev` dropped (the server sets it); `active` left to the caller
  *
@@ -78,9 +78,7 @@
 import { beatsWeight } from './exercises.js'
 import { bestWeightForEntry } from './history.js'
 import { convertStateUnit, convertBodyWeight } from './units.js'
-import { sanitizeAccent } from './accent.js'
 import { readDayNote as readNote } from './day-notes.js'
-import { mergeAdvent } from './advent.js'
 import { mergeChallenges } from './challenges.js'
 import { mergeDay, dailyModeOf, settleAll } from './weigh-ins.js'
 import { applyExerciseMerges } from './exercise-merge.js'
@@ -723,7 +721,7 @@ const OWN_MERGE = new Set([
 ])
 // Stamped per key instead of whole: one day of the plan, one exercise's note or bar, one programme
 // (lib/programmes.js; the running one, `programme`, is a plain setting).
-// `modules` (lib/modules.js): one switch per feature area, so Body off on the phone and Seasonal off
+// `modules` (lib/modules.js): one switch per feature area, so Body off on the phone and Coach off
 // on the laptop both hold.
 // bandEx (lib/bands.js): which exercises use bands, per exercise like exNotes.
 const PER_KEY = new Set(['week', 'dayPlan', 'exNotes', 'barWeights', 'exAliases', 'exShownName', 'programmes', 'modules', 'bandEx'])
@@ -760,13 +758,6 @@ export function stampEdits(prev, next, now = Date.now()) {
     } else if (p !== n && !same(p, n)) { ed[k] = now; touched = true }
   }
   if (prev && prev.routines !== next.routines && orderMoved(prev.routines, next.routines)) { ed[ORDER_KEY] = now; touched = true }
-  // An own accent colour is one choice made in two fields: picking a new colour while the own
-  // colour is already on changes only accentCustom, and a preset picked earlier on another device
-  // then kept `accent` and won (QA 2026-10-06). Either one changed to an own colour stamps both.
-  if (touched && next.accent === 'custom' && (ed.accent === now || ed.accentCustom === now)) {
-    ed.accent = now
-    ed.accentCustom = now
-  }
   if (touched) {
     for (const [k, at] of Object.entries(ed)) {
       const dot = k.indexOf('.')
@@ -984,10 +975,8 @@ export function mergeStates(a0, b0, { prefer } = {}) {
       if (isMap(other)) out.coach = mergeCoach(out.coach, other)
     }
   }
-  // The advent calendar (lib/advent.js): a door opened on either device stays open, and so does a
-  // ticked challenge, whichever copy changed the field last. A calendar of a later year wins.
-  const advent = mergeAdvent(n.advent, o.advent)
-  if (advent) out.advent = advent
+  // The advent calendar is gone (UI revamp): a synced copy's advent state is dropped, not merged.
+  delete out.advent
   // The monthly challenges (lib/challenges.js): a badge earned on either device stays earned.
   const challenges = mergeChallenges(n.challenges, o.challenges)
   if (challenges) out.challenges = challenges
@@ -1001,8 +990,9 @@ export function mergeStates(a0, b0, { prefer } = {}) {
   delete out._wids
   delete out._unstamped   // the server's own notes (api/sync-stamps.js), never a client's
   delete out._prior
-  // The accent fields end up in CSS: whatever either copy brought, only a clean value goes on.
-  sanitizeAccent(out)
+  // The accent fields are gone (UI revamp): a synced copy's accent is dropped, not kept.
+  delete out.accent
+  delete out.accentCustom
   // The day's value of a day with several weigh-ins follows the daily-value setting as merged.
   settleAll(out)
   // An exercise merged into another on either copy (#656, lib/exercise-merge.js exMerged): what

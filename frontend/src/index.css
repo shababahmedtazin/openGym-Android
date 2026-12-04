@@ -153,8 +153,6 @@
   --acc:#FFD400;
   --acc-2:#00E5FF;
   --on-acc:#000000;
-  --acc-soft:color-mix(in srgb, var(--acc) 16%, transparent);
-  --acc-line:color-mix(in srgb, var(--acc) 38%, transparent);
   --acc-ink:#FFD400;
   --acc-edge:transparent;
   --on-green:#000000;
@@ -356,7 +354,7 @@
   --acc:#DCA15D;
   --acc-2:#FEFADF;
   --on-acc:#273617;
-  --acc-ink:#DCA15D;
+  --acc-ink:#EBC07F;
   --acc-edge:transparent;
   --on-green:#000000;
   --green-ink:#7CFF00;
@@ -390,11 +388,9 @@ input,textarea,[contenteditable]{caret-color:var(--acc-ink)}
 /* Increase Contrast: firm the secondary text and hairlines in every theme. No colour
    is reintroduced here — the themes already clear the bars (theme-contrast.test.js). */
 @media (prefers-contrast: more){
-  :root{
+  :root, :root[data-theme="super"], :root[data-theme="fiery"], :root[data-theme="summer"], :root[data-theme="olive"], :root[data-theme="sage"]{
     --label-3:var(--label-2); --label-4:var(--label-2);
     --label-dim:var(--label-2);
-    --sep:color-mix(in srgb, var(--label) 60%, transparent);
-    --sep-op:color-mix(in srgb, var(--label) 50%, transparent);
   }
 }
 
@@ -1958,7 +1954,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 /* A ticked set fades back. Its parts fade, not the row: the number keeps full opacity and is drawn
    in the faded colours instead, so the set-vs-last arrow and the failure mark on it stay readable
    (at .45 the light theme's arrow was 2:1). The look is the same as the old row opacity. */
-.setrow.done>*:not(.n){opacity:.6}
+.setrow.done>*:not(.n){opacity:.65}
 /* .45 left the text at 1.8 to 3.1:1. At .6 the --label text holds 5.7:1 (light) and the units and
    empty cells, which are --label-2 and would fade to ~2.5:1, take --label so they land the same. */
 .setrow.done .stp .val i,.setrow.done .effcell.is-empty{color:var(--label)}
