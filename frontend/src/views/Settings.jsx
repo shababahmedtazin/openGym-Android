@@ -1070,15 +1070,6 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           <span className="lrow-v">{themeLabel}</span>
           <ThemeSwatches S={S} update={update} />
         </div>
-        {/* The little pictures in the app (the streak flame, medals, freezes):
-            openGym's own icons by default, which follow the accent and the theme, or the phone's
-            emoji for those who like them (components/Glyph.jsx). Synced like the theme. */}
-        <Row icon="sparkles" iconTint="var(--orange)" title={t('Icons')} subtitle={t('The flame, the medals and friends.')}>
-          <Segmented className="seg-inline"
-            options={[{ value: 'opengym', label: 'openGym' }, { value: 'emoji', label: t('Emoji') }]}
-            value={S.icons === 'emoji' ? 'emoji' : 'opengym'}
-            onChange={v => update(s => { if (v === 'emoji') s.icons = 'emoji'; else delete s.icons })} />
-        </Row>
         {/* Your own streak flame and freeze, over either choice above (components/StreakIconPicker.jsx). */}
         {on('motivation') && <StreakIconRows />}
         {/* How forgiving the streak is (components/StreakRule.jsx), from the moment it is saved. */}

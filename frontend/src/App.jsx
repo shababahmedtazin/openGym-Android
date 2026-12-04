@@ -209,8 +209,6 @@ function Shell() {
   // The theme (lib/themes.js): a fixed scheme, 'system' follows the OS. applyPrefs puts
   // it on the page root and tells the native side in the same step.
   useEffect(() => { applyPrefs(S.theme) }, [S.theme])
-  // Settings → Icons: openGym's own or the emoji (components/Glyph.jsx, index.css .glyph).
-  useEffect(() => { document.documentElement.dataset.icons = S.icons === 'emoji' ? 'emoji' : 'opengym' }, [S.icons])
   // Settings → Icons → your own streak flame and freeze: the tints around them come from their
   // colour (lib/streak-icons.js tintCss), one <style> per page, emptied on Reset to default.
   const ownTints = tintCss({ flameIcon: S.flameIcon, freezeIcon: S.freezeIcon })

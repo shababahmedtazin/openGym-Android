@@ -4,7 +4,7 @@
 // other on the desktop both survive a merge:
 //   { k: 'icon', v: '<Icon name>', c: '#rrggbb' }   one of the curated icons below
 //   { k: 'emoji', v: '<one emoji>', c: '#rrggbb' }  any emoji
-// Missing means the default (the drawn flame, the snowflake, or their emoji with Icons on Emoji).
+// Missing means the default (the drawn flame, the snowflake).
 //
 // `c` is the symbol's main colour. Everything that tints around the symbol (the flame's ink on the
 // progress bar and the party, the frozen week's wash in the calendar, the freeze chips) is worked
