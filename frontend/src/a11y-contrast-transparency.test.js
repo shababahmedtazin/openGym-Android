@@ -144,8 +144,14 @@ describe('small text that is read, not decoration', () => {
 
 describe('status colours as words use their ink shade (light theme, QA 1.4.5)', () => {
   const src = f => readFileSync(resolve(process.cwd(), 'src', f), 'utf8')
-  it('the running clock under the tab bar\'s Start button', () => {
-    expect(rule(read('index.css'), '#tabbar button.start.rec span')).toContain('color:var(--orange-ink)')
+  it('the running clock inside the tab bar\'s Start circle', () => {
+    // The clock moved inside the volt disc (Phase 3b), so it is the disc's own ink now,
+    // not an orange word on the bar — the old --orange-ink rule is gone with it. The disc
+    // and its ink still have to read at 4.5:1 in every theme.
+    expect(rule(read('index.css'), '#tabbar button.start .tab-time')).toContain('color:var(--on-acc)')
+    for (const [name, base] of themes) {
+      expect(ratio(hex(token(base, '--on-acc')), hex(token(base, '--acc'))), name).toBeGreaterThanOrEqual(4.5)
+    }
   })
   it('Home\'s Resume tag and the balance check\'s verdicts', () => {
     expect(src('views/Home.jsx')).toMatch(/className="tag" style=\{\{ color: 'var\(--orange-ink\)'/)
