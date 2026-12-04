@@ -51,7 +51,7 @@
   --acc-soft: color-mix(in srgb, var(--acc) 16%, transparent);
   --acc-line: color-mix(in srgb, var(--acc) 38%, transparent);
   --acc-ink: #FFD400;
-  --acc-edge: transparent;
+  --acc-edge: #000;
   --on-green: #000000;
   --knob-ring: rgba(0,0,0,.28);
   --green-ink: #7CFF00;
@@ -154,7 +154,7 @@
   --acc-2:#00E5FF;
   --on-acc:#000000;
   --acc-ink:#FFD400;
-  --acc-edge:transparent;
+  --acc-edge:#000;
   --on-green:#000000;
   --knob-ring:rgba(0,0,0,.28);
   --green-ink:#7CFF00;
@@ -205,7 +205,7 @@
   --acc-2:#273617;
   --on-acc:#FFFFFF;
   --acc-ink:#495758;
-  --acc-edge:transparent;
+  --acc-edge:#000;
   --on-green:#FFFFFF;
   --green-ink:#273617;
   --red-ink:#780001;
@@ -305,7 +305,7 @@
   --acc-2:#FB8500;
   --on-acc:#023047;
   --acc-ink:#FFB703;
-  --acc-edge:transparent;
+  --acc-edge:#000;
   --on-green:#000000;
   --green-ink:#7CFF00;
   --red-ink:#FF7A6E;
@@ -355,7 +355,7 @@
   --acc-2:#FEFADF;
   --on-acc:#273617;
   --acc-ink:#EBC07F;
-  --acc-edge:transparent;
+  --acc-edge:#000;
   --on-green:#000000;
   --green-ink:#7CFF00;
   --red-ink:#FF8A7A;
@@ -688,14 +688,14 @@ h4.sec{
 
 /* ----------------------------------------------------------------- card -- */
 .card{
-  background:var(--surface);border-radius:var(--r-card);
+  background:var(--surface);border:2px solid var(--sep);border-radius:var(--r-card);
   padding:16px;margin-bottom:12px;
 }
 .card .big{font-size:1.875rem;font-weight:600;letter-spacing:-.026em;line-height:1.1}
 /* A whole card that opens something (check-in, the streak's calendar, the advent card) answers the
    press the way a button does. A scale, not a fill: the seasonal cards bring their own ground. */
-.card.tappable{transition:transform var(--fast) var(--ease)}
-.card.tappable:active{transform:scale(var(--press-scale-card))}
+.card.tappable{transition:transform var(--fast) var(--ease),border-color var(--fast)}
+.card.tappable:active{transform:scale(var(--press-scale-card));border-color:var(--acc)}
 
 /* Card dismiss pass (1.4.4): one pattern for a card or a row that opens something AND holds a
    control of its own (the recap's ×, the streak's weekly-sets line, Add to my plan, the quick add,
@@ -717,8 +717,8 @@ h4.sec{
 :where(.tap-host button:not(.tap-main), .tap-host a[href], .tap-host [role="button"]){position:relative}
 /* the routine editor's grip picks the row up with a mouse, so it stays reachable above the cover */
 .tap-host [data-drag-handle]{position:relative;z-index:2}
-.card.tap-host{transition:transform var(--fast) var(--ease)}
-.card.tap-host:has(.tap-main:active){transform:scale(var(--press-scale-card))}
+.card.tap-host{transition:transform var(--fast) var(--ease),border-color var(--fast)}
+.card.tap-host:has(.tap-main:active){transform:scale(var(--press-scale-card));border-color:var(--acc)}
 .item.tap-host:has(.tap-main:active),.wd-ex.tap-host:has(.tap-main:active){background:var(--press-fill)}
 .wd-ex .tap-main::after{border-radius:10px}
 .wd-ex .item-open{display:flex;flex-direction:column}
@@ -738,7 +738,7 @@ h4.sec{
 
 .lrow{
   display:flex;align-items:center;gap:12px;width:100%;text-align: start;
-  padding:11px 14px;min-height:46px;position:relative;color:var(--label);
+  padding:12px 14px;min-height:56px;position:relative;color:var(--label);
   background:none;
 }
 /* hairline starts after the icon rail so the list reads as one object */
@@ -836,17 +836,18 @@ h4.sec{
 /* -------------------------------------------------------------- buttons -- */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;
-  padding:14px 18px;border-radius:var(--r);font-size:var(--fs-body);font-weight:600;
+  min-height:52px;padding:14px 18px;border:2px solid var(--sep);border-radius:var(--r);
+  font-size:1rem;font-weight:600;
   letter-spacing:-.012em;background:var(--surface-2);color:var(--label);
-  transition:transform var(--fast) var(--ease),background var(--fast),opacity var(--fast);
+  transition:transform var(--fast) var(--ease),background var(--fast),border-color var(--fast),opacity var(--fast);
 }
 .btn .icn{font-size:1.1875rem}
 .btn:active{transform:scale(var(--press-scale))}
-.btn.primary{background:var(--acc);color:var(--on-acc)}
+.btn.primary{background:var(--acc);color:var(--on-acc);border-color:var(--acc-edge)}
 .btn.primary:active{background:var(--acc-2)}
 .btn.tinted{background:var(--acc-soft);color:var(--acc-ink)}
-.btn.danger{background:rgba(255,69,58,0.15);background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
-.btn.ghost,.btn.plain{background:none;color:var(--acc-ink);font-weight:400}
+.btn.danger{background:rgba(255,69,58,0.15);background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red);border-color:var(--red)}
+.btn.ghost,.btn.plain{background:none;color:var(--acc-ink);font-weight:400;border-color:transparent}
 /* a ghost or plain button is a control: it scales like the others, no fill flash (P13) */
 /* The quiet text button: Cancel and Done under a sheet's main button, "Lost access?" and "Continue
    without account" under sign-in, "Finish workout early". Every one of them is written ghost + dim,
@@ -854,10 +855,10 @@ h4.sec{
    them. Secondary grey, not the tertiary .dim: these are still words to read (design review 1.4.5). */
 .btn.ghost.dim,.btn.plain.dim{color:var(--label-2)}
 .btn.ghost.dim{text-wrap:balance}   /* no lone last word: "Übungen" under "Training vorzeitig beenden" */
-.btn.sm{padding:8px 14px;width:auto;font-size:var(--fs-subhead);border-radius:var(--r-sm);gap:5px}
+.btn.sm{padding:8px 14px;width:auto;font-size:var(--fs-subhead);border-radius:var(--r-sm);gap:5px;border-width:1px;min-height:0}
 .btn.sm .icn{font-size:var(--fs-callout)}
-.btn.xs{padding:5px 10px;width:auto;font-size:var(--fs-footnote);border-radius:7px;gap:4px}
-.btn:disabled{opacity:.32;pointer-events:none}
+.btn.xs{padding:5px 10px;width:auto;font-size:var(--fs-footnote);border-radius:7px;gap:4px;border-width:1px;min-height:0}
+.btn:disabled{opacity:.4;pointer-events:none}
 .weekly-volume-toggle{padding-block:0}
 .weekly-volume-toggle .icn{transition:transform var(--fast) var(--ease)}
 .weekly-volume-toggle[aria-expanded="true"] .icn{transform:rotate(180deg)}
@@ -910,7 +911,7 @@ h4.sec{
 #tabbar button.start .cir{
   width:64px;height:64px;border-radius:50%;background:var(--acc);color:var(--on-acc);
   display:flex;align-items:center;justify-content:center;position:relative;
-  box-shadow:0 0 0 2px #000,4px 4px 0 var(--sep);
+  box-shadow:0 0 0 2px var(--acc-edge),4px 4px 0 var(--sep);
   transition:transform var(--fast) var(--ease);
 }
 #tabbar button.start:active .cir{transform:scale(.93)}
@@ -1182,15 +1183,15 @@ body.chips-dragging *{cursor:inherit}
 
 /* --- text field --- */
 .field,.input{
-  width:100%;background:var(--surface);border:none;border-radius:var(--r);
+  width:100%;min-height:52px;background:var(--surface);border:2px solid var(--sep);border-radius:var(--r);
   padding:13px 15px;font-size:var(--fs-body);letter-spacing:-.012em;outline:none;
-  transition:box-shadow var(--fast);
+  transition:border-color var(--fast);
 }
 .field::placeholder,.input::placeholder{color:var(--label-3)}
 /* The two search boxes sit on a grey fill, where --label-3 is 2.6:1 (dark) and 1.7:1 (light); a placeholder is text */
 .search .input::placeholder,.searchf .field::placeholder{color:var(--label-2)}
 :root[data-theme="sage"] .search .input::placeholder,:root[data-theme="sage"] .searchf .field::placeholder{color:rgba(60,60,67,.8)}
-.field:focus,.input:focus{box-shadow:inset 0 0 0 2px var(--acc)}
+.field:focus,.input:focus{border-color:var(--acc)}
 .field.area,textarea.input{min-height:92px;resize:vertical;line-height:1.42}
 .measure-date{display:block;margin-bottom:14px}
 .measure-date>span,.measure-field>span:first-child{display:block;color:var(--label-2);font-size:var(--fs-footnote);margin:0 2px 6px}
@@ -1308,12 +1309,12 @@ body.chips-dragging *{cursor:inherit}
 
 /* --- switch --- */
 .sw{
-  width:51px;height:31px;border-radius:99px;background:var(--surface-3);
+  width:56px;height:32px;border-radius:99px;background:var(--surface-3);
   flex:none;padding:2px;display:flex;align-items:center;
   transition:background var(--med) var(--ease);
 }
 .sw .knob{
-  width:27px;height:27px;border-radius:50%;background:#fff;
+  width:28px;height:28px;border-radius:50%;background:#fff;
   box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);
   transition:transform var(--med) var(--ease),width var(--fast) var(--ease);
 }
@@ -1322,9 +1323,9 @@ body.chips-dragging *{cursor:inherit}
    knob gets a hairline ring so it does not vanish into the track. lib/accent.js sets --knob-ring
    for an own colour; it is transparent everywhere else. */
 .sw.on .knob{box-shadow:0 0 0 1px var(--knob-ring,transparent),0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
-.sw.on .knob{transform:translateX(20px)}
-.sw:active .knob{width:31px}
-.sw.on:active .knob{transform:translateX(16px)}
+.sw.on .knob{transform:translateX(24px)}
+.sw:active .knob{width:32px}
+.sw.on:active .knob{transform:translateX(20px)}
 .sw:disabled{opacity:.4}
 
 /* --- segmented control --- */
@@ -1338,26 +1339,24 @@ body.chips-dragging *{cursor:inherit}
 }
 .seg>button{flex:1 1 0;min-width:0}
 :root[data-theme="sage"] .seg{background:rgba(118,118,128,.12)}
+/* The chosen segment is the volt fill, with the accent edge Fiery needs; its text is the ink
+   made for a fill (--on-acc — --acc-ink is yellow in Super and would vanish on the volt). */
 .seg-sel{
   position:absolute;z-index:0;top:2px;bottom:2px;inset-inline-start:2px;
   width:calc((100% - 4px)/var(--n));
   transform:translateX(calc(100% * var(--i)));
-  background:var(--surface);border-radius:7px;
+  background:var(--acc);border:2px solid var(--acc-edge);border-radius:7px;
   box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.06);
   transition:transform var(--med) var(--ease);
 }
-:root[data-theme="sage"] .seg-sel{background:#fff}
-/* Dark: the chosen segment is raised, a step lighter than its track, as on the iPhone. It used to
-   be --surface on a --surface-3 track, darker than the track, so the choice read as a dent pressed
-   into the control rather than the piece standing on it (design review 1.4.5). */
 :root:not([data-theme="sage"]) .seg{background:rgba(118,118,128,.24)}
-:root:not([data-theme="sage"]) .seg-sel{background:#636366;box-shadow:0 3px 8px rgba(0,0,0,.24),0 1px 1px rgba(0,0,0,.12)}
 .seg button{
   position:relative;z-index:1;padding:6px 8px;font-size:.875rem;font-weight:500;
   letter-spacing:-.006em;color:var(--label);display:flex;align-items:center;
   justify-content:center;gap:5px;min-height:32px;transition:opacity var(--fast),transform var(--fast) var(--ease);
 }
 .seg button .icn{font-size:var(--fs-callout)}
+.seg button.on{color:var(--on-acc)}
 .seg button:not(.on){color:var(--label-2);font-weight:400}
 .seg button:active{transform:scale(var(--press-scale))}
 /* sitting in a list row: shrink to content instead of filling the row. The control never
@@ -1413,7 +1412,7 @@ body.chips-dragging *{cursor:inherit}
   border-radius:10px;overflow:hidden;min-width:0;
 }
 .stp button{
-  width:40px;height:44px;flex:none;color:var(--label);font-size:var(--fs-callout);
+  width:48px;height:48px;flex:none;color:var(--label);font-size:var(--fs-callout);
   display:flex;align-items:center;justify-content:center;
   transition:background var(--fast),transform var(--fast) var(--ease);--icon-stroke:2.2;
 }
@@ -1431,7 +1430,7 @@ body.chips-dragging *{cursor:inherit}
   -moz-appearance:textfield;appearance:textfield;
   /* the field is the whole height of the stepper, not just its 18px text line, so a tap
      anywhere between the two buttons focuses it */
-  height:100%;min-height:40px;cursor:text;
+  height:100%;min-height:48px;cursor:text;
 }
 .stp .num::-webkit-inner-spin-button{display:none}
 .stp.invalid{box-shadow:inset 0 0 0 1px var(--red)}
@@ -1439,12 +1438,12 @@ body.chips-dragging *{cursor:inherit}
 /* --- slider --- */
 .sld{position:relative;height:32px;display:flex;align-items:center;cursor:pointer;touch-action:none}
 .sld-track{
-  position:absolute;inset-inline-start:0;inset-inline-end:0;height:6px;border-radius:99px;
+  position:absolute;inset-inline-start:0;inset-inline-end:0;height:8px;border-radius:99px;
   background:var(--surface-3);overflow:hidden;
 }
 .sld-fill{display:block;height:100%;background:var(--acc);border-radius:99px}
 .sld-knob{
-  position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;
+  position:absolute;width:28px;height:28px;border-radius:50%;background:#fff;
   transform:translateX(-50%);
   box-shadow:0 4px 10px rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.16);
   transition:transform var(--fast) var(--ease);
@@ -1453,7 +1452,7 @@ body.chips-dragging *{cursor:inherit}
 
 /* --- checkbox --- */
 .chk,.ck{
-  width:30px;height:30px;border-radius:50%;flex:none;position:relative;
+  width:28px;height:28px;border-radius:6px;flex:none;position:relative;
   display:flex;align-items:center;justify-content:center;
   /* The ring is the screen's main control, so it gets the 3:1 a control needs: --label-4 was 1.5:1
      and vanished in a bright gym (design review 1.4.5). */
