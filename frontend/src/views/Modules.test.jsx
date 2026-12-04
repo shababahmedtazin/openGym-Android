@@ -75,7 +75,7 @@ describe('the Modules page', () => {
     mount()
     expect(sw('Motivation').getAttribute('aria-checked')).toBe('false')
     expect(row('Start from').querySelector('.lrow-v').textContent).toBe('Custom')
-    expect(host.textContent).toContain('11 of 12 modules on.')
+    expect(host.textContent).toContain('10 of 11 modules on.')
     act(() => sw('Motivation').click())
     expect(isOn(mocks.S, 'motivation')).toBe(true)
   })
