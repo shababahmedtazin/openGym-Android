@@ -6,11 +6,11 @@ beforeEach(() => { vi.useFakeTimers(); useUI.setState({ toastMsg: '', toastActio
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers() })
 
 describe('toast with an action', () => {
-  it('a plain toast is text only and goes after 2.2 s', () => {
+  it('a plain toast is text only and goes after 3 s', () => {
     useUI.getState().toast('Saved')
     expect(useUI.getState().toastMsg).toBe('Saved')
     expect(useUI.getState().toastAction).toBeNull()
-    vi.advanceTimersByTime(2199)
+    vi.advanceTimersByTime(2999)
     expect(useUI.getState().toastMsg).toBe('Saved')
     vi.advanceTimersByTime(2)
     expect(useUI.getState().toastMsg).toBe('')
@@ -39,7 +39,7 @@ describe('toast with an action', () => {
     useUI.getState().runToastAction()
     expect(onAction).not.toHaveBeenCalled()
     useUI.getState().toast('Saved')
-    vi.advanceTimersByTime(2201)
+    vi.advanceTimersByTime(3001)
     expect(useUI.getState().toastMsg).toBe('')
   })
 
