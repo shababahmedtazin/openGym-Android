@@ -284,6 +284,33 @@ const S = {
   swim: <><circle cx="8.8" cy="8.2" r="1.8" /><path d="m10.9 10 4.6-2.2 3.3 3.4" fill="none" stroke="currentColor" strokeWidth={2.6} /><path d="M3.5 15.6c1.6-1.3 3.1-1.3 4.7 0s3.1 1.3 4.7 0 3.1-1.3 4.7 0c.9.7 1.7.9 2.6.5" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
   boxing: <><path d="M7.6 8.6A4.6 4.6 0 0 1 12.2 4h1.6a5.4 5.4 0 0 1 5.4 5.4v2.4a3 3 0 0 1-3 3H7.6Z" /><path d="M7.6 14.8v2.3a2.6 2.6 0 0 0 2.6 2.6h5.2a2.6 2.6 0 0 0 2.6-2.6v-2.3Z" /><path d="M7.6 9.8H6.3a1.8 1.8 0 0 0 0 3.6h1.3Z" /></>,
   stretch: <><circle cx="14.4" cy="5.4" r="1.9" /><path d="M14.4 8.2c-3 1.4-5 4-5.8 7.4M8.6 15.6 6.2 20M8.6 15.6l4.6 4.4M12.6 9.6 18 12" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+
+  /* ---- actions ---- */
+  plus: <><rect x="10.7" y="5.2" width="2.6" height="13.6" rx="1.3" /><rect x="5.2" y="10.7" width="13.6" height="2.6" rx="1.3" /></>,
+  minus: <rect x="5.2" y="10.7" width="13.6" height="2.6" rx="1.3" />,
+  check: <path d="m4.8 12.6 4.8 4.8L19.2 6.8" fill="none" stroke="currentColor" strokeWidth={3} />,
+  checkCircle: <><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" strokeWidth={3} /><path d="m8.2 12.2 2.7 2.7 5.1-5.4" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  xmark: <path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8" fill="none" stroke="currentColor" strokeWidth={3} />,
+  pencil: <><path d="M17.1 3.9a2.1 2.1 0 0 1 3 3l-9.9 9.9-4 1 1-4Z" /><path d="m15.1 5.9 3 3" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2} /></>,
+  trash: <><rect x="4.8" y="5.6" width="14.4" height="2" rx="1" /><rect x="10.4" y="3.6" width="3.2" height="3" rx="1" /><path d="M6.6 6.6 7.4 19a1.6 1.6 0 0 0 1.6 1.4h6a1.6 1.6 0 0 0 1.6-1.4l.8-12.4Z" /><path d="M10.4 10.2v6.4M13.6 10.2v6.4" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2} /></>,
+  link: <path d="M10.2 13.8a3.6 3.6 0 0 0 5.4.4l2.6-2.6a3.6 3.6 0 0 0-5.1-5.1l-1.5 1.5M13.8 10.2a3.6 3.6 0 0 0-5.4-.4l-2.6 2.6a3.6 3.6 0 0 0 5.1 5.1l1.5-1.5" fill="none" stroke="currentColor" strokeWidth={2.6} />,
+  play: <path d="M8.4 5.6 18 12l-9.6 6.4Z" />,
+  pause: <><rect x="8.1" y="5.8" width="2.6" height="12.4" rx="1.3" /><rect x="13.3" y="5.8" width="2.6" height="12.4" rx="1.3" /></>,
+  mic: <><rect x="9" y="3.6" width="6" height="10.4" rx="3" /><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0M12 17.4v3" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  stop: <rect x="6.6" y="6.6" width="10.8" height="10.8" rx="2" />,
+  skipForward: <><path d="M6.4 5.8 15.2 12l-8.8 6.2Z" /><rect x="17.4" y="5.8" width="2.4" height="12.4" rx="1.2" /></>,
+  reset: <><path d="M4.4 12a7.6 7.6 0 1 0 2.3-5.4" fill="none" stroke="currentColor" strokeWidth={2.6} /><path d="M4 4.4v4.4h4.4Z" /></>,
+  undo: <><path d="M8.6 14.4 4.2 10l4.4-4.4Z" /><path d="M4.6 10h9.6a5.4 5.4 0 0 1 0 10.8h-3" fill="none" stroke="currentColor" strokeWidth={2.6} /></>,
+  bell: <><path d="M6.6 10.4a5.4 5.4 0 0 1 10.8 0c0 4 1.4 5.6 1.4 5.6H5.2s1.4-1.6 1.4-5.6Z" /><path d="M10.1 19.2a2.1 2.1 0 0 0 3.8 0Z" /></>,
+  bellSlash: <><path d="M6.6 10.4a5.4 5.4 0 0 1 10.8 0c0 4 1.4 5.6 1.4 5.6H5.2s1.4-1.6 1.4-5.6Z" /><path d="M10.1 19.2a2.1 2.1 0 0 0 3.8 0Z" /><path d="M4 3.6l16 16.8" fill="none" style={{ stroke: 'var(--bg)' }} strokeWidth={2.5} /></>,
+  chevronRight: <path d="m9.6 5.6 6.6 6.4-6.6 6.4" fill="none" stroke="currentColor" strokeWidth={3} />,
+  chevronLeft: <path d="m14.4 5.6-6.6 6.4 6.6 6.4" fill="none" stroke="currentColor" strokeWidth={3} />,
+  chevronDown: <path d="m5.6 9.4 6.4 6.2 6.4-6.2" fill="none" stroke="currentColor" strokeWidth={3} />,
+  chevronUp: <path d="m5.6 14.6 6.4-6.2 6.4-6.2" fill="none" stroke="currentColor" strokeWidth={3} />,
+  arrowUp: <path d="M12 19.6V4.4M6.2 10.6 12 4.4l5.8 6.2" fill="none" stroke="currentColor" strokeWidth={3} />,
+  arrowDown: <path d="M12 4.4v15.2M6.2 13.4 12 19.6l5.8-6.2" fill="none" stroke="currentColor" strokeWidth={3} />,
+  expand: <path d="M14.4 4.4h5.2v5.2M9.6 19.6H4.4v-5.2M19.6 4.4 13.8 10.2M4.4 19.6l5.8-5.8" fill="none" stroke="currentColor" strokeWidth={2.6} />,
+  minimize: <path d="M19.6 9.6h-5.2V4.4M4.4 14.4h5.2v5.2M14.4 9.6l5.2-5.2M9.6 14.4l-5.2 5.2" fill="none" stroke="currentColor" strokeWidth={2.6} />,
 }
 
 export const ICON_NAMES = Object.keys(P)
