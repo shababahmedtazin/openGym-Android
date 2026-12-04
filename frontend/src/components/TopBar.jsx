@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useId, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
@@ -10,18 +10,23 @@ import Icon from './Icon.jsx'
 // screen at a time instead of landing on all 39 at once. Workout and onboarding never
 // register, so they never get a bar.
 export function useTopBar({ title, subtitle, back = false, actions = [] }) {
-  const { pathname } = useLocation()
+  // The id is per view instance, not the route: the hook must not need the router (the
+  // Home tests mock react-router-dom with useNavigate alone, and a router here would
+  // break every one of them). The id only guards the clear — during an edge-swipe back
+  // the page underneath already set its own config, and the leaving page's cleanup must
+  // not wipe it.
+  const id = useId()
   const ref = useRef(null)
   // The actions carry onClick closures, so the effect cannot depend on the object itself
   // (a new one every render would re-set every render). Only the stable parts gate a set;
   // the handlers close over stable things (nav), so the stored ones stay fresh.
-  const key = JSON.stringify({ pathname, title, subtitle, back, actions: actions.map(a => [a.icon, a.label, !!a.dot, a.tour || '']) })
+  const key = JSON.stringify({ title, subtitle, back, actions: actions.map(a => [a.icon, a.label, !!a.dot, a.tour || '']) })
   useEffect(() => {
     if (ref.current === key) return
     ref.current = key
-    useUI.getState().setTopBar({ id: pathname, title, subtitle, back, actions })
-    return () => useUI.getState().clearTopBar(pathname)
-  }, [pathname, key]) // eslint-disable-line react-hooks/exhaustive-deps
+    useUI.getState().setTopBar({ id, title, subtitle, back, actions })
+    return () => useUI.getState().clearTopBar(id)
+  }, [id, key]) // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 export default function TopBar() {
