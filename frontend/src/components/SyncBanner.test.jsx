@@ -231,15 +231,15 @@ describe('no server at all', () => {
     expect(text()).toBe('Your server can’t be reached. Your changes are saved on this device and sync once it answers again.')
   })
 
-  it('a guest in a browser: "Sign in" leads to Settings, where signing in and creating a profile are', () => {
+  it('a guest in a browser: "Sign in" is the passkey, right there — it merges what this browser kept', async () => {
     mocks.user = null
     mocks.guest = true
     mocks.sync = sync('local')
     render()
     expect(text()).toBe('Guest mode: your data lives only in this browser.')
-    act(() => button().click())
-    expect(mocks.navs).toEqual(['/settings/account'])
-    expect(mocks.passkeyLogin).not.toHaveBeenCalled()
+    await act(async () => { button().click() })
+    expect(mocks.passkeyLogin).toHaveBeenCalledTimes(1)
+    expect(mocks.navs).toEqual([])
   })
 
   it('a browser without passkeys still hears it, with nothing to press', () => {

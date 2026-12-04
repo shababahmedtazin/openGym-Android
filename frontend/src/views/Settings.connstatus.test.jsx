@@ -106,27 +106,11 @@ describe('Show connection status', () => {
 })
 
 describe('guest footers', () => {
-  const footers = () => [...host.querySelectorAll('.sect-f')].map(f => f.textContent)
-
   it('Look & Home does not promise a guest that anything syncs with a profile', () => {
     mount()
     expect(host.textContent).not.toContain('synced with your profile')
     mocks.user = { id: 'u1' }
     act(() => root.render(<Settings key="in" page="look" />))
     expect(host.textContent).toContain('synced with your profile')
-  })
-
-  it('Account says guest mode once: the banner says it, the footer only when the banner is off', () => {
-    act(() => root.render(<Settings page="account" />))
-    expect(footers().filter(f => f.includes('Guest mode'))).toEqual([])
-    mocks.S = { ...mocks.S, connStatus: false }
-    act(() => root.render(<Settings key="off" page="account" />))
-    expect(footers().filter(f => f.includes('Guest mode'))).toHaveLength(1)
-  })
-
-  it('Account says guest mode in the footer once the banner\'s × hid it (#454)', () => {
-    mocks.S = { ...mocks.S, connLocal: false }
-    act(() => root.render(<Settings page="account" />))
-    expect(footers().filter(f => f.includes('Guest mode'))).toHaveLength(1)
   })
 })

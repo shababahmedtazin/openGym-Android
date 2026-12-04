@@ -46,10 +46,13 @@ describe('design review 1.4.5: text inks', () => {
 
 // The shared rules the review fixed, each one a bug that showed on several screens.
 describe('design review 1.4.5: shared rules', () => {
-  it('raises the chosen segment in the dark themes (lighter than its track)', () => {
-    const track = rule(':root:not([data-theme="sage"]) .seg'), thumb = rule(':root:not([data-theme="sage"]) .seg-sel')
+  // Phase 3d: the chosen segment is the volt fill in every theme, with the accent edge
+  // Fiery needs — the old raised-grey thumb (#636366) is gone.
+  it('the chosen segment is the volt fill in every theme', () => {
+    const track = rule(':root:not([data-theme="sage"]) .seg'), thumb = rule('.seg-sel')
     expect(track).toMatch(/background:rgba\(118,118,128,\.24\)/)
-    expect(thumb).toMatch(/background:#636366/)
+    expect(thumb).toMatch(/background:var\(--acc\)/)
+    expect(thumb).toMatch(/border:2px solid var\(--acc-edge\)/)
   })
   it('styles a subtitle and the small line over a title wherever they sit', () => {
     expect(rule('.ss')).toMatch(/color:var\(--label-2\)/)
@@ -228,7 +231,8 @@ describe('Card dismiss pass', () => {
     expect(rule('.tap-main::after')).toMatch(/position:absolute;inset:0;z-index:1/)
     expect(css).toMatch(/:where\(\.tap-host\) :where\(button, a\[href\], input, select, textarea, \[role="button"\]\):not\(\.tap-main\)\{z-index:2\}/)
     expect(rule('.tap-main:focus-visible::after')).toMatch(/outline:2\.5px solid var\(--acc-ink\)/)
-    expect(css).toMatch(/\.card\.tap-host:has\(\.tap-main:active\)\{transform:scale\(var\(--press-scale-card\)\)\}/)
+    // Phase 3d: a pressed card's border turns volt as well as the scale.
+    expect(css).toMatch(/\.card\.tap-host:has\(\.tap-main:active\)\{transform:scale\(var\(--press-scale-card\)\);border-color:var\(--acc\)\}/)
     expect(css).toMatch(/\.item\.tap-host:has\(\.tap-main:active\),\.wd-ex\.tap-host:has\(\.tap-main:active\)\{background:var\(--press-fill\)\}/)
     // a row's own fill no longer fires when one of its buttons is pressed
     expect(rule('.item:active')).toBe('')

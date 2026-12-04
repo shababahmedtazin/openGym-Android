@@ -36,7 +36,7 @@ export default function TopBar() {
   const { title, subtitle, back, actions = [] } = topbar
   return (
     <header className="topbar">
-      {back && <button className="iconbtn" onClick={() => nav(-1)} aria-label={t('Back')}><Icon name="chevronLeft" /></button>}
+      {back && <button className="iconbtn" onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))} aria-label={t('Back')}><Icon name="chevronLeft" /></button>}
       <div className="topbar-titles">
         <h1>{title}</h1>
         {subtitle && <div className="topbar-sub">{subtitle}</div>}

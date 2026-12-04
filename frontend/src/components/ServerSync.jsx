@@ -14,15 +14,13 @@ import { syncMedia } from '../lib/media-sync.js'
 import { DEMO } from '../lib/demo.js'
 import { askAddDeviceData, menuSheet } from '../sheets.jsx'
 import { ConnectSheet, CfAccessSheet } from '../views/MobileOnboarding.jsx'
-import { passwordOn, openPasswordSignIn } from './PasswordAuth.jsx'
 import { Section, Row, Button } from './ui.jsx'
 
 const ui = () => useUI.getState()
 const toast = m => ui().toast(m)
-// Whether this browser has a way to sign in at all: a passkey, or a password on an instance that
-// offers one (#118) — which is also what a browser without passkey support has left.
-const pwOn = () => passwordOn(useStore.getState?.()?.config)
-const canSignIn = () => webauthnOK() || pwOn()
+// Whether this browser has a way to sign in at all: a passkey. Password sign-in is gone
+// (PasswordAuth.jsx was deleted), so a browser without passkey support has nothing left.
+const canSignIn = () => webauthnOK()
 
 // "gym.example.com" out of the base URL the store keeps (a subpath stays: it is part of which
 // server this is). Anything unparseable is shown as it is.
@@ -128,11 +126,8 @@ export function connectServer() {
 }
 
 // A browser whose session ended, or a guest: the passkey sign-in, and the same account merges
-// what this browser kept (adoptProfile). On an instance with passwords the sign-in sheet comes
-// first, with the passkey one tap away on it: which of the two this account has is not
-// something this browser can know.
+// what this browser kept (adoptProfile). Passkey-only: there is no password sign-in any more.
 export function signInAgain() {
-  if (pwOn()) { openPasswordSignIn(webauthnOK() ? passkeySignIn : undefined); return }
   return passkeySignIn()
 }
 export async function passkeySignIn() {
@@ -224,7 +219,7 @@ export function OwedSheet({ kind, count: count0, media: media0 = 0, exportBackup
         : t('Try again, or export a backup first. Going ahead anyway keeps a copy of these changes on this device until it connects to this server as this account again. Then they’re added back.')}
     </div>
     {refused && MOBILE && <><button className="btn primary" disabled={busy} onClick={() => { close(); pairAgain() }}>{t('Pair again')}</button><div style={{ height: 8 }} /></>}
-    {refused && !MOBILE && canSignIn() && <><button className="btn primary" disabled={busy} onClick={() => { close(); signInAgain() }}>{pwOn() ? t('Sign in') : t('Sign in with passkey')}</button><div style={{ height: 8 }} /></>}
+    {refused && !MOBILE && canSignIn() && <><button className="btn primary" disabled={busy} onClick={() => { close(); signInAgain() }}>{t('Sign in with passkey')}</button><div style={{ height: 8 }} /></>}
     {!refused && <><button className="btn primary" disabled={busy} onClick={retry}>{busy ? t('Syncing…') : t('Try again')}</button><div style={{ height: 8 }} /></>}
     {media > 0 && exportBackupZip
       ? <Button icon="share" disabled={busy} onClick={exportBackupZip}>{t('Export with photos & videos (.zip)')}</Button>
@@ -246,7 +241,6 @@ export function ServerSyncSection({ children }) {
   const user = useStore(s => s.user)
   const sync = useStore(s => s.sync)
   useStore(s => s.S)   // the count of waiting changes follows every edit
-  useStore(s => s.config)   // whether "Sign in" may offer a password
   const unsynced = useStore(s => s.unsyncedChanges)
   const online = useOnline()
   const [busy, setBusy] = useState(false)
@@ -278,7 +272,7 @@ export function ServerSyncSection({ children }) {
       onClick={() => ui().openSheet(close => <CfAccessSheet close={close} server={sync.server || ''} />)} />}
     {sync.status === 'auth' && (MOBILE
       ? <Row icon="qr" iconTint="var(--indigo)" title={t('Pair again')} subtitle={t('Your changes are kept here, and merged into your account once it is paired again.')} accessory="chevron" onClick={pairAgain} />
-      : canSignIn() && <Row icon={pwOn() ? 'person' : 'fingerprint'} iconTint="var(--blue)" title={pwOn() ? t('Sign in') : t('Sign in with passkey')} subtitle={t('Your changes are kept here, and merged into your account once you are signed in again.')} accessory="chevron" onClick={signInAgain} />)}
+      : canSignIn() && <Row icon="fingerprint" iconTint="var(--blue)" title={t('Sign in with passkey')} subtitle={t('Your changes are kept here, and merged into your account once you are signed in again.')} accessory="chevron" onClick={signInAgain} />)}
     {/* another account's, kept when this one signed in over a copy that still owed them */}
     <KeptChangesRows />
     {children}

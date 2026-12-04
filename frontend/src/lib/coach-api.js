@@ -64,23 +64,21 @@ const track = r => {
 export const awaitedJob = () => awaited
 export const settleAwaited = id => { if (!id || awaited === id) awaited = null }
 
-/* The one question before anything leaves for an AI provider (Apple 5.1.2(i), and plain manners).
-   Asked here, at the single door every job goes through, so no screen can start one around it:
-   the provider and host come from the same disclosure the intake shows, and a yes is kept per
-   provider and host on this device (lib/coach-consent.js). The demo answers locally and a model
-   on your own network is not a third party, so neither asks. "Not now" rejects with code
-   'declined' and `quiet`, which the screens let pass without a toast: you said no, you know. */
+/* The consent gate used to live here: before anything left for an AI provider (Apple
+   5.1.2(i), and plain manners), the single door every job went through asked the question
+   once per provider and host, via the consent sheet (components/CoachConsentSheet.jsx),
+   and kept the yes on this device (lib/coach-consent.js). The Coach surfaces and that
+   sheet were removed in the Phase 7 tree cut, so there is no UI left that can ask — and
+   nothing kept calls this any more (the only live import of this module is Settings'
+   forgetCoach, which never goes through the gate). The export stays, with its signature,
+   so no importer breaks, and it resolves: there is nothing left to ask and nothing left
+   to send. */
 export const coachVia = () => (DEMO ? 'demo' : LOCAL() ? 'device' : 'server')
 export const isDeclined = e => e?.code === 'declined'
 export async function ensureAiConsent() {
-  if (DEMO) return true
-  const { consentTarget, hasAiConsent, allowAi } = await import('./coach-consent.js')
-  const target = consentTarget(await disclosure(), coachVia())
-  if (!target || target.local || await hasAiConsent(target)) return true
-  const { askAiConsent } = await import('../components/CoachConsentSheet.jsx')
-  if (await askAiConsent(target)) { await allowAi(target); return true }
-  throw Object.assign(new Error(t('Okay, nothing was sent.')), { code: 'declined', quiet: true, data: { code: 'declined' } })
+  return true
 }
+
 const asked = fn => async (...a) => { await ensureAiConsent(); return fn(...a) }
 
 export const coachStatus = async () => DEMO ? (await demo()).demoStatus() : LOCAL() ? (await local()).localStatus() : api('/api/coach/status')
@@ -94,6 +92,7 @@ async function vitalsForCoach(st) {
     return h?.vitals ? vitalsSummary(h.vitals) : null
   } catch { return null }
 }
+
 const _requestReview = async note => DEMO ? (await demo()).demoReview(S()) : LOCAL() ? (await local()).localReview(S(), note, await vitalsForCoach(S())) : api('/api/coach/review', { method: 'POST', body: JSON.stringify({ note: note || '', lang: getLang(), vitals: await vitalsForCoach(S()) }) })
 export const requestReview = (...a) => asked(_requestReview)(...a).then(track)
 const _requestPlan = async intake => DEMO ? (await demo()).demoPlan(S(), intake) : LOCAL() ? (await local()).localPlan(S(), intake) : api('/api/coach/plan', { method: 'POST', body: JSON.stringify({ intake, lang: getLang() }) })
@@ -109,6 +108,7 @@ export const requestDebrief = (...a) => asked(_requestDebrief)(...a).then(track)
 async function routinesForCoach(st, text) {
   try { return await (await import('./routine-library.js')).routineHits(st, text) } catch { return [] }
 }
+
 const _askCoach = async text => {
   if (DEMO) return (await demo()).demoAsk(S(), text)
   const st = S()
@@ -139,6 +139,7 @@ export async function scheduledReview() {
   if (target && !target.local && !await hasAiConsent(target)) return null
   return (await local()).localScheduled(S())
 }
+
 // A phone paired with a server leaves the reviews to the server's tick, and the server tells
 // people about a proposal by web push, which the phone app does not have. So the phone asks once
 // when it comes to the foreground, and says it once per proposal.
@@ -151,6 +152,7 @@ export async function scheduledNotice() {
   await announceProposal(p)
   return p
 }
+
 // "The Coach has something for you", for a proposal nobody is looking at yet: a toast while the
 // app is on screen, a notification when it went to the background meanwhile (a review takes a
 // minute or two). Never a permission prompt: notifications were allowed in Settings, or not.
@@ -171,6 +173,7 @@ async function announceProposal(pending) {
     await LocalNotifications.schedule({ notifications: await withoutAlarmPrompt(LocalNotifications, [{ id: PROPOSAL_NOTIFICATION_ID, title: t('Coach'), body, schedule: { at: new Date(Date.now() + 1000) } }]) })
   } catch { /* no notification plugin: the proposal still waits in the Coach tab */ }
 }
+
 
 // The room: anonymous medians across the profiles on this instance that opted in. Only a
 // server has a room; a phone with its own key and the demo both answer locally.

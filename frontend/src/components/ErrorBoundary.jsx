@@ -2,7 +2,8 @@ import { Component } from 'react'
 import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
 import { markDiscarded } from '../lib/watch-sync.js'
-import { Button, EmptyState } from './ui.jsx'
+import { Button } from './ui.jsx'
+import EmptyState from './EmptyState.jsx'
 
 /**
  * Last line of defence: one bad render used to blank the whole app, with no way back —
@@ -30,7 +31,7 @@ export default class ErrorBoundary extends Component {
     const active = useStore.getState().S.active
     return (
       <div className="narrow">
-        <EmptyState icon="info" title={t('Something broke')} line={t('This screen could not be drawn. Your data is safe on this device.')}>
+        <EmptyState icon="info" title={t('Something broke')} text={t('This screen could not be drawn. Your data is safe on this device.')}>
           {/* Back to Home, not a reload in place: a reload on the broken route draws the same
               broken screen again. The hash takes the router home, the reload clears the error
               even when Home itself is the broken route. */}

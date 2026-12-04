@@ -268,7 +268,7 @@ export const DEF = {
   // #770): 'routine' is the routine's own last session of the exercise, as it has been since #216;
   // 'any' is its newest session in any workout. Absent reads as 'routine'.
   lastFrom: 'routine',
-  // The rule of a reps exercise whose routine sets none (Settings → Fine-tuning, lib/progression.js
+  // The rule of a reps exercise whose routine sets none (lib/progression.js
   // profileRule). Absent reads as 'linear' too, the way the app always behaved.
   progDefault: 'linear',
   // Per-language choice for translated exercise names: whether the original English name is
@@ -2130,7 +2130,7 @@ export const useStore = create((set, get) => {
 
     // Settings → "Delete my account": the server removes the profile and everything of it
     // (POST /api/account/delete, `name` typed back to confirm, `proof` the owner's: a passkey
-    // assertion or the current password, from ProveOwner in components/PasswordAuth.jsx), then
+    // assertion or the current password), then
     // this device ends where a sign-out leaves it, and a phone goes back to local-only as a
     // disconnect does. Nothing is kept aside: there is no account left for kept changes or a
     // running workout to come back to. The request is not swallowed: refused (the name, the

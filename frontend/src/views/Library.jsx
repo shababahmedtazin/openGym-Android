@@ -14,20 +14,17 @@ import { said } from '../lib/a11y-name.js'
 import { Thumb } from '../components/Media.jsx'
 import { exerciseDetailSheet, addToRoutineSheet, customExSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
+import { useTopBar } from '../components/TopBar.jsx'
 import ExerciseViewToggle from '../components/ExerciseViewToggle.jsx'
 import GymHiddenLine from '../components/GymHiddenLine.jsx'
 import { Button } from '../components/ui.jsx'
 import { tappable, useRevealActiveChip } from '../lib/use-sheet-keyboard.js'
 import { useAutoMore } from '../lib/use-auto-more.js'
 import { isFav, sortFavouritesFirst, sortYoursFirst, usageOf } from '../lib/favourites.js'
-import { libraryOn } from '../lib/shared-api.js'
-import { isOn } from '../lib/modules.js'
 
 export default function Library() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
-  // The server's community library (views/Community.jsx), where it has one.
-  const community = useStore(s => libraryOn(s.config, s.user)) && isOn(S, 'community')
   const [q, setQ] = useState('')
   const [bp, setBp] = useState('')
   const [eq, setEq] = useState('')
@@ -93,19 +90,19 @@ export default function Library() {
     </div>
   }
 
+  // The header is the TopBar now: the title, the catalogue count as the subtitle, and the
+  // navigation as icon actions (the bar shows at most two).
+  const libCount = ownCount
+    ? tn('{1} animated exercises + 1 of your own', '{1} animated exercises + {0} of your own', ownCount, EXDB.length)
+    : t('{0} exercises with animations', EXDB.length)
+  useTopBar({ title: t('Exercises'), subtitle: libCount, actions: [
+    { icon: 'figureStrength', label: t('By muscle'), onClick: () => nav('/muscles') },
+    // Bodyweight skill chains, easiest to hardest (components/Ladders.jsx).
+    { icon: 'stairs', label: t('Ladders'), tour: 'ladders', onClick: laddersSheet },
+  ] })
+
   return <>
-    <div className="hdr lib-hdr"><div><h1>{t('Exercises')}</h1></div>
-      <div className="row lib-hdr-btns" style={{ gap: 6 }}>
-        {community && <Button size="sm" variant="tinted" icon="globe" onClick={() => nav('/community')}>{t('Community')}</Button>}
-        <Button size="sm" variant="tinted" icon="figureStrength" onClick={() => nav('/muscles')}>{t('By muscle')}</Button>
-        {/* Bodyweight skill chains, easiest to hardest (components/Ladders.jsx). */}
-        <Button size="sm" variant="tinted" icon="stairs" onClick={laddersSheet} data-ladders>{t('Ladders')}</Button>
-      </div>
-      <div className="sub lib-count">{ownCount
-        ? tn('{1} animated exercises + 1 of your own', '{1} animated exercises + {0} of your own', ownCount, EXDB.length)
-        : t('{0} exercises with animations', EXDB.length)}</div>
-    </div>
-    <div className="search-row" data-tour="lib-search" style={{ marginBottom: 10 }}><div className={'search' + (narrowed ? ' has-count' : '') + (q ? ' has-clear' : '')}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+    <div className="search-row lib-search" data-tour="lib-search"><div className={'search' + (narrowed ? ' has-count' : '') + (q ? ' has-clear' : '')}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
       <input className="input" placeholder={t('Search…')} value={q} onChange={e => { setQ(e.target.value); setShown(40) }} />
       {narrowed && <span className="search-count" role="status" aria-label={exCount(f.length)}>{fmtNum(f.length)}</span>}
       {q && <button className="clear" onClick={() => { setQ(''); setShown(40) }} aria-label={t('Clear')}><Icon name="xmark" /></button>}</div>
@@ -133,7 +130,14 @@ export default function Library() {
       {BODYPARTS.map(b => <button key={b} className={'chip' + (bp === b ? ' on ichip' : '')} aria-pressed={bp === b}
         onClick={() => { setBp(bp === b ? '' : b); setShown(40) }}>{t(b)}{bp === b && <Icon name="xmark" />}</button>)}
     </div>
-    <div className={'list' + (S.exerciseView === 'cards' ? ' ex-grid' : '')}>
+    {/* Equipment as chips (plan §6.6): All, then the equipment the current pool has. */}
+    {eqOpts.length > 1 && <div className="chips lib-eq" style={{ marginTop: 8 }}>
+      <button type="button" className={'chip nocap' + (!eqOn ? ' on' : '')} aria-pressed={!eqOn}
+        onClick={() => { setEq(''); setShown(40) }}>{t('All')}</button>
+      {eqOpts.map(x => <button key={x} type="button" className={'chip' + (eqOn === x ? ' on' : '')} aria-pressed={eqOn === x}
+        onClick={() => { setEq(x); setShown(40) }}>{t(x)}</button>)}
+    </div>}
+    <div className={'list lib-list' + (S.exerciseView === 'cards' ? ' ex-grid' : '')}>
       <div className="item ex-new" data-tour="lib-new" {...tappable(() => customExSheet(null, ex => exerciseDetailSheet(ex), q.trim()))}>
         <div className="thumb thumb-x"><Icon name="plusCircle" /></div>
         <div className="grow"><div className="tt">{t('Create your own exercise')}</div><div className="ss">{t('name + body part, and a photo or video if you like')}</div></div><Icon name="plus" className="chev" />

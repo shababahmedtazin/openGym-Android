@@ -1,8 +1,7 @@
 // @vitest-environment happy-dom
 // Settings > Workout > Live widget (v2): the preview draws the real glance for the moment picked,
 // every switch writes S.liveWidget (never S.liveLayout), the preview goes to a moment that shows
-// the change, a switch that cannot show says why, and Per exercise type toggles one choice per
-// tap, for its own kind only, once that kind has its own setup.
+// the change, and a switch that cannot show says why.
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -29,7 +28,7 @@ vi.mock('react-router-dom', () => ({ useNavigate: () => (...a) => mocks.navs.pus
 vi.mock('../lib/mobile.js', () => ({ MOBILE: false, nativePlatform: async () => null }))
 vi.mock('@capacitor/core', () => ({ registerPlugin: () => ({}) }))
 
-const { default: LiveWidgetSettings, LiveWidgetCustomise } = await import('./LiveWidgetSettings.jsx')
+const { default: LiveWidgetSettings } = await import('./LiveWidgetSettings.jsx')
 const LL = await import('../lib/live-layout.js')
 
 let host, root
@@ -110,13 +109,6 @@ describe('Live widget settings', () => {
     await act(async () => opts.onAction())
     expect(mocks.S.liveWidget).toEqual({ look: 'clean' })
   })
-  it('opens Per exercise type, which names the kinds with their own setup', async () => {
-    mocks.S.liveWidget = { kinds: { hold: { b: ['pause'] }, cardio: { d: [] } } }
-    await render(<LiveWidgetSettings />)
-    expect(rowOf('Per exercise type').querySelector('.lrow-v').textContent).toBe('Holds, Cardio')
-    await click(rowOf('Per exercise type'))
-    expect(mocks.navs).toEqual([['/settings/live-custom']])
-  })
 })
 
 describe('the page, top to bottom', () => {
@@ -125,7 +117,7 @@ describe('the page, top to bottom', () => {
     expect([...host.querySelectorAll('.sect-t')].map(e => e.textContent)).toEqual(['Look', 'During a set', 'During a rest', 'The whole workout', 'In the app'])
     const titles = [...host.querySelectorAll('.lrow-t')].map(e => e.textContent)
     expect(titles).toEqual(['Weight and reps', 'Next exercise', 'Pause', 'Effort (RIR)', 'Record hints', 'Exercise picture',
-      'What’s next', '+15 s on rests', 'Heart rate', 'Calories', 'Time since start', 'Show a strip in the workout', 'Per exercise type'])
+      'What’s next', '+15 s on rests', 'Heart rate', 'Calories', 'Time since start', 'Show a strip in the workout'])
   })
   it('on the web: one line instead of the status card, no master switch, no test row, no help row', async () => {
     await render(<LiveWidgetSettings />)
@@ -235,65 +227,6 @@ describe('a switch answers in the preview', () => {
     // Clean keeps to two extras: effort and heart rate take them.
     expect(subOf('Calories')).toBe('No room right now.')
     expect(subOf('Heart rate')).toMatch(/^From your watch/)
-  })
-})
-
-describe('Per exercise type', () => {
-  const row = name => [...host.querySelectorAll('.lrow')].find(r => r.querySelector('.lrow-t')?.textContent.startsWith(name))
-  const sw = name => row(name)?.querySelector('[role="switch"]')
-  it('follows the main page until “Own setup” is on; then one tap toggles one choice, for this kind only', async () => {
-    await render(<LiveWidgetCustomise />)
-    expect(row('Own setup for Strength')).toBeTruthy()
-    expect(sw('Own setup for Strength').getAttribute('aria-checked')).toBe('false')
-    expect(host.querySelector('.sect-f').textContent).toMatch(/^Follows the main page/)
-    // No lists yet: nothing to pick before the switch.
-    expect(row('Notes')).toBeUndefined()
-    const before = host.querySelector('.gl-stage').getAttribute('aria-label')
-    await click(sw('Own setup for Strength'))
-    await rerender(<LiveWidgetCustomise />)
-    // Seeded with exactly what the kind shows now: the preview says the same.
-    expect(mocks.S.liveWidget.kinds.lift).toEqual({ d: ['effort', 'partner', 'record'], b: ['next'] })
-    expect(host.querySelector('.gl-stage').getAttribute('aria-label').replace('Superset', 'Strength set')).toMatch(before.split(':')[1].split(',')[0])
-    expect(host.querySelector('.sect-f').textContent).toBe('These picks replace the main page’s switches for Strength.')
-    expect(sw('Notes').getAttribute('aria-checked')).toBe('false')
-    await click(sw('Notes'))
-    expect(mocks.S.liveWidget.kinds.lift.d).toContain('notes')
-    await rerender(<LiveWidgetCustomise />)
-    expect(sw('Notes').getAttribute('aria-checked')).toBe('true')
-    // A pick that waits for something says so, instead of a dead switch.
-    expect(row('Notes').querySelector('.lrow-s').textContent).toBe('When the exercise has a note.')
-    await click(sw('Pause'))
-    expect(mocks.S.liveWidget.kinds.lift.b).toContain('pause')
-    expect(mocks.S.liveWidget.kinds.hold).toBeUndefined()
-    expect(host.querySelector('button button')).toBeNull()
-    // Off again: the kind's picks go, with a way back.
-    await rerender(<LiveWidgetCustomise />)
-    await click(sw('Own setup for Strength'))
-    expect(mocks.S.liveWidget.kinds.lift).toBeUndefined()
-    const [msg, opts] = mocks.toasts.pop()
-    expect(msg).toBe('Back to the defaults.')
-    await act(async () => opts.onAction())
-    expect(mocks.S.liveWidget.kinds.lift.b).toContain('pause')
-  })
-  it('buttons that are drawn never claim “No room”', async () => {
-    mocks.S.liveWidget = { kinds: { lift: { d: [], b: ['wDown', 'wUp', 'rDown', 'rUp', 'effort', 'next', 'warm', 'addSet', 'pause'] } } }
-    await render(<LiveWidgetCustomise />)
-    const drawn = [...host.querySelectorAll('.gl-lock .gl-btn')].map(b => b.getAttribute('aria-label'))
-    for (const name of ['Warm-up', 'Add set', 'Pause', 'Next exercise']) {
-      const note = row(name).querySelector('.lrow-s')?.textContent || ''
-      if (drawn.includes(name)) expect(note, name).not.toMatch(/No room/)
-      else expect(note, name).toBe('No room on the Lock Screen.')
-    }
-    // Something is cut (nine picks, four places), and something picked late is still drawn or said.
-    expect(host.textContent).toMatch(/No room on the Lock Screen\./)
-  })
-  it('rows that can do nothing are not there: effort tracking off, record hints off', async () => {
-    mocks.S.effort = 'none'
-    mocks.S.recordHints = false
-    mocks.S.liveWidget = { kinds: { lift: { d: [], b: [] } } }
-    await render(<LiveWidgetCustomise />)
-    const titles = [...host.querySelectorAll('.lrow-t')].map(e => e.textContent)
-    expect(titles).toEqual(['Own setup for Strength', 'Superset partner', 'Equipment', 'Notes', 'Less weight', 'More weight', 'One rep less', 'One rep more', 'Next exercise', 'Warm-up', 'Add set', 'Pause'])
   })
 })
 

@@ -599,17 +599,6 @@ button.conn:active{filter:brightness(1.12)}
 .topbar-titles h1{font-size:22px;line-height:1.15;font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .topbar-sub{color:var(--label-2);font-size:var(--fs-subhead);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .topbar .iconbtn{flex:none;width:48px;height:48px}
-/* Library: the count line runs under the title row at full width instead of beside the "By muscle"
-   button, which left it ~200px on a phone: the catalogue count plus your own exercises stays one
-   line in every language. The ellipsis is only the safety net (the strings are kept short), and
-   text-overflow follows the text direction, so Arabic clips on its own end. */
-.hdr.lib-hdr{flex-wrap:wrap;align-items:center;row-gap:0}
-.hdr.lib-hdr>.sub.lib-count{flex:1 0 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:360px){.hdr.lib-hdr>.sub.lib-count{white-space:normal;overflow:visible;text-overflow:clip}}
-/* With the Community button (LIBRARY=on) three buttons share the row: at 360 px "By muscle" broke
-   in two and Ladders ran off the screen (full QA 146). Each keeps one line, and the row wraps. */
-.hdr.lib-hdr .lib-hdr-btns{flex-wrap:wrap;row-gap:6px;min-width:0}
-.hdr.lib-hdr .lib-hdr-btns .btn{white-space:nowrap}
 
 .iconbtn{
   width:36px;height:36px;border-radius:50%;flex:none;
@@ -691,6 +680,33 @@ h4.sec{
   background:var(--surface);border:2px solid var(--sep);border-radius:var(--r-card);
   padding:16px;margin-bottom:12px;
 }
+/* History's week groups (§6.5): a header button per week, its workouts and volume. */
+.hist-weeks{display:flex;flex-direction:column;gap:16px}
+.hist-week-h{
+  display:flex;align-items:center;gap:8px;width:100%;text-align:start;
+  padding:4px 2px 8px;font-size:var(--fs-subhead);font-weight:600;color:var(--label);
+}
+.hist-week-h .dim{font-weight:400}
+/* Home's Today card (§6.1): the day's session, first and loudest — a 4px volt edge on the
+   side the eye lands on, a 2-line preview of the first exercises, one volt Start. */
+.today-card{border-inline-start:4px solid var(--acc)}
+.today-preview{
+  margin-top:10px;font-size:var(--fs-subhead);color:var(--label-2);line-height:1.42;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+/* The week's volume at a glance: one bar per day, today volt, a trained day solid, a rest
+   day a stub. The column is a button — the whole column, label included, is the tap target. */
+.wsets-bar{display:flex;gap:6px;align-items:flex-end}
+.wsets-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:0}
+.wsets-b{display:block;width:100%;max-width:26px;border-radius:3px 3px 0 0;background:var(--surface-3)}
+.wsets-b.done{background:var(--label-2)}
+.wsets-b.today{background:var(--acc)}
+.wsets-l{font-size:var(--fs-caption);color:var(--label-2)}
+/* The streak's count, 34px, with the words at the card's normal title size. */
+.streak-n{font-size:2.125rem;font-weight:700;letter-spacing:-.02em}
+/* Recap / Wrapped / Challenges as one horizontal swipe row, not three stacked sections. */
+.home-swipe{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;margin-bottom:12px}
+.home-swipe>.card{flex:0 0 88%;scroll-snap-align:start;margin-bottom:0}
 .card .big{font-size:1.875rem;font-weight:600;letter-spacing:-.026em;line-height:1.1}
 /* A whole card that opens something (check-in, the streak's calendar, the advent card) answers the
    press the way a button does. A scale, not a fill: the seasonal cards bring their own ground. */
@@ -1039,15 +1055,22 @@ h4.sec{
    device gets the grip it looks for, with a grab cursor, and pressing it picks the row up at
    once (RoutineEdit.jsx). A touch screen keeps the long press and the row's full width. */
 .routine-grip{
-  display:none;flex:none;align-self:stretch;align-items:center;margin:-10px -6px -10px -4px;padding:0 4px;
+  display:none;flex:none;align-self:stretch;align-items:center;justify-content:center;width:48px;margin:-10px -6px -10px -4px;padding:0 4px;
   color:var(--label-3);font-size:var(--fs-callout);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
 }
+/* The routine editor's exercise rows (§6.2): 64dp cards, the sets×reps line 20px bold.
+   Scoped to the editor's rows (data-routine-row) so the Routines list's rows keep their look. */
+[data-routine-row] .item{min-height:64px}
+[data-routine-row] .item .ss{font-size:1.25rem;font-weight:700;color:var(--label)}
 @media (hover:hover) and (pointer:fine){
   .routine-grip{display:flex}
   .routine-grip:hover{color:var(--label-2)}
 }
 .routine-list.is-reordering,.routine-list.is-reordering *{cursor:grabbing}
 .thumb{width:50px;height:50px;border-radius:9px;object-fit:cover;background:#fff;flex:none}
+/* The exercise lists (Library, Muscles): 72dp rows, 64dp stills. */
+.lib-list .item{min-height:72px}
+.lib-list .thumb{width:64px;height:64px}
 /* exercise pictures are decoration inside tappable rows/cards: no save-image callout on
    a long press and no drag ghost when a scroll starts on the picture */
 .thumb,.exmedia img,.exmedia video{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
@@ -1108,6 +1131,7 @@ h4.sec{
 /* The list/cards button (ExerciseViewToggle) at the end of the search field, as tall as it and
    dressed like it; pressed while the cards are on. */
 .search-row{display:flex;gap:8px}
+.lib-search{position:sticky;top:calc(var(--sat) + var(--conn) + 56px);z-index:15;background:var(--bg);margin:0 calc(-1 * var(--pad));padding:6px var(--pad) 10px}
 .search-row>.search{flex:1;min-width:0}
 .search-row>.ex-view-btn{width:46px;height:auto;border-radius:10px;background:var(--surface-2);font-size:var(--fs-title3)}
 :root[data-theme="sage"] .search-row>.ex-view-btn{background:rgba(118,118,128,.12)}
@@ -1375,9 +1399,11 @@ body.chips-dragging *{cursor:inherit}
 .seg.seg-scroll::-webkit-scrollbar{display:none}
 .seg.seg-scroll>button{flex:1 0 auto;padding-inline:12px;white-space:nowrap;border-radius:7px;transition:background var(--fast),opacity var(--fast)}
 .seg.seg-scroll>.seg-sel{display:none}
-.seg.seg-scroll>button.on{background:var(--surface);box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.06)}
-:root[data-theme="sage"] .seg.seg-scroll>button.on{background:#fff}
-:root:not([data-theme="sage"]) .seg.seg-scroll>button.on{background:#636366}
+.seg.seg-scroll>button.on{background:var(--acc);color:var(--on-acc);border:2px solid var(--acc-edge)}
+:root[data-theme="sage"] .seg.seg-scroll>button.on{background:var(--acc);color:var(--on-acc);border:2px solid var(--acc-edge)}
+/* The scrollable segmented control's chosen button is the same volt fill as the
+   sliding thumb (Phase 3d) — the old raised-grey #636366 is gone. */
+:root:not([data-theme="sage"]) .seg.seg-scroll>button.on{background:var(--acc);color:var(--on-acc);border:2px solid var(--acc-edge)}
 /* Every segment as wide as the widest label (QA 10-05: with flex:1 1 0 the track was sized by the
    labels' sum but split evenly, so "Compact" / "Versteckt" got less than its own width and
    touched the segment's edge). A grid of equal 1fr columns sizes each to the widest one, so the
@@ -1464,7 +1490,8 @@ body.chips-dragging *{cursor:inherit}
    without painting it; the left side stays shorter so a neighbouring button keeps its edge
    (set rows have an 8px gap, so they take the full 7px) */
 .chk::before,.ck::before{content:'';position:absolute;inset:-7px -7px -7px -4px}
-.setrow .chk::before{inset:-7px}
+.setrow .chk{width:32px;height:32px}
+.setrow .chk::before{inset:-8px}
 .chk.on{background:var(--acc);box-shadow:none;color:var(--on-acc)}
 .chk:active,.ck:active{transform:scale(var(--press-scale-sm))}
 .ck svg{
@@ -1482,14 +1509,14 @@ body.chips-dragging *{cursor:inherit}
 /* Stats' sticky index (Stats.jsx StatsIndex, P5): the page ground with the bars' frost, edge to
    edge, held under the status bar; each part keeps its heading clear of it when jumped to. */
 .stats-index{
-  position:sticky;top:calc(var(--sat) + var(--conn));z-index:20;
+  position:sticky;top:calc(var(--sat) + var(--conn) + 56px);z-index:20;
   margin:-6px calc(-1 * var(--pad)) 10px;padding:6px var(--pad) 8px;
   background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent);
   -webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);
 }
 /* A jump to a part, and a control reached by Tab, stop clear of the sticky index. One root
    padding does both; a scroll-margin on the parts as well would add up to twice the gap. */
-:root:has(.stats-index){scroll-padding-top:calc(var(--sat) + var(--conn) + 62px)}
+:root:has(.stats-index){scroll-padding-top:calc(var(--sat) + var(--conn) + 118px)}
 .stats-sect+.stats-sect{margin-top:26px}
 .stats-sect-h{font-size:var(--fs-title3);font-weight:700;letter-spacing:var(--ls-title);line-height:var(--lh-title);margin:0 2px 12px}
 .whdr.stick{
@@ -1836,7 +1863,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 .sethead .hd-swap:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .sethead .eff-sp{text-align:center}
 .sethead .ck-sp{width:30px;flex:none}
-.setrow{display:flex;align-items:center;gap:8px;padding:6px 0;position:relative}
+.setrow{display:flex;align-items:center;gap:8px;padding:4px 0;position:relative}
 .setrow+.setrow::before{
   content:'';position:absolute;inset-inline-start:32px;inset-inline-end:0;top:0;height:var(--hair);background:var(--sep);
 }
@@ -1844,12 +1871,16 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 .setph::after{content:'';flex:1;height:1px;background:var(--sep)}
 .setsep{height:1px;background:var(--sep);margin:9px 0}
 /* the per-side wrapper carries its own .n (the set number in front of the L/R rows) */
+/* The set number, a 32dp circle (§6.3): done is the volt fill, the next set to do wears a
+   2px volt ring, the rest sit on --surface-3. */
 .setrow .n,.setrow-side>.n{
-  width:24px;height:24px;border-radius:50%;background:var(--surface-2);color:var(--label-2);
-  display:flex;align-items:center;justify-content:center;font-size:var(--fs-caption);font-weight:500;flex:none;
+  width:32px;height:32px;border-radius:50%;background:var(--surface-3);color:var(--label);
+  display:flex;align-items:center;justify-content:center;font-size:var(--fs-subhead);font-weight:600;flex:none;
   position:relative;padding:0;border:0;font-family:inherit;cursor:pointer;
-  transition:background var(--fast),color var(--fast);
+  transition:background var(--fast),color var(--fast),box-shadow var(--fast);
 }
+.setrow.done .n{background:var(--acc);color:var(--on-acc)}
+.setrow.current .n{background:var(--surface);box-shadow:inset 0 0 0 2px var(--acc);color:var(--label)}
 .setrow .stp.w{flex:1.4;min-width:0}
 .setrow .stp.r{flex:1;min-width:0}
 /* The number outranks the buttons in every set row, not only the ones with an effort column
@@ -1860,7 +1891,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
    first, down to an 18 px floor, before anything is clipped. The cell itself is never narrower
    than number + two floors, so the row's flex hands a starving cell width from the others
    instead of clipping its buttons. */
-.setrow .stp button{width:32px;height:44px}
+.setrow .stp button{width:32px;height:48px}
 /* Only the weight/reps buttons: `.effcell-stp` is a `.stp` too, and its value is a `<button>`,
    so a rule on `.setrow .stp button` would outrank `.effcell-stp .val` and stop the value from
    filling the cell (it bunched left with dead space next to it at desktop widths). */
@@ -2271,8 +2302,12 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 .prog-run{margin-bottom:16px}
 .prog-run .prog-name{font-weight:500;font-size:var(--fs-body);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prog-run .tag{flex:none;white-space:nowrap}
-.prog-bar{height:4px;border-radius:2px;background:var(--surface-3);margin-top:10px;overflow:hidden}
-.prog-bar span{display:block;height:100%;background:var(--acc);border-radius:2px}
+/* The running programme's progress ring: the ring beside its week and summary. */
+.prog-ring{display:flex;align-items:center;gap:12px;margin-top:12px}
+.prog-ring-t{font-size:var(--fs-body);font-weight:600}
+/* The current week in a programme's week list: a volt edge (its title was already --acc-ink).
+   An inset shadow, so the edge does not move the row. */
+.lrow.prog-now{box-shadow:inset 4px 0 0 var(--acc)}
 .prog-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .prog-actions.col{flex-direction:column;margin-top:16px}
 .prog-lift .lrow-t{font-size:var(--fs-subhead)}
@@ -2280,6 +2315,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 .prog-pct .num{width:4ch;min-height:40px;text-align:end;background:none;border:none;outline:none;font-size:var(--fs-body);font-weight:500}
 .prog-pct i{font-style:normal;font-size:var(--fs-footnote);color:var(--label-2)}
 .lrow.prog-now .lrow-t{color:var(--acc-ink);font-weight:600}
+.lrow.prog-now .lrow-s{color:var(--label-2)}
 .prog-weeks .stp{flex:none;width:136px}
 /* "Last time" / "Best set" under the plan line (#173): a button that switches between the two,
    looking like the plain line it replaced, with a small icon to say it can be tapped. */
@@ -2343,6 +2379,10 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
   animation:slideup var(--med) var(--ease);
 }
 @keyframes slideup{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+#timer{flex-wrap:wrap}
+#timer .acts .btn{min-height:48px}
+.rest-ring{flex:none}
+.rest-next{flex-basis:100%;font-size:var(--fs-footnote);color:var(--label-2);padding-top:2px}
 #timer .bar{position:absolute;top:0;inset-inline-start:0;inset-inline-end:0;height:3px;background:var(--surface-3)}
 #timer .bar i{display:block;height:100%;background:var(--acc);transform-origin:left center;transition:transform 1s linear;will-change:transform}
 [dir="rtl"] #timer .bar i{transform-origin:right center}
@@ -2350,7 +2390,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
    gives: in a long language on a narrow phone it becomes an icon, RestTimer.jsx useSkipFits). The label under the
    clock fills the clock's width but does not widen it. */
 #timer .tclock{flex:none;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:start;padding:2px 0}
-#timer .t{font-size:1.75rem;font-weight:600;line-height:1.1;letter-spacing:-.026em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#timer .t{font-size:2.5rem;font-weight:600;line-height:1.1;letter-spacing:-.026em;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* The rest clock is as wide as the wider of its two faces, the time and Ready: the face not
    showing sits in a hidden zero-height line (data-alt), so turning Ready does not move the
    buttons beside it. */
@@ -2666,11 +2706,11 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
 .hm-grid{display:flex;gap:3px}
 .hm-col{display:flex;flex-direction:column;gap:3px}
 .hm-c{width:11px;height:11px;border-radius:3px;background:var(--surface-2);flex:none}
-.hm-c.l1{background:linear-gradient(var(--acc-line),var(--acc-line)),var(--surface-2);background:color-mix(in srgb,var(--acc) 30%,var(--surface-2))}
-.hm-c.l2{background:var(--acc);background:color-mix(in srgb,var(--acc) 55%,var(--surface-2))}
-.hm-c.l3{background:var(--acc);background:color-mix(in srgb,var(--acc) 78%,var(--surface-2))}
+.hm-c.l1{background:color-mix(in srgb,var(--acc) 30%,var(--surface))}
+.hm-c.l2{background:color-mix(in srgb,var(--acc) 55%,var(--surface))}
+.hm-c.l3{background:color-mix(in srgb,var(--acc) 78%,var(--surface))}
 .hm-c.l4{background:var(--acc)}
-.hm-c.today{box-shadow:0 0 0 1.5px var(--acc)}
+.hm-c.today{box-shadow:0 0 0 1.5px var(--label)}
 .hm-c.future{opacity:.3}
 .hm-c.noted{box-shadow:inset 0 0 0 1.5px var(--indigo)}
 .hm-legend{
@@ -3611,6 +3651,17 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 /* a weekday: short day name, the routine's glyph (a moon on a rest day), what is on it */
 .plan-day-n{min-width:30px;flex:none;white-space:nowrap;font-size:var(--fs-subhead);font-weight:600;color:var(--label-2)}
 .plan-day-n.today{color:var(--acc-ink)}
+/* Plan's week strip (§6.2): seven columns, today volt, a dot where a routine is planned. */
+.plan-strip{display:flex;gap:4px;margin-bottom:12px}
+.plan-strip-d{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 8px;border-radius:10px;color:var(--label-2)}
+.plan-strip-d.today{color:var(--acc-ink);background:var(--surface)}
+.plan-strip-l{font-size:var(--fs-subhead);font-weight:600}
+.plan-strip-dot{width:6px;height:6px;border-radius:50%;background:var(--surface-3)}
+.plan-strip-dot.plan{background:var(--acc)}
+.plan-strip-d.today .plan-strip-dot{background:var(--acc)}
+.plan-strip-d.today .plan-strip-dot.plan{background:var(--acc-ink)}
+/* A routine card's total planned sets, under the tested .ss (which stays verbatim). */
+.plan-day-meta{font-size:var(--fs-footnote);color:var(--label-2);margin-top:2px}
 /* Arabic names the whole day: one column wide enough for the longest keeps the glyphs aligned */
 [dir="rtl"] .plan-day-n{min-width:88px}
 .item .lrow-i.rest{background:var(--surface-3);color:var(--label-2)}

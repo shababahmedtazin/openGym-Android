@@ -30,7 +30,7 @@
             android:fontFeatureSettings="tnum"
             android:minWidth="58dp"
             android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
-            android:textSize="26sp"
+            android:textSize="40sp"
             android:textStyle="bold" />
 
         <!-- Running: the system counts this down itself (no repost per second). The TextView
@@ -43,7 +43,7 @@
             android:fontFeatureSettings="tnum"
             android:minWidth="58dp"
             android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
-            android:textSize="26sp"
+            android:textSize="40sp"
             android:textStyle="bold"
             android:visibility="gone" />
 
@@ -56,7 +56,7 @@
             android:layout_weight="1"
             android:max="100"
             android:progress="100"
-            android:progressBackgroundTint="#3A3A3C" />
+            android:progressBackgroundTint="#2E2E2E" />
     </LinearLayout>
 
     <LinearLayout
@@ -68,6 +68,7 @@
 
         <TextView
             android:id="@+id/rest_pause"
+            android:minHeight="48dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingTop="10dp"
@@ -78,6 +79,7 @@
 
         <TextView
             android:id="@+id/rest_minus"
+            android:minHeight="48dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:padding="10dp"
@@ -86,6 +88,7 @@
 
         <TextView
             android:id="@+id/rest_plus"
+            android:minHeight="48dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:padding="10dp"
@@ -100,6 +103,7 @@
 
         <TextView
             android:id="@+id/rest_skip"
+            android:minHeight="48dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/rest_skip_bg"

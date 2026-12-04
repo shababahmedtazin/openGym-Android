@@ -62,7 +62,7 @@ let host, root
 beforeEach(() => {
   mocks.S = {
     unit: 'kg', restSec: 90, restPauseSec: 15, sound: false, effort: 'none',
-    gifSize: 'full', workouts: [], routines: [], exWeights: {},
+    gifSize: 'full', workouts: [], routines: [], exWeights: {}, seasonal: { halloween: 'on' },
   }
   mocks.MOBILE = true
   mocks.user = null
@@ -79,6 +79,7 @@ afterEach(() => {
 })
 
 const mount = page => act(() => root.render(<Settings page={page} />))
+const rowOf = title => [...host.querySelectorAll('.lrow')].find(r => r.querySelector('.lrow-t')?.textContent === title)
 const picker = () => !!host.querySelector('.app-icon-stub')
 
 describe('App icon row in Look & Home', () => {

@@ -1,5 +1,4 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Section, Row, Switch, Segmented, Button } from './ui.jsx'
 import { GlanceLock, GlanceIsland, GlanceNotification, GlanceStrip, buttonWords } from './LiveGlance.jsx'
 import { t } from '../lib/i18n.js'
@@ -20,9 +19,7 @@ import { EFFORT, effortOf } from '../lib/history.js'
 // the widget works on this phone (and a switch to turn it off here), the real Lock Screen, Dynamic
 // Island or notification for a moment you pick, pinned while you scroll, and switches grouped by
 // the moment they belong to. A switch either changes the preview at once (the preview goes to a
-// moment that shows it) or says in its own subtitle why not (lib/live-notes.js); a row that can do
-// nothing on this phone or profile is not there at all. Per exercise type control lives one level
-// down (LiveWidgetCustomise), for the people who want it.
+// moment that shows it) or says in its own subtitle why not (lib/live-notes.js).
 
 // Words as literal t() calls, so scripts/check-source-strings.mjs sees every one of them.
 const SURFACES = [
@@ -285,8 +282,6 @@ export default function LiveWidgetSettings () {
   const jump = k => { const to = jumpFor(k, sample); if (to) { setSample(to); setSaid(sampleLabel(to)) } }
   const sw = (group, k) => v => { set(g => { g[group][k] = v }); jump(k) }
   const effortWord = EFFORT[effortOf(S)]?.hd
-  const nav = useNavigate()
-  const open = id => nav('/settings/' + id)
   const reset = () => {
     const before = S.liveWidget ?? null
     update(s => { s.liveWidget = normalizeGlance(null) })
@@ -391,8 +386,6 @@ export default function LiveWidgetSettings () {
     </Section>
 
     <Section footer={phone ? NOTE[os]() : null}>
-      <Row icon="slider" iconTint="var(--grey)" title={t('Per exercise type')} subtitle={t('Pick details and buttons for strength, bands, holds, cardio and carries.')}
-        value={own.length ? own.map(kindName).join(', ') : undefined} accessory="chevron" onClick={() => open('live-custom')} />
       {MOBILE && <Row icon="info" iconTint="var(--grey)" title={t('Not showing up?')} accessory="chevron" onClick={() => openLiveHelp(os)} />}
       {!isDefaultGlance(G) && <Row icon="reset" iconTint="var(--grey)" title={t('Back to the defaults')} onClick={reset} />}
     </Section>
@@ -431,67 +424,3 @@ function Pick ({ id, title, note, checked, onChange }) {
   </Row>
 }
 
-/** Settings > Workout > Live widget > Per exercise type. */
-export function LiveWidgetCustomise () {
-  const S = useStore(s => s.S)
-  const update = useStore(s => s.update)
-  const G = useMemo(() => glanceOf(S), [S.liveWidget, S.liveLayout])
-  const [kind, setKind] = useState('lift')
-  const status = useLiveStatus()
-  const os = MOBILE ? platformNow() : null
-  const surface = os === 'android' ? 'android' : 'lock'
-  const details = detailsFor(G, kind)
-  const buttons = workButtons(G, kind).filter(k => k !== 'log')
-  const own = !!G.kinds[kind]
-  const name = kindName(kind)
-  // A superset partner shows only in a superset: the strength preview turns into one when it is picked.
-  const sample = own && kind === 'lift' && details.includes('partner') ? 'superset' : KIND_SAMPLE[kind]
-  // On a phone the island counts only when it has one; the web answers for both iPhone surfaces.
-  const notes = useMemo(() => (own ? buttonNotes(G, kind, os, S, { island: os ? status?.island === true : true, sample }) : {}), [own, G, kind, os, S, status, sample])
-  const recordNote = useMemo(() => (own ? kindRecordNote(S, G, kind, { os, sample }) : null), [own, S, G, kind, os, sample])
-  const effortOn = effortOf(S) !== 'none'
-  const set = fn => update(s => {
-    const next = normalizeGlance(glanceOf(s))
-    const cur = next.kinds[kind] || {}
-    next.kinds[kind] = fn({ d: [...(cur.d || detailsFor(next, kind))], b: [...(cur.b || workButtons(next, kind).filter(k => k !== 'log'))] })
-    s.liveWidget = next
-  })
-  // On: this kind starts from exactly what it shows now, so nothing moves at that moment.
-  // Off: back to the main page's switches, with a way back to the picks just dropped.
-  const setOwn = v => {
-    if (v) { set(x => x); return }
-    const before = S.liveWidget ?? null
-    update(s => { const next = normalizeGlance(glanceOf(s)); delete next.kinds[kind]; s.liveWidget = next })
-    useUI.getState().toast(t('Back to the defaults.'), { action: t('Undo'), onAction: () => update(s => { if (before == null) delete s.liveWidget; else s.liveWidget = before }) })
-  }
-  const toggle = (list, k) => (list.includes(k) ? list.filter(x => x !== k) : [...list, k])
-  const detailKeys = KIND_DETAILS[kind].filter(k => (k !== 'effort' || effortOn) && (k !== 'record' || recordHintsOn(S)))
-  const buttonKeys = KIND_BUTTONS[kind].filter(k => k !== 'effort' || effortOn)
-  return <div className="gl-settings">
-    <div className="gl-preview-head">
-      <Segmented className="gl-kinds" value={kind} onChange={setKind} options={KINDS.map(k => ({ value: k, label: kindName(k) }))} />
-    </div>
-    <StickyPreview>
-      <GlancePreview S={S} surface={surface} sample={sample} G={G} />
-    </StickyPreview>
-    <Section footer={own ? t('These picks replace the main page’s switches for {0}.', name) : t('Follows the main page. Switch this on to pick the details and buttons for this type yourself.')}>
-      <Row icon="slider" iconTint="var(--grey)" title={t('Own setup for {0}', name)}>
-        <Switch aria-label={t('Own setup for {0}', name)} checked={own} onChange={setOwn} />
-      </Row>
-    </Section>
-    {own && <Section title={t('Details')} footer={t('Short words beside the set. Heart rate and calories come from the main page.')}>
-      {detailKeys.map(k => {
-        const on = details.includes(k)
-        const note = k === 'record' && os === 'android' ? t('“2 more reps for a record”, on the Home Screen widget.')
-          : on ? detailNote(S, G, kind, k) || (k === 'record' ? recordNote : null) : null
-        return <Pick key={k} id={'d-' + k} title={detailName(k)} note={note} checked={on} onChange={() => set(x => ({ ...x, d: toggle(x.d, k) }))} />
-      })}
-    </Section>}
-    {own && <Section title={t('Buttons')} footer={t('Log set is always there. These join it when they make sense, as many as the screen has room for.')}>
-      {buttonKeys.map(k => {
-        const on = buttons.includes(k)
-        return <Pick key={k} id={'b-' + k} title={t(ACTIONS[k].label)} note={on ? notes[k] : null} checked={on} onChange={() => set(x => ({ ...x, b: toggle(x.b, k) }))} />
-      })}
-    </Section>}
-  </div>
-}

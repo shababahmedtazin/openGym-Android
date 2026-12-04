@@ -52,6 +52,15 @@ describe('TopBar', () => {
     expect(nav).toHaveBeenCalledWith(-1)
   })
 
+  it('navigates to a route when the config gives one as back', () => {
+    useUI.setState({ topbar: { id: 'c', title: 'Explore muscles', subtitle: '', back: '/library', actions: [] } })
+    mount()
+    const back = host.querySelector('[aria-label="Back"]')
+    expect(back).toBeTruthy()
+    act(() => { back.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+    expect(nav).toHaveBeenCalledWith('/library')
+  })
+
   it('clearTopBar only clears the config it was given', () => {
     useUI.setState({ topbar: { id: 'a', title: 'Today' } })
     useUI.getState().clearTopBar('b')

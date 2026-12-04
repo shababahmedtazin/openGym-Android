@@ -597,20 +597,6 @@ function require_ui() {
 
 /* ============================ buttons ============================ */
 
-// One empty state for the whole app (plan §5.3): a 64dp Block icon, a 17px title, a 15px
-// line, and the action — usually a volt Button — centred under it. Pass the action as a
-// child; it is wrapped in .empty-acts.
-export function EmptyState({ icon = 'info', title, line, children }) {
-  return (
-    <div className="empty-state">
-      <div className="ico"><Icon name={icon} /></div>
-      {title && <div className="empty-t">{title}</div>}
-      {line && <div className="empty-x">{line}</div>}
-      {children && <div className="empty-acts">{children}</div>}
-    </div>
-  )
-}
-
 export function Button({ variant = 'plain', size, icon, trailingIcon, children, className = '', ...rest }) {
   return (
     <button className={`btn ${variant}${size ? ' ' + size : ''} ${className}`} {...rest}>

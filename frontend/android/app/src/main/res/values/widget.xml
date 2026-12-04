@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Home Screen widget (OpenGymWidgetProvider): its colours in light mode (values-night has
-     the dark ones), the words of the widget picker, and the configure screen's fallbacks. What a
-     widget shows is in the app's language: the app writes those words with the data. -->
+<!-- The Home Screen widget (OpenGymWidgetProvider): a black card, white ink, volt accent
+     numbers, in light and dark alike (the default theme's look). The words of the widget picker,
+     and the configure screen's fallbacks. What a widget shows is in the app's language: the app
+     writes those words with the data. -->
 <resources>
-    <color name="widget_bg">#FFFFFFFF</color>
-    <color name="widget_text">#FF000000</color>
-    <color name="widget_text_2">#993C3C43</color>
-    <color name="widget_line">#1F3C3C43</color>
+    <color name="widget_bg">#FF000000</color>
+    <color name="widget_text">#FFFFFFFF</color>
+    <color name="widget_text_2">#FFE8E8E8</color>
+    <color name="widget_line">#FF2E2E2E</color>
+    <color name="widget_accent">#FFFFD400</color>
     <color name="widget_flame">#FFFF9500</color>
     <color name="widget_freeze">#FF32ADE6</color>
 

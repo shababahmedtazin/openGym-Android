@@ -145,7 +145,7 @@ export default function MuscleExplorer({ onPick, onDetail, onPlan, onBuild, pick
         <button className={'chip nocap' + (!eqOn ? ' on' : '')} onClick={() => { setEq(''); setShown(40) }}>{t('Any equipment')}</button>
         {eqOpts.map(x => <button key={x} className={'chip' + (eqOn === x ? ' on' : '')} onClick={() => { setEq(x); setShown(40) }}>{t(x)}</button>)}
       </div>}
-      <div className={'list' + (S.exerciseView === 'cards' ? ' ex-grid' : '')}>
+      <div className={'list lib-list' + (S.exerciseView === 'cards' ? ' ex-grid' : '')}>
         {exercises.slice(0, shown).map(e => {
           const best = bestWeightFor(S, e.id)
           const w = musclesOf(e)

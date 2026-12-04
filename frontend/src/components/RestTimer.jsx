@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useUI } from '../store/useUI.js'
+import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
+import { restNextLine } from '../lib/rest-next.js'
 import { REST_MAX } from '../lib/duration.js'
 import { durationSheet } from './DurationWheel.jsx'
 import { Button } from './ui.jsx'
@@ -148,7 +150,7 @@ export default function RestTimer() {
       {work.auto && <AutoRow paused={work.paused} />}
     </div>
   </>
-  // −15 and +15 sit together in number-line order; Skip is pushed to the far edge, away from the
+  // +15 and +30 sit together in number-line order; Skip is pushed to the far edge, away from the
   // button you tap to buy more time. Pause sits between them as an icon (#193): it holds the
   // time, it neither adds nor ends it. A rest that is over has nothing left to hold, so Ready
   // offers no pause, but its slot stays (an invisible stand-in) and Skip is as wide as Dismiss
@@ -156,20 +158,29 @@ export default function RestTimer() {
   // its two faces (data-alt, a hidden line in index.css): the row never reflows when the rest
   // turns Ready, so a thumb on +15 never lands on −15.
   const label = timer.kind === 'switch' ? t('Switch sides') : timer.paused ? t('Paused') : t('Rest')
+  // The next set after this rest, for the preview under the clock ("Next: Bench press, 80 kg × 8").
+  const S = useStore(s => s.S)
+  const nextLine = !timer.ready ? restNextLine(S, timer.forIdx) : ''
   // A rest before a hold that starts by itself says which one, and offers Stop auto under the
   // rest's own buttons (which keep their places: Pause, +15 s and Skip are the chain's for a rest).
   const autoNext = !timer.ready && timer.autoNext
   return <>{say}
     <div id="timer" data-tour="rest" style={{ '--rest-p': pct / 100 }} className={'rest' + (timer.paused ? ' paused' : '') + (timer.kind === 'switch' ? ' switch' : '') + (timer.ready ? ' ready' : '') + (autoNext ? ' auto' : '')}>
       <div className="bar" aria-hidden="true"><i style={{ transform: `scaleX(${pct / 100})` }} /></div>
+      {/* The rest's progress as a ring (§6.3): 48px, an 8px volt stroke, no gradient. */}
+      <svg className="rest-ring" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+        <circle cx="24" cy="24" r="20" fill="none" stroke="var(--surface-3)" strokeWidth="8" />
+        <circle cx="24" cy="24" r="20" fill="none" stroke="var(--acc)" strokeWidth="8" strokeLinecap="round"
+          strokeDasharray={`${(pct / 100) * 2 * Math.PI * 20} ${2 * Math.PI * 20}`} transform="rotate(-90 24 24)" />
+      </svg>
       <button type="button" className="tclock" onClick={adjustRestSheet}
         aria-label={(timer.ready ? t('Ready') : clock(timer.left)) + '. ' + t('Change the time left')}>
         <span className="t" role={timer.ready ? 'status' : undefined} data-alt={timer.ready ? '0:00' : t('Ready')}>{timer.ready ? t('Ready') : clock(timer.left)}</span>
         <span className="lbl">{label}<Icon name="chevronDown" /></span>
       </button>
       <div className="acts" ref={actsRef}>
-        <Button size="sm" className="adj" icon="minus" aria-label={t('Less time') + ', ' + t('{0} seconds', 15)} onClick={() => addRest(-15)}>15s</Button>
-        <Button size="sm" className="adj" icon="plus" aria-label={t('More time') + ', ' + t('{0} seconds', 15)} disabled={!timer.ready && timer.left >= REST_MAX} onClick={() => addRest(15)}>15s</Button>
+        <Button size="sm" className="adj" icon="plus" aria-label={t('More time') + ', ' + t('{0} seconds', 15)} onClick={() => addRest(15)}>15s</Button>
+        <Button size="sm" className="adj" icon="plus" aria-label={t('More time') + ', ' + t('{0} seconds', 30)} disabled={!timer.ready && timer.left >= REST_MAX} onClick={() => addRest(30)}>30s</Button>
         {timer.ready
           ? <Button size="sm" className="pause-slot" icon="pause" disabled tabIndex={-1} aria-hidden="true" />
           : <Button size="sm" className="pause" icon={timer.paused ? 'play' : 'pause'}
@@ -184,6 +195,7 @@ export default function RestTimer() {
           <span className="skip-probe" aria-hidden="true"><span>{t('Skip')}</span><span>{t('Dismiss')}</span></span>
         </button>
       </div>
+      {nextLine && <div className="rest-next">{t('Next: {0}', nextLine)}</div>}
       {autoNext && (
         <div className="autorow next">
           <span className="up">{t('Up next: {0}, starts by itself', autoNext)}</span>

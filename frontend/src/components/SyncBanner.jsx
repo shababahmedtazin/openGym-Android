@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { DEMO } from '../lib/demo.js'
 import { t } from '../lib/i18n.js'
@@ -70,12 +69,11 @@ export function useConnectionTrouble() {
 }
 
 export default function SyncBanner() {
-  const nav = useNavigate()
   const on = useStore(s => showsConnection(s.S))
   const local = useStore(s => showsLocalLine(s.S))
   const update = useStore(s => s.update)
   const conn = useConnection()
-  const { view, user, status } = conn
+  const { view } = conn
   const quiet = view?.tone === 'quiet'
   const show = conn.show && on && (!quiet || local)
   const row = useRef(null)
@@ -96,9 +94,9 @@ export default function SyncBanner() {
     retry: () => { syncNowWithToast() },
     pair: pairAgain,
     connect: connectServer,
-    // Signed in, or with a session the server ended: the passkey right here. A guest goes to
-    // Settings, where signing in sits next to creating a profile.
-    signin: () => (user || status === 'auth' ? signInAgain() : nav('/settings/account')),
+    // The passkey sign-in, right here, for a signed-in browser and for a guest alike: it
+    // merges what this browser kept into the account (adoptProfile in passkeySignIn).
+    signin: () => signInAgain(),
   }[view.action]
   const label = actionLabel(view)
   const inner = <>

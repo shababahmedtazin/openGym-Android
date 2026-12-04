@@ -70,14 +70,14 @@ describe('the Modules page', () => {
 
   it('a switch writes that one module, and the preset turns Custom', () => {
     mount()
-    act(() => sw('Motivation').click())
-    expect(mocks.S.modules).toEqual({ motivation: false })
+    act(() => sw('Seasonal themes').click())
+    expect(mocks.S.modules).toEqual({ seasonal: false })
     mount()
-    expect(sw('Motivation').getAttribute('aria-checked')).toBe('false')
+    expect(sw('Seasonal themes').getAttribute('aria-checked')).toBe('false')
     expect(row('Start from').querySelector('.lrow-v').textContent).toBe('Custom')
-    expect(host.textContent).toContain('10 of 11 modules on.')
-    act(() => sw('Motivation').click())
-    expect(isOn(mocks.S, 'motivation')).toBe(true)
+    expect(host.textContent).toContain('11 of 12 modules on.')
+    act(() => sw('Seasonal themes').click())
+    expect(isOn(mocks.S, 'seasonal')).toBe(true)
   })
 
   it('the preset row picks a preset for every module at once', () => {
@@ -126,8 +126,11 @@ describe('Settings follows the modules', () => {
 
   it('a module that is off takes its pages away', () => {
     const phone = { ...web, user: { id: 'u' }, mobile: true, ios: true }
-    for (const [page, mod] of [['coach', 'coach'], ['watch', 'watch'], ['zepp', 'watch'], ['apple-health', 'health']]) {
-      expect(pageVisible(page, phone), page).toBe(true)
+    // Coach, Watch, Zepp and Themes are gone (Phase 7 / the new Look page): their pages are
+    // not there whether the module is on or off. Apple Health still follows its module.
+    const gone = ['coach', 'watch', 'zepp', 'themes']
+    for (const [page, mod] of [['coach', 'coach'], ['watch', 'watch'], ['zepp', 'watch'], ['apple-health', 'health'], ['themes', 'seasonal']]) {
+      expect(pageVisible(page, phone), page).toBe(!gone.includes(page))
       expect(pageVisible(page, { ...phone, mod: id => id !== mod }), page).toBe(false)
     }
     expect(pageVisible('modules', web)).toBe(true)
@@ -138,7 +141,7 @@ describe('Settings follows the modules', () => {
     for (const [q, title, mod] of [
       ['rir', 'Effort per set', 'effort'], ['weigh', 'Weigh in before workouts', 'body'], ['recap', 'Week and month recap', 'motivation'],
       ['challenges', 'Monthly challenges', 'motivation'], ['recovery', 'Recovery tips', 'health'],
-      ['webhook', 'Webhooks', 'integrations'], ['nfc', 'Set up an NFC sticker', 'checkin'], ['about you', 'About you', 'strength'],
+      ['nfc', 'Set up an NFC sticker', 'checkin'], ['about you', 'About you', 'strength'],
       ['warm-up', 'Automatic warm-ups', 'plates'],
     ]) {
       expect(has(q, web, title), title).toBe(true)

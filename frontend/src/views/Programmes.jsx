@@ -83,8 +83,18 @@ function RunningCard({ S, nav }) {
       </div>
       <span className="tag acc">{programmeChip(S)}</span>
     </div>
-    {!st.done && <div className="prog-bar" aria-hidden="true"><span style={{ width: `${(st.week / st.weeks) * 100}%` }} /></div>}
-    {!st.done && st.current && <div className="small dim" style={{ marginTop: 6 }}>{weekSummary(st.current, S)}</div>}
+    {!st.done && <div className="prog-ring">
+      {/* A progress ring, not a bar: 48px, an 8px volt stroke, no gradient (§5.4). */}
+      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+        <circle cx="24" cy="24" r="20" fill="none" stroke="var(--surface-3)" strokeWidth="8" />
+        <circle cx="24" cy="24" r="20" fill="none" stroke="var(--acc)" strokeWidth="8" strokeLinecap="round"
+          strokeDasharray={`${(st.week / st.weeks) * 2 * Math.PI * 20} ${2 * Math.PI * 20}`} transform="rotate(-90 24 24)" />
+      </svg>
+      <div style={{ minWidth: 0 }}>
+        <div className="prog-ring-t">{t('Week {0}', st.week)}<span className="dim"> / {st.weeks}</span></div>
+        {st.current && <div className="small dim">{weekSummary(st.current, S)}</div>}
+      </div>
+    </div>}
     {st.done ? <>
       <div className="small" style={{ margin: '8px 0' }}>{t('“{0}” is done. Nicely lifted. What next?', p.name || t('Programme'))}</div>
       <div className="prog-actions">

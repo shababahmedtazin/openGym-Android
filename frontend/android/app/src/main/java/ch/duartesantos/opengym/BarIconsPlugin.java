@@ -20,7 +20,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  *
  * Usage from JS:
  *   registerPlugin('BarIcons').setStyle({ light: true })
- *   registerPlugin('BarIcons').setAccent({ accent: 'sky' })   // or '#rrggbb' (AccentTheme.java)
+ *   registerPlugin('BarIcons').setAccent({ accent: 'super' })   // or '#rrggbb' (AccentTheme.java)
  */
 @CapacitorPlugin(name = "BarIcons")
 public class BarIconsPlugin extends Plugin {
