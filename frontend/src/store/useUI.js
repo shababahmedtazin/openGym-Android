@@ -305,6 +305,14 @@ export const useUI = create((set, get) => ({
   sheets: [],          // { id, render:(close)=>JSX, kind:'sheet'|'center', locked, wide }
   toastMsg: '',
   toastAction: null,   // { label, run, id } while the toast offers an action (Undo)
+  topbar: null,        // { id, title, subtitle, back, actions:[{icon,label,onClick,dot,tour}] } —
+                       // the global top app bar's content, set by the current view (components/
+                       // TopBar.jsx useTopBar). Null on every screen that still renders its own
+                       // header, so the bar spreads one screen at a time.
+  setTopBar(cfg) { set({ topbar: cfg }) },
+  // Only the view that set the bar clears it: during an edge-swipe back the page underneath
+  // already set its own config, and the leaving page's cleanup must not wipe it.
+  clearTopBar(id) { set(s => (s.topbar && s.topbar.id === id ? { topbar: null } : s)) },
   swipeHint: null,     // { idx, i, id }: the set row showing the one-time swipe hint (Workout.jsx)
   setFlash: null,      // { idx, i, id }: the set row a copy or an undo just brought, flashed once
   timer: null,         // rest countdown between sets — { left, total, endsAt, forIdx, ready?, paused?, kind? }

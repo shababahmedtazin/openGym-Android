@@ -24,6 +24,7 @@ import { RecapHomeCard } from '../components/Recap.jsx'
 import { scheduleModeOf } from '../lib/rotation.js'
 import { useConnectionTrouble } from '../components/SyncBanner.jsx'
 import { Button } from '../components/ui.jsx'
+import { useTopBar } from '../components/TopBar.jsx'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { dayNoteOf } from '../lib/day-notes.js'
@@ -41,12 +42,15 @@ import { isOn } from '../lib/modules.js'
 export default function Home() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
-  const user = useStore(s => s.user)
   // The banner switched off and the sync stuck: a dot on the gear (Settings → Show connection status).
   const trouble = useConnectionTrouble()
   const [weekOffset, setWeekOffset] = useState(0)
 
   const today = new Date()
+  // The global top bar (§5.1) replaces this screen's own header: "Today" + the date, with
+  // the settings gear as its one action (the sync-problem dot rides on it, as before).
+  const topBarActions = useMemo(() => [{ icon: 'gear', label: t('Settings'), dot: trouble, tour: 'settings-gear', onClick: () => nav('/settings') }], [trouble, nav])
+  useTopBar({ title: t('Today'), subtitle: today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' }), actions: topBarActions })
   // A weekday can hold several routines. `todayRoutines` is the whole day; `routine` is the
   // first, kept for the one-routine glyph. The derived session name joins them (§9).
   const todayRoutines = effectiveRoutines(S, todayISO())
@@ -134,10 +138,6 @@ export default function Home() {
   const splitDay = apartSessions.length > 1
 
   return <div className="narrow">
-    <div className="hdr">
-      <div><h1>{user ? t('Hi {0}', user.name) : 'openGym'}</h1><div className="sub">{today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}</div></div>
-      <button className="iconbtn" data-tour="settings-gear" onClick={() => nav('/settings')} aria-label={trouble ? t('Settings') + ', ' + t('Connection problem') : t('Settings')}><Icon name="gear" />{trouble && <span className="tab-dot" aria-hidden="true" />}</button>
-    </div>
     <TrainerNotice />
 
     <div className="card">
