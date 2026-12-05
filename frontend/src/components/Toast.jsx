@@ -18,6 +18,7 @@ export default function Toast() {
     {live && <button type="button" className="toast-x" aria-label={t('Close')} onClick={dismissToast}>
       <Icon name="xmark" />
     </button>}
+    {!live && msg && <Icon name="check" className="toast-ic" />}
     <span className="toast-msg">{msg}</span>
     {live && <button type="button" className="toast-act" key={action.id} onClick={runToastAction}>
       <Icon name="undo" />{action.label}

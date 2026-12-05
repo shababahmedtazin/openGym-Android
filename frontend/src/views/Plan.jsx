@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { DAYN, DAYS, weekOrder, weekStartOf, uid, exCount, routineCount, todayISO, fmtDate } from '../lib/format.js'
-import { t } from '../lib/i18n.js'
+import { t, tn } from '../lib/i18n.js'
 import { nameIn, said } from '../lib/a11y-name.js'
 import {
   dayAssignSheet, starterPlanSheet, confirmSheet, menuSheet,
@@ -11,7 +11,6 @@ import {
 } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import EmptyState from '../components/EmptyState.jsx'
-import { SeasonDeco } from '../components/Seasonal.jsx'
 import { Button, Row, Section, Segmented } from '../components/ui.jsx'
 import SwipeRow from '../components/SwipeRow.jsx'
 import { copyRoutine, deleteRoutine, restoreRoutine, routineSnapshot } from '../lib/routines.js'
@@ -22,7 +21,6 @@ import { useListReorder, moved } from '../lib/use-list-reorder.js'
 import { glyphOf, DEFAULT_GLYPH } from '../lib/glyphs.js'
 import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
-import { coachAvailable } from '../lib/coach.js'
 import { queueOf, queueView } from '../lib/queue.js'
 import { deriveSessionName } from '../lib/session-merge.js'
 import { programmeChip } from '../lib/programmes.js'
@@ -36,6 +34,7 @@ import { groupRoutines, folderOpen, setFolderOpen, folderOf } from '../lib/routi
 import { isFavRoutine } from '../lib/routine-favs.js'
 import { routineFromWorkoutSheet } from '../components/RoutineFromWorkout.jsx'
 import { routineSources } from '../lib/session-routines.js'
+import { DeloadCard } from '../components/DeloadCard.jsx'
 
 // Plan has two views (v1.3.11): Schedule (how you train, and when) and Routines (what you
 // train). The last one you looked at comes back: a per-device convenience, never synced, so it
@@ -140,21 +139,12 @@ export default function Plan() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
-  const config = useStore(s => s.config)
-  const coachMode = useStore(s => s.coachLocal?.mode)
-  const user = useStore(s => s.user)
   const fileRef = useRef(null)
   const [view, setViewState] = useState(readView)
   const setView = v => {
     setViewState(v)
     try { localStorage.setItem(PLAN_VIEW_KEY, v) } catch { /* private mode: the view just isn't remembered */ }
   }
-
-  /* The Coach's way in from Plan: its own button in the header (a banner over the week was too
-     loud, the last entry of the share menu too hidden). Gated by the same predicate every other
-     Coach surface uses, so an instance without the feature sees exactly the header it would have
-     without it. */
-  const showCoach = isOn(S, 'coach') && coachAvailable(config, user, { demo: DEMO, mobile: MOBILE, coachMode })
 
   // Share, print, import and starter plans: one menu behind the header button, so the
   // two views below are only about the plan itself.
@@ -182,10 +172,8 @@ export default function Plan() {
 
   return <div className="narrow plan">
     <div className="hdr">
-      <SeasonDeco spot="header-bats" />
       <div><h1>{t('Plan')}</h1><div className="sub">{mode === 'rotation' ? t('Your routines in a loop') : t('Your weekly routine')}</div></div>
       <div className="hdr-actions">
-        {showCoach && <Button size="sm" variant="tinted" icon="sparkles" onClick={() => nav('/coach')}>{t('Coach')}</Button>}
         <button className="iconbtn" data-tour="plan-menu" onClick={openMenu} aria-label={t('Plan options')} title={t('Plan options')}><Icon name="share" /></button>
       </div>
     </div>
@@ -304,6 +292,7 @@ function Schedule({ S, update, nav, mode }) {
       <div className="grow">
         <div className="tt">{rs.length ? deriveSessionName(rs.map(r => r.name)) : t('Rest day')}</div>
         <div className="ss">{rs.length === 1 ? exCount(rs[0].ex.length) : rs.length ? routineCount(rs.length) : t('Tap to plan something')}</div>
+        {rs.length > 0 && <div className="plan-day-meta">{tn('{0} set planned', '{0} sets planned', rs.reduce((n, r) => n + (r.ex || []).reduce((m, e) => m + (e.sets?.length || 0), 0), 0))}</div>}
       </div>
       {rs.length > 0 && <MiniBodyMap routines={rs} body={S.body} tour="plan-body" />}
       <Icon name="chevronRight" className="chev" />
@@ -329,8 +318,6 @@ function Schedule({ S, update, nav, mode }) {
           : <Segmented className="seg-inline" value={mode} onChange={setMode}
               options={[{ value: 'week', label: t('Fixed Week') }, { value: 'rotation', label: t('Rotation') }]} />}
       </Row>
-      {/* a cobweb in the card's empty top corner, in season (components/Seasonal.jsx) */}
-      <SeasonDeco spot="plan-card" />
     </Section>
 
     {!S.routines.length && <EmptyState className="plan-empty" icon="clipboard" title={t('No routines yet.')} text={t('Make one, or grab the starter plan to get going.')}>
@@ -349,8 +336,22 @@ function Schedule({ S, update, nav, mode }) {
       </div>
     </div>}
 
+    {/* A deload week now or next, or a lighter week suggested — it lives on Plan, not Home. */}
+    <DeloadCard S={S} />
+
     {mode === 'week' ? <>
       <h4 className="sec">{t('This week')}</h4>
+      {/* The week at a glance: seven columns, today volt, a dot where a routine is planned.
+          Tap a day to change it — the same sheet the rows below open. */}
+      <div className="plan-strip" data-tour="plan-strip">
+        {weekOrder(ws).map(d => (
+          <button key={d} type="button" className={'plan-strip-d' + (d === todayDow ? ' today' : '')}
+            aria-label={t(DAYN[d])} onClick={() => dayAssignSheet(d)}>
+            <span className="plan-strip-l">{t(DAYS[d])}</span>
+            <span className={'plan-strip-dot' + (dayRoutines(d).length ? ' plan' : '')} />
+          </button>
+        ))}
+      </div>
       <div className="list plan-week" data-tour="plan-week">{weekOrder(ws).map(d => dayRow(d))}</div>
       <p className="sect-f">{t('Want two routines on one day? Tap the day and pick both.')}</p>
     </> : <div className="rotation">

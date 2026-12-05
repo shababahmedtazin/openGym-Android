@@ -47,6 +47,6 @@ export async function setSystemAccent(accent) {
     const p = await barsPlugin()
     if (p?.setAccent) await p.setAccent(accent)
   } catch {
-    // An APK from before setAccent: the handles keep the theme's green.
+    // An APK from before setAccent: the handles keep the theme's accent.
   }
 }

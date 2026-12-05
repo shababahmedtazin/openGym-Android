@@ -492,6 +492,7 @@ export default {
   "Tap a trained day for details · tap any other day to plan a session": "Ketuk hari pelatihan untuk melihat detailnya · ketuk hari lain untuk merencanakan sesi",
   "{0} set": "{0} set",
   "{0} sets": "{0} set",
+  "{0} sets planned": "{0} set direncanakan",
   "no sets": "tidak ada set",
   "Delete workout?": "Hapus sesi latihan?",
   "This removes it from your history for good.": "Tindakan ini akan menghapusnya dari riwayatmu secara permanen.",

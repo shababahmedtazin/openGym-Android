@@ -457,6 +457,7 @@ export default {
   'Tap a trained day for details · tap any other day to plan a session': 'Нажмите на день с тренировкой, чтобы увидеть детали · на любой другой, чтобы запланировать',
   '{0} set': 'подходов: {0}',
   '{0} sets': { one: '{0} подход', few: '{0} подхода', many: '{0} подходов' },
+  '{0} sets planned': { one: '{0} подход запланирован', few: '{0} подхода запланировано', many: '{0} подходов запланировано' },
   'no sets': 'нет подходов',
   'Delete workout?': 'Удалить тренировку?',
   'This removes it from your history for good.': 'Она будет навсегда удалена из истории.',

@@ -468,6 +468,7 @@ export default {
   // --- workout lifecycle ---
   '{0} set': '{0} set',
   '{0} sets': '{0} set',
+  '{0} sets planned': '{0} set planerade',
   'no sets': 'inga set',
   'Delete workout?': 'Ta bort passet?',
   'This removes it from your history for good.': 'Det här tar bort det från din historik för gott.',

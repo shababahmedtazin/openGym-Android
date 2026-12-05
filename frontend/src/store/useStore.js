@@ -31,7 +31,6 @@ import { RTL_LANGS } from '../lib/i18n-core.js'
 import { DEFAULT_TEMPLATE_ID } from '../lib/structuralBalanceTemplates.js'
 
 import { WC_DEFAULT } from '../lib/workout-controls.js'
-import { sanitizeAccent, NEW_ACCENT } from '../lib/accent.js'
 import { registerExerciseAliases } from '../lib/exercise-aliases.js'
 
 const KEY = 'gym_state_v1'
@@ -92,10 +91,10 @@ const gainedWorkoutMedia = (prev, next) => {
 }
 export const DEF = {
   unit: 'kg', restSec: 90, restPauseSec: 15, sound: true, soundOnSilent: false, vibrateOnSilent: false, timerFlash: false, timedSetOvertime: false, keepAwake: true, lang: 'en',
-  // accent: the old iOS green on purpose. A loaded copy that never picked one (saved before accents,
-  // a server document, a backup) keeps the green it always had; a new profile starts on the
-  // brand's green instead (freshState, lib/accent.js NEW_ACCENT).
-  theme: 'dark', accent: 'lime', body: 'male', targetW: null,
+  // theme: one of the five fixed themes (lib/themes.js); 'system' follows the OS. A copy
+  // saved before the revamp holds 'dark'/'light' and is migrated on read (migrateTheme);
+  // a stray saved `accent` is ignored.
+  theme: 'super', body: 'male', targetW: null,
   // The weekly-rate corridor on the body-weight card (#759, lib/bodyweight.js rateCorridor).
   rateGoal: null,
   bodyweight: [], routines: [], week: {}, dayPlan: {},
@@ -269,7 +268,7 @@ export const DEF = {
   // #770): 'routine' is the routine's own last session of the exercise, as it has been since #216;
   // 'any' is its newest session in any workout. Absent reads as 'routine'.
   lastFrom: 'routine',
-  // The rule of a reps exercise whose routine sets none (Settings → Fine-tuning, lib/progression.js
+  // The rule of a reps exercise whose routine sets none (lib/progression.js
   // profileRule). Absent reads as 'linear' too, the way the app always behaved.
   progDefault: 'linear',
   // Per-language choice for translated exercise names: whether the original English name is
@@ -352,8 +351,6 @@ export function freshState() {
   // The streak's freeze rule is asked once on Home (components/StreakRule.jsx). Only the ask is
   // set here, not a rule: a profile without S.streakRule counts as it always did (lib/streak-rule.js).
   s.streakRuleAsk = true
-  // The brand's green (1.4.5). DEF stays on the old green, so only a copy made here gets this.
-  s.accent = NEW_ACCENT
   return s
 }
 
@@ -366,12 +363,16 @@ export function restartedState(cur) {
   return s
 }
 
+// The accent fields are dead in the app (UI revamp: the theme carries the colour), but a
+// saved, synced or restored copy keeps them: the sync holds the merge faithful to either
+// copy, and nothing here reads them.
+
 function loadState() {
   try {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const saved = JSON.parse(raw)
-      const s = sanitizeAccent(Object.assign(clone(DEF), saved))
+      const s = Object.assign(clone(DEF), saved)
       if (!saved.lang) s.lang = detectedLang()
       return s
     }
@@ -390,7 +391,7 @@ const hasData = st => !!((st.workouts || []).length || (st.routines || []).lengt
 // session belongs to the device that is currently running it.
 export function restoredStateFor(local, remote, dirty = false) {
   if (!remote || (hasData(local) && (dirty || (remote._ts || 0) < (local._ts || 0)))) return null
-  const next = sanitizeAccent(Object.assign(clone(DEF), remote))
+  const next = Object.assign(clone(DEF), remote)
   if (local.active) next.active = local.active
   return next
 }
@@ -1014,7 +1015,7 @@ export const useStore = create((set, get) => {
     if (readOwner() !== seenOwner || readWidOwner() !== (seenOwner || '')) return false
     const theirs = readSaved()
     if (!theirs) return false
-    const S = sanitizeAccent(theirs)
+    const S = theirs
     seenWid = readWid()
     handedOver = false
     meta.set(S, { base: readStoredSync(), owed: storedOwed() })
@@ -1349,7 +1350,7 @@ export const useStore = create((set, get) => {
       try { const r = await api('/api/data'); if (r && r.state) ({ state, rev } = r) } catch { /* the first read */ }
     }
     const takeServer = () => {
-      const copy = sanitizeAccent(Object.assign(clone(DEF), state))
+      const copy = Object.assign(clone(DEF), state)
       copy.active = carryActive(get().S, copy)
       if (rev != null) adopt(copy, rev)
       else { dropSync(); persist(copy, false, false); markOwed(false) }
@@ -1484,7 +1485,7 @@ export const useStore = create((set, get) => {
     if (!who || of?.owner !== who || (owner && owner !== who) || of.ts !== (saved._ts || 0)) return
     try { if (!owner) localStorage.setItem('gym_owner', who) } catch { /* setUser writes it again */ }
     seenOwner = readOwner()
-    persist(sanitizeAccent(Object.assign(clone(DEF), saved)), false, false)
+    persist(Object.assign(clone(DEF), saved), false, false)
     dropSync()
     markOwed(true)
   }
@@ -1696,7 +1697,7 @@ export const useStore = create((set, get) => {
       importRead = null
       const server = read?.state || null
       const now = Math.max(Date.now(), highestStamp(cur) + 1, highestStamp(server) + 1, highestStamp(backup) + 1)
-      const next = sanitizeAccent(Object.assign(clone(DEF), backup))
+      const next = Object.assign(clone(DEF), backup)
       // A workout running here lives on this device only: no backup and no server copy holds it,
       // so the import keeps it (in the backup's unit). Only with none running does a backup taken
       // mid-workout bring its own session back. Both the replace and "Merge them in" dropped it.
@@ -1929,7 +1930,7 @@ export const useStore = create((set, get) => {
           if (!serverMoved) { if (changed) await get().pushState(); else confirmed(S); return }
           if (!state) { writeSync(rev, 0); if (hasData(S)) await get().pushState(); return }
           if (!descends) { mergeInto(S, state, rev); pushPending = false; await get().pushState(); return }
-          if (!changed) { const next = sanitizeAccent(Object.assign(clone(DEF), state)); next.active = carryActive(S, next); adopt(next, rev); confirmed(get().S); return }
+          if (!changed) { const next = Object.assign(clone(DEF), state); next.active = carryActive(S, next); adopt(next, rev); confirmed(get().S); return }
           mergeInto(S, state, rev)
           pushPending = false
           await get().pushState()
@@ -2129,7 +2130,7 @@ export const useStore = create((set, get) => {
 
     // Settings → "Delete my account": the server removes the profile and everything of it
     // (POST /api/account/delete, `name` typed back to confirm, `proof` the owner's: a passkey
-    // assertion or the current password, from ProveOwner in components/PasswordAuth.jsx), then
+    // assertion or the current password), then
     // this device ends where a sign-out leaves it, and a phone goes back to local-only as a
     // disconnect does. Nothing is kept aside: there is no account left for kept changes or a
     // running workout to come back to. The request is not swallowed: refused (the name, the
@@ -2156,7 +2157,7 @@ export const useStore = create((set, get) => {
     async resetDemo() {
       const { buildDemoState } = await import('../lib/demoSeed.js')
       markOwed(false)
-      persist(Object.assign(clone(DEF), { accent: NEW_ACCENT }, buildDemoState()), false)
+      persist(Object.assign(clone(DEF), buildDemoState()), false)
       // The demo's photos and videos were only ever in this browser, and the reset takes them too.
       await mediaStore.clearAll().catch(() => {})
     },
@@ -2217,7 +2218,7 @@ export const useStore = create((set, get) => {
         const saved = await nativeLoad()
         const S = get().S
         if (saved && (!hasData(S) || (saved._ts || 0) >= (S._ts || 0))) {
-          persist(sanitizeAccent(Object.assign(clone(DEF), saved)), false, false)
+          persist(Object.assign(clone(DEF), saved), false, false)
         } else if (hasData(S)) {
           nativePersist(true)   // first run after an update from a file-less version: seed the mirror
         }

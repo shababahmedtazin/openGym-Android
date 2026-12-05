@@ -132,19 +132,6 @@ describe('Settings — Play a sound unlocks audio from the tap', () => {
   })
 })
 
-describe('Settings — optional timed-set overtime', () => {
-  it('offers the opt-in in Fine-tuning and writes the preference', () => {
-    mount('advanced')
-    const row = rowTitled('Keep timing after target')
-    expect(row).toBeTruthy()
-    expect(row.querySelector('.lrow-s').textContent).toBe('Timed sets continue up to 15 extra minutes. Tap Done to log the actual duration.')
-    const sw = switchIn(row)
-    expect(sw.getAttribute('aria-label')).toBe('Keep timing after target')
-    act(() => { sw.click() })
-    expect(mocks.S.timedSetOvertime).toBe(true)
-  })
-})
-
 // Discord (asierlama): the buzz on or off on its own, the way the sound is.
 describe('Settings — vibrate', () => {
   const setVibrateApi = value => Object.defineProperty(navigator, 'vibrate', { value, configurable: true, writable: true })

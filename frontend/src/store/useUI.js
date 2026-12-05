@@ -10,7 +10,7 @@ import { MOBILE } from '../lib/mobile.js'
 import { armRestAlert, bindNativeRest, disarmRestAlert, holdRestAlert, toneNative } from '../lib/rest-alert.js'
 import { useStore } from './useStore.js'
 import { REST_MAX } from '../lib/duration.js'
-import { accentValue } from '../lib/accent.js'
+import { resolveTheme } from '../lib/themes.js'
 import { COUNT_IN_SEC, chainCues, heldSec, phaseLeft, resumedEnd, shouldWait } from '../lib/auto-holds.js'
 import { cues, bindCueState } from '../lib/spoken-cues.js'
 import { restNextLine, restOverTitle } from '../lib/rest-next.js'
@@ -77,7 +77,7 @@ const bookRestEnd = (endsAt, totalSec, kind) => {
 
 // `tone`: the rest's sound, a built-in one or one of one's own (lib/user-sounds.js toneFor).
 // `rk`: the kind of rest (#165), whose own sound the native alarm plays when it was given one.
-const alertPrefs = (S, rk = null) => ({ accent: accentValue(S), sound: !!S.sound, classic: restSoundOf(S) === 'classic', tone: toneFor(S, 'rest', rk), vibrate: S.vibrate !== false, alarmBuzz: S.vibrate !== false && !!S.vibrateOnSilent })
+const alertPrefs = (S, rk = null) => ({ accent: resolveTheme(S?.theme), sound: !!S.sound, classic: restSoundOf(S) === 'classic', tone: toneFor(S, 'rest', rk), vibrate: S.vibrate !== false, alarmBuzz: S.vibrate !== false && !!S.vibrateOnSilent })
 const autoForecast = owner => { try { return autoHooks?.forecast?.(owner) || [] } catch { return [] } }
 // The count-in and the hold of a chain, booked with the phone the same way (no countdown card:
 // that one is the rest's, with the rest's buttons). Only the phone app, and not the tour.
@@ -134,7 +134,7 @@ const maybeRestNotification = async () => {
 }
 
 let toastTm = null
-const TOAST_MS = 2200
+const TOAST_MS = 3000
 const TOAST_ACTION_MS = 5000
 let toastLeft = 0
 let toastT0 = 0
@@ -305,6 +305,14 @@ export const useUI = create((set, get) => ({
   sheets: [],          // { id, render:(close)=>JSX, kind:'sheet'|'center', locked, wide }
   toastMsg: '',
   toastAction: null,   // { label, run, id } while the toast offers an action (Undo)
+  topbar: null,        // { id, title, subtitle, back, actions:[{icon,label,onClick,dot,tour}] } —
+                       // the global top app bar's content, set by the current view (components/
+                       // TopBar.jsx useTopBar). Null on every screen that still renders its own
+                       // header, so the bar spreads one screen at a time.
+  setTopBar(cfg) { set({ topbar: cfg }) },
+  // Only the view that set the bar clears it: during an edge-swipe back the page underneath
+  // already set its own config, and the leaving page's cleanup must not wipe it.
+  clearTopBar(id) { set(s => (s.topbar && s.topbar.id === id ? { topbar: null } : s)) },
   swipeHint: null,     // { idx, i, id }: the set row showing the one-time swipe hint (Workout.jsx)
   setFlash: null,      // { idx, i, id }: the set row a copy or an undo just brought, flashed once
   timer: null,         // rest countdown between sets — { left, total, endsAt, forIdx, ready?, paused?, kind? }
@@ -332,7 +340,7 @@ export const useUI = create((set, get) => ({
   closeSheet(id) { set(s => ({ sheets: s.sheets.filter(x => x.id !== id) })) },
   closeAll() { set({ sheets: [] }) },
 
-  // A toast is 2.2 s of text. With an action (`{ action: 'Undo', onAction }`) it stays 5 s, shows
+  // A toast is 3 s of text. With an action (`{ action: 'Undo', onAction }`) it stays 5 s, shows
   // the action as a button at its end and holds still while a finger rests on it (pauseToast). A
   // new toast replaces the one showing, action and all: the old Undo is gone, what it would have
   // undone stays done. The action runs once at most, and the toast goes with it.

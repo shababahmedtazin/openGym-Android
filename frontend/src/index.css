@@ -1,69 +1,78 @@
 /* ============================================================================
-   openGym — design system
+   openGym — design system (UI revamp, Phase 1)
    ----------------------------------------------------------------------------
-   Rebuilt around four rules, each aimed at a specific "generated" tell in the
-   previous sheet:
+   Five fixed themes, no accents, no custom colours. A theme is a complete,
+   pre-verified scheme: every text pair in it clears WCAG AA (4.5:1 body,
+   3:1 large text and UI), body text targets 7:1. The ratios are measured,
+   not eyeballed, and enforced by frontend/src/lib/theme-contrast.test.js —
+   if a token changes and a pair drops under the bar, CI goes red.
 
-   1. ONE TYPE SCALE, MOSTLY REGULAR WEIGHT. The old sheet set font-weight 700/800
-      on nearly every element, which flattens hierarchy — when everything shouts,
-      position is the only cue left. Here weight carries meaning: 600 for a title,
-      400 for its content, and size does the rest.
-   2. A NEUTRAL SURFACE RAMP. Cards are near-neutral greys a few points apart, not
-      saturated blue-greys. Colour is spent only on the accent and on status.
-   3. HAIRLINES, NOT BORDERS. Separators are sub-pixel and inset past the icon
-      rail, so a list reads as one object instead of a stack of outlined boxes.
-   4. MOTION THAT ACKNOWLEDGES, NOT ANIMATES. Presses scale ~2%, transitions run
-      140–220ms on an ease-out curve. Nothing bounces or slides for decoration.
+   Themes (data-theme on <html>): super (default, pure black), fiery,
+   summer, olive, sage (the only light theme). Old values dark/light and
+   every data-accent are gone; a stored 'dark' falls back to :root (super),
+   a stored 'light' is migrated to sage by lib/themes.js.
+
+   Shape language: 2px solid borders on cards and primary buttons, 0 blur,
+   14px card radius, pill primary buttons, uppercase 11px micro-labels.
    ========================================================================== */
 
 /* ---------------------------------------------------------------- tokens -- */
 :root {
-  /* surfaces — dark is the default */
-  --bg:        #000000;
-  --bg-el:     #0e0e10;   /* elevated backdrop (sheets, bars) */
-  --surface:   #1c1c1e;   /* card / grouped-list fill */
-  --surface-2: #2c2c2e;   /* pressed + nested fill */
-  --surface-3: #3a3a3c;   /* controls (segmented track, switch off) */
-  /* Things that float over the page (the tour bubble, a dialog, the rest timer, a chart's tooltip,
-     the back-to-top button): one step lighter than a card and edged with a hairline of light, so
-     in the dark theme they read as lifted rather than as one more card under a shadow you cannot
-     see on black (redesign 1.4.5, P11). In the light theme white with the shadow does that. */
-  --surface-raised: #2c2c2e;
+  --bg: #000000;
+  --bg-el: #0D0D0D;
+  --surface: #0D0D0D;
+  --surface-2: #1A1A1A;
+  --surface-3: #262626;
+  --surface-raised: #1A1A1A;
   --raised-line: rgba(255,255,255,.09);
-
-  /* text */
-  --label:     #ffffff;
-  --label-2:   rgba(235,235,245,.60);
-  --label-3:   rgba(235,235,245,.32);
-  --label-4:   rgba(235,235,245,.18);
-  --label-dim: rgba(235,235,245,.55);   /* .50 was 4.1:1 on a dialog's #2c2c2e; .55 is 4.7:1 there */
-
-  /* lines */
-  --sep:       rgba(84,84,88,.60);
-  --sep-op:    rgba(84,84,88,.34);   /* for edges sitting over blur */
-  --hair:      .5px;
-
-  /* system palette (iOS dark values) */
-  --blue:#0a84ff; --green:#30d158; --red:#ff453a; --orange:#ff9f0a;
-  --yellow:#ffd60a; --teal:#40c8e0; --indigo:#5e5ce6; --pink:#ff375f;
-  --purple:#bf5af2; --mint:#63e6e2; --brown:#ac8e68; --grey:#8e8e93;
-
-  /* accent (per-account, synced) */
-  --acc:  var(--green);
-  --acc-2:#248a3d;
-  --on-acc:#000000;
+  --label: #FFFFFF;
+  --label-2: #E8E8E8;
+  --label-3: #9A9A9A;
+  --label-4: #9A9A9A;
+  --label-dim: #E8E8E8;
+  --sep: #2E2E2E;
+  --sep-op: rgba(255,255,255,.25);
+  --hair: .5px;
+  --blue: #00E5FF;
+  --green: #7CFF00;
+  --red: #FF3B30;
+  --orange: #FF6B00;
+  --yellow: #FFD400;
+  --teal: #00E5FF;
+  --indigo: #FFD400;
+  --pink: #FF3B30;
+  --purple: #FF6B00;
+  --mint: #00E5FF;
+  --brown: #DCA15D;
+  --grey: #9A9A9A;
+  --acc: #FFD400;
+  --acc-2: #00E5FF;
+  --on-acc: #000000;
   --acc-soft: color-mix(in srgb, var(--acc) 16%, transparent);
   --acc-line: color-mix(in srgb, var(--acc) 38%, transparent);
-  /* The accent as text, an icon or a focus ring: the accent itself in the dark theme. In the light
-     theme the presets' fills (#34c759 green, #ff9500 orange, #ffcc00 yellow) are 2:1 on the page,
-     so every accent-coloured word (Add set, Next, the progression line, links) takes a darker
-     shade of the same hue that reaches 4.5:1 (design review 1.4.5). Fills keep --acc. */
-  --acc-ink: var(--acc);
+  --acc-ink: #FFD400;
+  --acc-edge: #000;
+  --on-green: #000000;
+  --knob-ring: rgba(0,0,0,.28);
+  --green-ink: #7CFF00;
+  --red-ink: #FF3B30;
+  --orange-ink: #FF6B00;
+  --teal-ink: #00E5FF;
+  --blue-ink: #00E5FF;
+  --gold-ink: #FFD400;
+  --win-ink: #7CFF00;
+  --streak-ink: #FF6B00;
+  --frost: #00E5FF;
+  --frost-soft: rgba(0,229,255,.16);
+  --flame-soft: rgba(255,107,0,.14);
+  --flame-glow: rgba(255,107,0,.3);
+  --deco-1: #FFD400;
+  --deco-2: #00E5FF;
 
   /* geometry */
   --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px; --r-card:14px;
   --pad:16px;
-  --icon-stroke:1.7;
+  --icon-stroke:2.5;
 
   /* type scale (redesign 1.4.5, P1): the iPhone's text styles, in rem so a browser's text size
      and zoom scale the words and the layout around them together. Every text size in the sheets
@@ -112,77 +121,261 @@
   --conn:0px;
 }
 
-:root[data-theme="light"] {
-  --bg:        #f2f2f7;
-  --bg-el:     #f7f7fa;
-  --surface:   #ffffff;
-  --surface-2: #ececef;
-  --surface-3: #e3e3e8;
-  --surface-raised: #ffffff;
-  --raised-line: rgba(60,60,67,.10);
-
-  --label:     #000000;
-  /* .75, not the system's .60: at .60 the secondary text was 3.5:1 on a white card and 3.2:1 on
-     the grey page, under the 4.5:1 that 13-15px text needs. .75 is 5.2:1 and 4.9:1, still
-     plainly the second voice next to the black (design review 1.4.5). */
-  --label-2:   rgba(60,60,67,.75);
-  --label-3:   rgba(60,60,67,.30);
-  --label-4:   rgba(60,60,67,.16);
-  --label-dim: var(--label-2);
-
-  --sep:       rgba(60,60,67,.29);
-  --sep-op:    rgba(60,60,67,.20);
-
-  --blue:#007aff; --green:#34c759; --red:#ff3b30; --orange:#ff9500;
-  --yellow:#ffcc00; --teal:#30b0c7; --indigo:#5856d6; --pink:#ff2d55;
-  --purple:#af52de; --mint:#00c7be; --brown:#a2845e; --grey:#8e8e93;
-  --acc-2:#248a3d;
-  --on-acc:#ffffff;
+/* Super Contrast — the default theme. Pure black page, white ink (21:1), volt accent (14.7:1 as text, 14.7:1 black-on-volt for buttons). */
+:root[data-theme="super"] {
+  --bg:#000000;
+  --bg-el:#0D0D0D;
+  --surface:#0D0D0D;
+  --surface-2:#1A1A1A;
+  --surface-3:#262626;
+  --surface-raised:#1A1A1A;
+  --raised-line:rgba(255,255,255,.09);
+  --label:#FFFFFF;
+  --label-2:#E8E8E8;
+  --label-3:#9A9A9A;
+  --label-4:#9A9A9A;
+  --label-dim:#E8E8E8;
+  --sep:#2E2E2E;
+  --sep-op:rgba(255,255,255,.25);
+  --hair:.5px;
+  --blue:#00E5FF;
+  --green:#7CFF00;
+  --red:#FF3B30;
+  --orange:#FF6B00;
+  --yellow:#FFD400;
+  --teal:#00E5FF;
+  --indigo:#FFD400;
+  --pink:#FF3B30;
+  --purple:#FF6B00;
+  --mint:#00E5FF;
+  --brown:#DCA15D;
+  --grey:#9A9A9A;
+  --acc:#FFD400;
+  --acc-2:#00E5FF;
+  --on-acc:#000000;
+  --acc-ink:#FFD400;
+  --acc-edge:#000;
+  --on-green:#000000;
+  --knob-ring:rgba(0,0,0,.28);
+  --green-ink:#7CFF00;
+  --red-ink:#FF3B30;
+  --orange-ink:#FF6B00;
+  --teal-ink:#00E5FF;
+  --blue-ink:#00E5FF;
+  --gold-ink:#FFD400;
+  --win-ink:#7CFF00;
+  --streak-ink:#FF6B00;
+  --frost:#00E5FF;
+  --frost-soft:rgba(0,229,255,.16);
+  --flame-soft:rgba(255,107,0,.14);
+  --flame-glow:rgba(255,107,0,.3);
+  --deco-1:#FFD400;
+  --deco-2:#00E5FF;
 }
 
-/* The brand's own green, the logo's #a3e635 (1.4.5, the default for a new profile). Far lighter than
-   the system colours, so everything filled with it carries the brand's near-black (#0c0e12, 12.8:1)
-   and a switch's white knob gets its hairline ring. With this accent the status green (a done day,
-   a tick, the green settings tiles) is the same green, so the screen shows one green, not two; a
-   glyph on a green tile turns dark with it (--on-green, below). In the light theme the fill steps to
-   #84cc16, the next shade of the same lime, which still reads on white, and text takes #4a7a0e
-   (4.6:1 on the page, 5.2:1 on a card). */
-:root[data-accent="brand"] { --acc:#a3e635; --acc-2:#84cc16; --on-acc:#0c0e12; --knob-ring:rgba(0,0,0,.28); --green:#a3e635; --on-green:#0c0e12 }
-:root[data-theme="light"][data-accent="brand"] { --acc:#84cc16; --acc-2:#65a30d; --green:#84cc16; --green-ink:#4a7a0e; --win-ink:#4a7a0e }
-/* the other accents: Apple's system colours, so a recolour never looks off-system */
-:root[data-accent="lime"]  { --acc:var(--green);  --acc-2:#248a3d; --on-acc:#000 }
-:root[data-accent="sky"]   { --acc:var(--blue);   --acc-2:#0060df; --on-acc:#fff }
-:root[data-accent="orange"]{ --acc:var(--orange); --acc-2:#c76b00; --on-acc:#000 }
-:root[data-accent="violet"]{ --acc:var(--purple); --acc-2:#8944ab; --on-acc:#fff }
-:root[data-accent="pink"]  { --acc:var(--pink);   --acc-2:#d70036; --on-acc:#fff }
-:root[data-accent="red"]   { --acc:var(--red);    --acc-2:#d70015; --on-acc:#fff }
-:root[data-accent="teal"]  { --acc:var(--teal);   --acc-2:#0071a4; --on-acc:#000 }
-:root[data-accent="gold"]  { --acc:var(--yellow); --acc-2:#b25000; --on-acc:#000; --knob-ring:rgba(0,0,0,.28) }
-/* --acc-ink in the light theme, per preset: 4.5:1 or better on both --bg (#f2f2f7) and white. A
-   colour of the user's own gets its --acc-ink inline from lib/accent.js (inkIn), to the same 4.5:1
-   in both themes (redesign 1.4.5, P12). */
-:root[data-theme="light"][data-accent="brand"] { --acc-ink:#4a7a0e }
-:root[data-theme="light"][data-accent="lime"]  { --acc-ink:#1a7f37 }
-:root[data-theme="light"][data-accent="sky"]   { --acc-ink:#0062cc }
-:root[data-theme="light"][data-accent="orange"]{ --acc-ink:#a85200 }
-:root[data-theme="light"][data-accent="violet"]{ --acc-ink:#8944ab }
-:root[data-theme="light"][data-accent="pink"]  { --acc-ink:#d70036 }
-:root[data-theme="light"][data-accent="red"]   { --acc-ink:#d70015 }
-:root[data-theme="light"][data-accent="teal"]  { --acc-ink:#0071a4 }
-:root[data-theme="light"][data-accent="gold"]  { --acc-ink:#8f5e00 }
-/* Label colour on a filled accent button is picked per accent by measured contrast,
-   not by taste. Button text is 17px/600, so the AA bar is 3:1 (large text). White on
-   the light-theme green is 2.22:1 and on teal 2.57:1 — both fail, and green is the
-   DEFAULT accent, so every primary button in light mode was failing. Black scores
-   9.46 / 8.16 there. Blue, purple, pink and red keep white (3.5–4.1:1), which both
-   passes and matches the platform convention. */
-:root[data-theme="light"][data-accent="lime"],
-:root[data-theme="light"][data-accent="teal"]  { --on-acc:#000 }
-:root[data-theme="light"][data-accent="brand"] { --on-acc:#0c0e12 }
-:root[data-theme="light"][data-accent="sky"],
-:root[data-theme="light"][data-accent="violet"],
-:root[data-theme="light"][data-accent="pink"],
-:root[data-theme="light"][data-accent="red"]   { --on-acc:#fff }
+/* Blush Sage — the only light theme. Body text is black (16.7:1 on blush), not slate (6.0:1), so small copy stays AAA. Pink and sage-green are --deco-1/--deco-2 only: they never carry slate text (4.1:1, fails AA) and take black text where used. */
+:root[data-theme="sage"] {
+  --bg:#F7E1D6;
+  --bg-el:#FFFFFF;
+  --surface:#FFFFFF;
+  --surface-2:#DEDBD2;
+  --surface-3:#EFE9E2;
+  --surface-raised:#FFFFFF;
+  --raised-line:rgba(73,87,88,.10);
+  --label:#000000;
+  --label-2:#495758;
+  --label-3:#495758;
+  --label-4:#495758;
+  --label-dim:#495758;
+  --sep:rgba(73,87,88,.30);
+  --sep-op:rgba(73,87,88,.20);
+  --blue:#495758;
+  --green:#273617;
+  --red:#780001;
+  --orange:#8A4E1B;
+  --yellow:#8A4E1B;
+  --teal:#495758;
+  --indigo:#495758;
+  --pink:#780001;
+  --purple:#8A4E1B;
+  --mint:#495758;
+  --brown:#8A4E1B;
+  --grey:#5A6B6D;
+  --acc:#495758;
+  --acc-2:#273617;
+  --on-acc:#FFFFFF;
+  --acc-ink:#495758;
+  --acc-edge:#000;
+  --on-green:#FFFFFF;
+  --green-ink:#273617;
+  --red-ink:#780001;
+  --orange-ink:#8A4E1B;
+  --teal-ink:#495758;
+  --blue-ink:#495758;
+  --gold-ink:#8A4E1B;
+  --win-ink:#273617;
+  --streak-ink:#8A4E1B;
+  --frost:#495758;
+  --frost-soft:rgba(73,87,88,.16);
+  --flame-soft:rgba(138,78,27,.14);
+  --flame-glow:rgba(138,78,27,.3);
+  --deco-1:#EDB0B8;
+  --deco-2:#B1C4B1;
+}
+
+/* Fiery Ocean — deep navy page, cream ink (12.4:1), maroon surfaces, red accent. Steel blue #669BBB is 4.6:1 on navy, so body-adjacent text uses the lighter #8FB8D4 (6.6:1). */
+:root[data-theme="fiery"] {
+  --bg:#002F49;
+  --bg-el:#0A2A3D;
+  --surface:#780001;
+  --surface-2:#0A2A3D;
+  --surface-3:#14344A;
+  --surface-raised:#780001;
+  --raised-line:rgba(254,240,213,.12);
+  --label:#FEF0D5;
+  --label-2:#FEF0D5;
+  --label-3:#8FB8D4;
+  --label-4:#8FB8D4;
+  --label-dim:#FEF0D5;
+  --sep:rgba(254,240,213,.25);
+  --sep-op:rgba(254,240,213,.18);
+  --blue:#8FB8D4;
+  --green:#7CFF00;
+  --red:#FF7A6E;
+  --orange:#FFB703;
+  --yellow:#FFB703;
+  --teal:#8FB8D4;
+  --indigo:#FFB703;
+  --pink:#FF7A6E;
+  --purple:#FFB703;
+  --mint:#8FB8D4;
+  --brown:#DCA15D;
+  --grey:#8FB8D4;
+  --acc:#C1121F;
+  --acc-2:#FEF0D5;
+  --on-acc:#FEF0D5;
+  --acc-ink:#FEF0D5;
+  --acc-edge:#FEF0D5;
+  --on-green:#000000;
+  --green-ink:#7CFF00;
+  --red-ink:#FF7A6E;
+  --orange-ink:#FFB703;
+  --teal-ink:#8FB8D4;
+  --blue-ink:#8FB8D4;
+  --gold-ink:#FFB703;
+  --win-ink:#7CFF00;
+  --streak-ink:#FFB703;
+  --frost:#8FB8D4;
+  --frost-soft:rgba(143,184,212,.16);
+  --flame-soft:rgba(255,183,3,.14);
+  --flame-glow:rgba(255,183,3,.3);
+  --deco-1:#C1121F;
+  --deco-2:#669BBB;
+}
+
+/* Refreshing Summer — deep navy page, white ink, amber accent (7.9:1). Never white text on teal #219EBC (3.1:1): teal fills take black text. */
+:root[data-theme="summer"] {
+  --bg:#023047;
+  --bg-el:#0A3A52;
+  --surface:#0A3A52;
+  --surface-2:#0F4A66;
+  --surface-3:#124A66;
+  --surface-raised:#0A3A52;
+  --raised-line:rgba(142,202,230,.12);
+  --label:#FFFFFF;
+  --label-2:#8ECAE6;
+  --label-3:#8ECAE6;
+  --label-4:#8ECAE6;
+  --label-dim:#8ECAE6;
+  --sep:rgba(142,202,230,.30);
+  --sep-op:rgba(142,202,230,.20);
+  --blue:#8ECAE6;
+  --green:#7CFF00;
+  --red:#FF7A6E;
+  --orange:#FB8500;
+  --yellow:#FFB703;
+  --teal:#219EBC;
+  --indigo:#FFB703;
+  --pink:#FF7A6E;
+  --purple:#FB8500;
+  --mint:#8ECAE6;
+  --brown:#DCA15D;
+  --grey:#8ECAE6;
+  --acc:#FFB703;
+  --acc-2:#FB8500;
+  --on-acc:#023047;
+  --acc-ink:#FFB703;
+  --acc-edge:#000;
+  --on-green:#000000;
+  --green-ink:#7CFF00;
+  --red-ink:#FF7A6E;
+  --orange-ink:#FB8500;
+  --teal-ink:#8ECAE6;
+  --blue-ink:#8ECAE6;
+  --gold-ink:#FFB703;
+  --win-ink:#7CFF00;
+  --streak-ink:#FB8500;
+  --frost:#8ECAE6;
+  --frost-soft:rgba(142,202,230,.16);
+  --flame-soft:rgba(251,133,0,.14);
+  --flame-glow:rgba(251,133,0,.3);
+  --deco-1:#FFB703;
+  --deco-2:#8ECAE6;
+}
+
+/* Olive Garden Feast — dark-olive page, cream ink (12.3:1), tan accent (5.7:1). Brown #BC6C25 is 3.8:1 on cream and is graphics/large-text only, never body text. */
+:root[data-theme="olive"] {
+  --bg:#273617;
+  --bg-el:#2E4018;
+  --surface:#2E4018;
+  --surface-2:#2E3B1A;
+  --surface-3:#36441F;
+  --surface-raised:#2E3B1A;
+  --raised-line:rgba(254,250,223,.12);
+  --label:#FEFADF;
+  --label-2:#FEFADF;
+  --label-3:#DCA15D;
+  --label-4:#DCA15D;
+  --label-dim:#FEFADF;
+  --sep:rgba(254,250,223,.25);
+  --sep-op:rgba(254,250,223,.18);
+  --blue:#DCA15D;
+  --green:#7CFF00;
+  --red:#FF8A7A;
+  --orange:#FB8500;
+  --yellow:#FFB703;
+  --teal:#DCA15D;
+  --indigo:#FFB703;
+  --pink:#FF8A7A;
+  --purple:#FB8500;
+  --mint:#DCA15D;
+  --brown:#BC6C25;
+  --grey:#DCA15D;
+  --acc:#DCA15D;
+  --acc-2:#FEFADF;
+  --on-acc:#273617;
+  --acc-ink:#EBC07F;
+  --acc-edge:#000;
+  --on-green:#000000;
+  --green-ink:#7CFF00;
+  --red-ink:#FF8A7A;
+  --orange-ink:#FB8500;
+  --teal-ink:#DCA15D;
+  --blue-ink:#DCA15D;
+  --gold-ink:#DCA15D;
+  --win-ink:#7CFF00;
+  --streak-ink:#DCA15D;
+  --frost:#DCA15D;
+  --frost-soft:rgba(220,161,93,.16);
+  --flame-soft:rgba(251,133,0,.14);
+  --flame-glow:rgba(251,133,0,.3);
+  --deco-1:#DCA15D;
+  --deco-2:#5F6C37;
+}
+
+/* No accents any more: the five themes above are complete schemes. The old
+   data-accent blocks, the custom-hex accent and the seasonal themes are deleted;
+   lib/themes.js owns the theme list and lib/theme-contrast.test.js enforces it. */
 /* Selected text and the text caret wear the accent too (#980), in both themes. The highlight is the
    38 % accent line, so the text on it stays the text colour and reads in light and dark alike;
    old Safari without color-mix() gets --acc-line's own stand-in (the @supports block below). The
@@ -191,39 +384,21 @@
 :root{caret-color:var(--acc-ink)}
 input,textarea,[contenteditable]{caret-color:var(--acc-ink)}
 
-/* Increase Contrast (iOS, macOS) and the other platforms' high-contrast settings. Apple's HIG
-   asks custom colours to supply a "significantly more differentiated increased contrast option";
-   the system colours below are the increased-contrast values from its colour table. Secondary
-   text and hairlines get firmer too, since those are what fade first. The brighter dark-theme
-   accents fall under 3:1 with white on a filled button (blue 2.2:1, red 2.9:1), so every accent
-   takes black text there; the darker light-theme ones keep the inks chosen above. */
+
+/* Increase Contrast: firm the secondary text and hairlines in every theme. No colour
+   is reintroduced here — the themes already clear the bars (theme-contrast.test.js). */
 @media (prefers-contrast: more){
-  :root{
-    --blue:#5cb8ff; --green:#4ad968; --red:#ff6165; --orange:#ffa056;
-    --yellow:#fedf43; --teal:#3bddec; --indigo:#a7aaff; --pink:#ff8ac4;
-    --purple:#ea8dff; --mint:#54dfcb; --brown:#dba679; --grey:#aeaeb2;
-    --label-2:rgba(235,235,245,.78); --label-3:rgba(235,235,245,.55); --label-4:rgba(235,235,245,.36);
-    --label-dim:rgba(235,235,245,.66);
-    --sep:rgba(84,84,88,.95); --sep-op:rgba(84,84,88,.8);
-  }
-  :root:not([data-theme="light"]){ --on-acc:#000 }
-  :root[data-theme="light"]{
-    --blue:#1e6ef4; --green:#008932; --red:#e9152d; --orange:#c55300;
-    --yellow:#a16a00; --teal:#008198; --indigo:#564ade; --pink:#e7124d;
-    --purple:#b02fc2; --mint:#008575; --brown:#956d51; --grey:#6c6c70;
-    --label-2:rgba(60,60,67,.82); --label-3:rgba(60,60,67,.6); --label-4:rgba(60,60,67,.4);
+  :root, :root[data-theme="super"], :root[data-theme="fiery"], :root[data-theme="summer"], :root[data-theme="olive"], :root[data-theme="sage"]{
+    --label-3:var(--label-2); --label-4:var(--label-2);
     --label-dim:var(--label-2);
-    --sep:rgba(60,60,67,.6); --sep-op:rgba(60,60,67,.5);
   }
-  /* The brand's green keeps its own shades; its words go one step deeper (7:1 on white). */
-  :root[data-theme="light"][data-accent="brand"]{ --green-ink:#3f6212; --acc-ink:#3f6212; --win-ink:#3f6212 }
 }
 
 /* ---------------------------------------------------------------- reset -- */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* Native controls (date and time pickers, scrollbars) follow the theme instead of drawing light on dark. */
 :root{color-scheme:dark}
-:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="sage"]{color-scheme:light}
 html{
   /* 100%, not 16px: the reader's own text size is the root every rem in the type scale grows from (P1). */
   font-size:100%;background:var(--bg);overscroll-behavior:none;overflow-x:clip;
@@ -268,17 +443,15 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
   stroke-linecap:round;stroke-linejoin:round;
 }
 
+/* Block icons (components/Icon.jsx, Solid weight): filled silhouettes. A child with its own
+   stroke attribute (a bar) or style (a cut in --bg) keeps that; the rest fills. */
+.icn[data-weight="solid"]{fill:currentColor;stroke:none}
+
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 
-/* A glyph (components/Glyph.jsx): openGym's icon by default, the system emoji with Settings →
-   Icons on Emoji (data-icons on <html>, set by App.jsx). Both sit in the page, one shows. */
+/* A glyph (components/Glyph.jsx): openGym's own icon, in the colour around it. */
 .glyph{display:inline-flex;align-items:center;vertical-align:-.125em;line-height:1}
 .glyph > svg{display:block}
-.glyph-e{display:none;font-style:normal}
-:root[data-icons="emoji"] .glyph-e{display:inline}
-:root[data-icons="emoji"] .glyph > svg{display:none}
-/* The streak flame and the medals (components/Streak.jsx) carry their emoji inside the svg. */
-:root[data-icons="emoji"] .glyph-svg > :not(.glyph-e){display:none}
 
 /* ------------------------------------------------------------ type scale -- */
 /* The roles are the --fs-* tokens at the top. These classes carry a role's size, leading and
@@ -387,13 +560,13 @@ button.conn:active{filter:brightness(1.12)}
 .conn-bar.quiet .conn .icn{font-size:var(--fs-footnote);color:var(--label-3)}
 .conn-bar.quiet .conn-a{padding:2px 9px;font-size:var(--fs-caption);color:var(--acc-ink);background:var(--acc-soft)}
 /* light: the green ink on its own 16% tint was 4.1:1; a shade darker is 5.7:1 */
-:root[data-theme="light"] .conn-bar.quiet .conn-a{color:color-mix(in srgb,var(--acc-ink) 80%,#000)}
-@supports not (color: color-mix(in srgb, red 50%, blue)){:root[data-theme="light"] .conn-bar.quiet .conn-a{color:var(--acc-ink)}}
+:root[data-theme="sage"] .conn-bar.quiet .conn-a{color:color-mix(in srgb,var(--acc-ink) 80%,#000)}
+@supports not (color: color-mix(in srgb, red 50%, blue)){:root[data-theme="sage"] .conn-bar.quiet .conn-a{color:var(--acc-ink)}}
 /* its × (#454): beside the line, not inside its button, so hiding it never also connects */
 .conn-bar.quiet .conn-row{display:flex;align-items:center;gap:2px}
 .conn-x{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:99px;color:var(--label-3);font-size:var(--fs-caption)}
 .conn-x:active{background:var(--surface-2)}
-:root[data-theme="light"] .conn-bar:not(.quiet) .conn-a{background:var(--surface)}
+:root[data-theme="sage"] .conn-bar:not(.quiet) .conn-a{background:var(--surface)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .conn-bar{background:var(--bg)}
 }
@@ -417,17 +590,15 @@ button.conn:active{filter:brightness(1.12)}
 /* the page title drops a step on phone widths (the Library's header leaves it the least room) */
 @media (max-width:420px){:root{--fs-large:1.875rem}}
 .hdr .sub{color:var(--label-2);font-size:var(--fs-subhead);letter-spacing:-.006em;margin-top:4px}
-/* Library: the count line runs under the title row at full width instead of beside the "By muscle"
-   button, which left it ~200px on a phone: the catalogue count plus your own exercises stays one
-   line in every language. The ellipsis is only the safety net (the strings are kept short), and
-   text-overflow follows the text direction, so Arabic clips on its own end. */
-.hdr.lib-hdr{flex-wrap:wrap;align-items:center;row-gap:0}
-.hdr.lib-hdr>.sub.lib-count{flex:1 0 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:360px){.hdr.lib-hdr>.sub.lib-count{white-space:normal;overflow:visible;text-overflow:clip}}
-/* With the Community button (LIBRARY=on) three buttons share the row: at 360 px "By muscle" broke
-   in two and Ladders ran off the screen (full QA 146). Each keeps one line, and the row wraps. */
-.hdr.lib-hdr .lib-hdr-btns{flex-wrap:wrap;row-gap:6px;min-width:0}
-.hdr.lib-hdr .lib-hdr-btns .btn{white-space:nowrap}
+/* The global top app bar (components/TopBar.jsx, plan §5.1): one bar for the whole app,
+   in the page flow so it pushes the content down by its own height, sticky under the
+   status bar and the connection banner where the workout header sticks. Solid --bg with
+   a 2px bottom line; it spans the full app width, edge to edge. */
+.topbar{position:sticky;top:calc(var(--sat) + var(--conn));z-index:40;display:flex;align-items:center;gap:4px;min-height:56px;margin:0 calc(var(--pad) * -1);padding:4px var(--pad);background:var(--bg);border-bottom:2px solid var(--sep)}
+.topbar-titles{flex:1;min-width:0}
+.topbar-titles h1{font-size:22px;line-height:1.15;font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar-sub{color:var(--label-2);font-size:var(--fs-subhead);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .iconbtn{flex:none;width:48px;height:48px}
 
 .iconbtn{
   width:36px;height:36px;border-radius:50%;flex:none;
@@ -506,14 +677,41 @@ h4.sec{
 
 /* ----------------------------------------------------------------- card -- */
 .card{
-  background:var(--surface);border-radius:var(--r-card);
+  background:var(--surface);border:2px solid var(--sep);border-radius:var(--r-card);
   padding:16px;margin-bottom:12px;
 }
+/* History's week groups (§6.5): a header button per week, its workouts and volume. */
+.hist-weeks{display:flex;flex-direction:column;gap:16px}
+.hist-week-h{
+  display:flex;align-items:center;gap:8px;width:100%;text-align:start;
+  padding:4px 2px 8px;font-size:var(--fs-subhead);font-weight:600;color:var(--label);
+}
+.hist-week-h .dim{font-weight:400}
+/* Home's Today card (§6.1): the day's session, first and loudest — a 4px volt edge on the
+   side the eye lands on, a 2-line preview of the first exercises, one volt Start. */
+.today-card{border-inline-start:4px solid var(--acc)}
+.today-preview{
+  margin-top:10px;font-size:var(--fs-subhead);color:var(--label-2);line-height:1.42;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+/* The week's volume at a glance: one bar per day, today volt, a trained day solid, a rest
+   day a stub. The column is a button — the whole column, label included, is the tap target. */
+.wsets-bar{display:flex;gap:6px;align-items:flex-end}
+.wsets-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:0}
+.wsets-b{display:block;width:100%;max-width:26px;border-radius:3px 3px 0 0;background:var(--surface-3)}
+.wsets-b.done{background:var(--label-2)}
+.wsets-b.today{background:var(--acc)}
+.wsets-l{font-size:var(--fs-caption);color:var(--label-2)}
+/* The streak's count, 34px, with the words at the card's normal title size. */
+.streak-n{font-size:2.125rem;font-weight:700;letter-spacing:-.02em}
+/* Recap / Wrapped / Challenges as one horizontal swipe row, not three stacked sections. */
+.home-swipe{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;margin-bottom:12px}
+.home-swipe>.card{flex:0 0 88%;scroll-snap-align:start;margin-bottom:0}
 .card .big{font-size:1.875rem;font-weight:600;letter-spacing:-.026em;line-height:1.1}
 /* A whole card that opens something (check-in, the streak's calendar, the advent card) answers the
    press the way a button does. A scale, not a fill: the seasonal cards bring their own ground. */
-.card.tappable{transition:transform var(--fast) var(--ease)}
-.card.tappable:active{transform:scale(var(--press-scale-card))}
+.card.tappable{transition:transform var(--fast) var(--ease),border-color var(--fast)}
+.card.tappable:active{transform:scale(var(--press-scale-card));border-color:var(--acc)}
 
 /* Card dismiss pass (1.4.4): one pattern for a card or a row that opens something AND holds a
    control of its own (the recap's ×, the streak's weekly-sets line, Add to my plan, the quick add,
@@ -535,8 +733,8 @@ h4.sec{
 :where(.tap-host button:not(.tap-main), .tap-host a[href], .tap-host [role="button"]){position:relative}
 /* the routine editor's grip picks the row up with a mouse, so it stays reachable above the cover */
 .tap-host [data-drag-handle]{position:relative;z-index:2}
-.card.tap-host{transition:transform var(--fast) var(--ease)}
-.card.tap-host:has(.tap-main:active){transform:scale(var(--press-scale-card))}
+.card.tap-host{transition:transform var(--fast) var(--ease),border-color var(--fast)}
+.card.tap-host:has(.tap-main:active){transform:scale(var(--press-scale-card));border-color:var(--acc)}
 .item.tap-host:has(.tap-main:active),.wd-ex.tap-host:has(.tap-main:active){background:var(--press-fill)}
 .wd-ex .tap-main::after{border-radius:10px}
 .wd-ex .item-open{display:flex;flex-direction:column}
@@ -556,7 +754,7 @@ h4.sec{
 
 .lrow{
   display:flex;align-items:center;gap:12px;width:100%;text-align: start;
-  padding:11px 14px;min-height:46px;position:relative;color:var(--label);
+  padding:12px 14px;min-height:56px;position:relative;color:var(--label);
   background:none;
 }
 /* hairline starts after the icon rail so the list reads as one object */
@@ -654,17 +852,18 @@ h4.sec{
 /* -------------------------------------------------------------- buttons -- */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;
-  padding:14px 18px;border-radius:var(--r);font-size:var(--fs-body);font-weight:600;
+  min-height:52px;padding:14px 18px;border:2px solid var(--sep);border-radius:var(--r);
+  font-size:1rem;font-weight:600;
   letter-spacing:-.012em;background:var(--surface-2);color:var(--label);
-  transition:transform var(--fast) var(--ease),background var(--fast),opacity var(--fast);
+  transition:transform var(--fast) var(--ease),background var(--fast),border-color var(--fast),opacity var(--fast);
 }
 .btn .icn{font-size:1.1875rem}
 .btn:active{transform:scale(var(--press-scale))}
-.btn.primary{background:var(--acc);color:var(--on-acc)}
+.btn.primary{background:var(--acc);color:var(--on-acc);border-color:var(--acc-edge)}
 .btn.primary:active{background:var(--acc-2)}
 .btn.tinted{background:var(--acc-soft);color:var(--acc-ink)}
-.btn.danger{background:rgba(255,69,58,0.15);background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
-.btn.ghost,.btn.plain{background:none;color:var(--acc-ink);font-weight:400}
+.btn.danger{background:rgba(255,69,58,0.15);background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red);border-color:var(--red)}
+.btn.ghost,.btn.plain{background:none;color:var(--acc-ink);font-weight:400;border-color:transparent}
 /* a ghost or plain button is a control: it scales like the others, no fill flash (P13) */
 /* The quiet text button: Cancel and Done under a sheet's main button, "Lost access?" and "Continue
    without account" under sign-in, "Finish workout early". Every one of them is written ghost + dim,
@@ -672,10 +871,10 @@ h4.sec{
    them. Secondary grey, not the tertiary .dim: these are still words to read (design review 1.4.5). */
 .btn.ghost.dim,.btn.plain.dim{color:var(--label-2)}
 .btn.ghost.dim{text-wrap:balance}   /* no lone last word: "Übungen" under "Training vorzeitig beenden" */
-.btn.sm{padding:8px 14px;width:auto;font-size:var(--fs-subhead);border-radius:var(--r-sm);gap:5px}
+.btn.sm{padding:8px 14px;width:auto;font-size:var(--fs-subhead);border-radius:var(--r-sm);gap:5px;border-width:1px;min-height:0}
 .btn.sm .icn{font-size:var(--fs-callout)}
-.btn.xs{padding:5px 10px;width:auto;font-size:var(--fs-footnote);border-radius:7px;gap:4px}
-.btn:disabled{opacity:.32;pointer-events:none}
+.btn.xs{padding:5px 10px;width:auto;font-size:var(--fs-footnote);border-radius:7px;gap:4px;border-width:1px;min-height:0}
+.btn:disabled{opacity:.4;pointer-events:none}
 .weekly-volume-toggle{padding-block:0}
 .weekly-volume-toggle .icn{transition:transform var(--fast) var(--ease)}
 .weekly-volume-toggle[aria-expanded="true"] .icn{transform:rotate(180deg)}
@@ -690,16 +889,14 @@ h4.sec{
 #tabbar{
   position:fixed;inset-inline-start:0;inset-inline-end:0;bottom:0;z-index:50;
   display:flex;justify-content:space-around;align-items:flex-end;
-  padding:7px 6px calc(6px + var(--sab));
-  background:var(--bg-el);background:color-mix(in srgb,var(--bg-el) 94%,transparent);
-  -webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);
-  border-top:var(--hair) solid var(--sep-op);
+  height:calc(68px + var(--sab));padding:0 6px var(--sab);
+  background:var(--surface);
+  border-top:2px solid var(--sep);
 }
-:root[data-theme="light"] #tabbar{background:rgba(249,249,251,.94)}
 /* 11px: the minimum text size Apple's HIG gives for iOS (11 pt) */
 #tabbar button{
-  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
-  color:var(--label-2);font-size:var(--fs-caption2);font-weight:500;letter-spacing:.005em;padding-top:3px;
+  position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:var(--label-2);font-size:var(--fs-caption2);font-weight:600;letter-spacing:.005em;padding-top:3px;
   transition:color var(--fast);
 }
 /* The inactive tint is semi-transparent, so wherever two strokes cross inside an
@@ -708,39 +905,49 @@ h4.sec{
    fade on the <svg> instead of in the stroke colour flattens the icon first and
    fades it as one shape — and it does that for every icon, not just this one. */
 #tabbar button .icn{font-size:1.5625rem;--icon-stroke:1.65;color:var(--label)}
+/* Selected: Solid weight in the readable accent (--acc-ink is the accent that reads on
+   the bar in all five themes — Fiery's --acc is a dark red on navy, its --acc-ink is
+   cream), plus a 4px accent underline bar, so selection is shape + colour, not colour
+   alone. */
 #tabbar button.on{color:var(--acc-ink)}
 #tabbar button.on .icn{--icon-stroke:2;color:inherit;opacity:1}
+#tabbar button.on::after{content:'';position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:28px;height:4px;border-radius:2px 2px 0 0;background:var(--acc-ink)}
 /* A connection problem while the banner is switched off (Settings → Show connection status):
    a dot on the Home tab and on the Settings gear. */
 #tabbar .tab-ic{position:relative;display:inline-flex}
 .tab-dot{
-  position:absolute;top:-1px;right:-3px;width:8px;height:8px;border-radius:50%;
-  background:var(--orange);box-shadow:0 0 0 2px var(--bg-el);pointer-events:none;
+  position:absolute;top:-1px;right:-3px;width:10px;height:10px;border-radius:50%;
+  background:var(--red);box-shadow:0 0 0 2px #fff;pointer-events:none;
 }
-.iconbtn .tab-dot{top:5px;right:5px;box-shadow:0 0 0 2px var(--bg)}
+.iconbtn .tab-dot{top:5px;right:5px;box-shadow:0 0 0 2px #fff}
+/* The streak flame on the Home tab: the week streak is at risk (TabBar.jsx), in the
+   warning tint. */
+.tab-flame{position:absolute;top:-5px;right:-7px;color:var(--orange);font-size:.875rem;pointer-events:none}
 #tabbar button.start{margin-top:-24px}
 #tabbar button.start .cir{
-  width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--on-acc);
+  width:64px;height:64px;border-radius:50%;background:var(--acc);color:var(--on-acc);
   display:flex;align-items:center;justify-content:center;position:relative;
-  box-shadow:0 6px 18px -4px var(--acc);box-shadow:0 6px 18px -4px color-mix(in srgb,var(--acc) 55%,transparent);
+  box-shadow:0 0 0 2px var(--acc-edge),4px 4px 0 var(--sep);
   transition:transform var(--fast) var(--ease);
 }
 #tabbar button.start:active .cir{transform:scale(.93)}
 #tabbar button.start .cir .icn{font-size:1.625rem;--icon-stroke:2;color:inherit;opacity:1}
 #tabbar button.start span{color:var(--acc-ink);font-weight:600}
-#tabbar button.start .tab-time{font-variant-numeric:tabular-nums}
+/* The running clock lives INSIDE the circle now, 13px bold in the disc's own ink
+   (black on volt, white on Sage's dark slate), tabular figures. */
+#tabbar button.start .tab-time{font-size:13px;font-weight:700;color:var(--on-acc);font-variant-numeric:tabular-nums}
 /* `.cir` is itself a <span>, so the label rules above and below reach it too and
    outrank the `.cir` block — which is how the running state ended up painting an
    orange play glyph onto an orange disc. Both states restate their own colour.
    The disc is orange in either theme, so its glyph is black, not `--on-acc`. */
 #tabbar button.start .cir{color:var(--on-acc)}
-#tabbar button.start.rec .cir{background:var(--orange);color:#000;box-shadow:0 6px 18px -4px var(--orange);box-shadow:0 6px 18px -4px color-mix(in srgb,var(--orange) 55%,transparent)}
-#tabbar button.start.rec span{color:var(--orange-ink)}   /* the running clock is read: #ff9500 was 2.1:1 on the light bar */
+/* A running workout keeps the volt disc (the time inside it is the signal); the ring
+   pulses once a second, ring only, no layout shift. */
 #tabbar button.start.rec .cir::after{
   content:'';position:absolute;inset:0;border-radius:50%;
-  border:2px solid var(--orange);animation:ping 1.9s var(--ease) infinite;
+  border:2px solid var(--acc);animation:ping 1s var(--ease) infinite;
 }
-@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.45);opacity:0}}
+@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.3);opacity:0}}
 
 /* NOTE on every backdrop-filter pair in this file: the -webkit- line comes first and the
    standard property last, which is the order a prefixed/standard pair wants — whichever is
@@ -751,22 +958,18 @@ h4.sec{
    never had it, and "reduce transparency" accessibility settings drop it. Those surfaces go
    fully opaque instead. Keep this in sync with the rules above. */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  #tabbar{background:var(--bg-el)}
-  :root[data-theme="light"] #tabbar{background:#f9f9fb}
   #timer{background:var(--surface-raised)}
-  #toast{background:var(--surface-2)}
+  #toast{background:var(--surface-3)}
 }
 /* The setting itself, read directly. The @supports fallback above only fires where backdrop-filter
    is missing; a browser that has it keeps the bars see-through even with Reduce Transparency on.
    Same opaque fills, on every translucent surface. */
 @media (prefers-reduced-transparency: reduce){
-  #tabbar,#timer,#toast,.conn-bar,.whdr.stick,.stats-index,.tr-bulk,.gl-sticky{-webkit-backdrop-filter:none;backdrop-filter:none}
+  #timer,#toast,.conn-bar,.whdr.stick,.stats-index,.tr-bulk,.gl-sticky{-webkit-backdrop-filter:none;backdrop-filter:none}
   .pp-pill{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.78)}
   .tr-bulk{background:var(--bg-el)}
-  #tabbar{background:var(--bg-el)}
-  :root[data-theme="light"] #tabbar{background:#f9f9fb}
   #timer{background:var(--surface-raised)}
-  #toast{background:var(--surface-2)}
+  #toast{background:var(--surface-3)}
   .conn-bar,.whdr.stick,.stats-index,.gl-sticky{background:var(--bg)}
   /* The badges over an animation and the dim behind a sheet: no frost, and the badge gets a
      darker pill so its white text no longer depends on what the picture shows behind it. */
@@ -852,15 +1055,22 @@ h4.sec{
    device gets the grip it looks for, with a grab cursor, and pressing it picks the row up at
    once (RoutineEdit.jsx). A touch screen keeps the long press and the row's full width. */
 .routine-grip{
-  display:none;flex:none;align-self:stretch;align-items:center;margin:-10px -6px -10px -4px;padding:0 4px;
+  display:none;flex:none;align-self:stretch;align-items:center;justify-content:center;width:48px;margin:-10px -6px -10px -4px;padding:0 4px;
   color:var(--label-3);font-size:var(--fs-callout);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
 }
+/* The routine editor's exercise rows (§6.2): 64dp cards, the sets×reps line 20px bold.
+   Scoped to the editor's rows (data-routine-row) so the Routines list's rows keep their look. */
+[data-routine-row] .item{min-height:64px}
+[data-routine-row] .item .ss{font-size:1.25rem;font-weight:700;color:var(--label-2)}
 @media (hover:hover) and (pointer:fine){
   .routine-grip{display:flex}
   .routine-grip:hover{color:var(--label-2)}
 }
 .routine-list.is-reordering,.routine-list.is-reordering *{cursor:grabbing}
 .thumb{width:50px;height:50px;border-radius:9px;object-fit:cover;background:#fff;flex:none}
+/* The exercise lists (Library, Muscles): 72dp rows, 64dp stills. */
+.lib-list .item{min-height:72px}
+.lib-list .thumb{width:64px;height:64px}
 /* exercise pictures are decoration inside tappable rows/cards: no save-image callout on
    a long press and no drag ghost when a scroll starts on the picture */
 .thumb,.exmedia img,.exmedia video{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
@@ -921,10 +1131,11 @@ h4.sec{
 /* The list/cards button (ExerciseViewToggle) at the end of the search field, as tall as it and
    dressed like it; pressed while the cards are on. */
 .search-row{display:flex;gap:8px}
+.lib-search{position:sticky;top:calc(var(--sat) + var(--conn) + 56px);z-index:15;background:var(--bg);margin:0 calc(-1 * var(--pad));padding:6px var(--pad) 10px}
 .search-row>.search{flex:1;min-width:0}
 .search-row>.ex-view-btn{width:46px;height:auto;border-radius:10px;background:var(--surface-2);font-size:var(--fs-title3)}
-:root[data-theme="light"] .search-row>.ex-view-btn{background:rgba(118,118,128,.12)}
-.search-row>.ex-view-btn.on,:root[data-theme="light"] .search-row>.ex-view-btn.on{background:var(--acc-soft);color:var(--acc-ink)}
+:root[data-theme="sage"] .search-row>.ex-view-btn{background:rgba(118,118,128,.12)}
+.search-row>.ex-view-btn.on,:root[data-theme="sage"] .search-row>.ex-view-btn.on{background:var(--acc-soft);color:var(--acc-ink)}
 
 /* ---------------------------------------------------------------- chips -- */
 .chips{
@@ -943,7 +1154,7 @@ h4.sec{
    rows before that). So a strip never scrolls vertically (overflow-y:hidden), keeps its sideways
    overscroll to itself, and leaves both pan axes to the browser: a sideways swipe scrolls the
    strip, a vertical one that starts on it scrolls the page (pan-x alone used to swallow that). */
-.chips,.seg.seg-scroll,.fv-strip,.pc-picks,.sharew-pick,.ci-rail,.tr-controls .tr-chips,.hm-wrap,.pcard-tabs,.chips-row{
+.chips,.seg.seg-scroll,.fv-strip,.pc-picks,.sharew-pick,.ci-rail,.tr-controls .tr-chips,.hm-wrap,.pcard-tabs,.chips-row,.home-swipe{
   overflow-y:hidden;overscroll-behavior-x:contain;overscroll-behavior-y:auto;touch-action:pan-x pan-y}
 :is(.chips,.seg.seg-scroll,.fv-strip,.pc-picks,.sharew-pick,.ci-rail,.tr-chips,.pcard-tabs,.chips-row) :is(.chip,button)::before{top:0;bottom:0}
 /* The chip hit-area (.chip::before, inset:-6px) must not poke out of the strip vertically:
@@ -996,15 +1207,15 @@ body.chips-dragging *{cursor:inherit}
 
 /* --- text field --- */
 .field,.input{
-  width:100%;background:var(--surface);border:none;border-radius:var(--r);
+  width:100%;min-height:52px;background:var(--surface);border:2px solid var(--sep);border-radius:var(--r);
   padding:13px 15px;font-size:var(--fs-body);letter-spacing:-.012em;outline:none;
-  transition:box-shadow var(--fast);
+  transition:border-color var(--fast);
 }
 .field::placeholder,.input::placeholder{color:var(--label-3)}
 /* The two search boxes sit on a grey fill, where --label-3 is 2.6:1 (dark) and 1.7:1 (light); a placeholder is text */
 .search .input::placeholder,.searchf .field::placeholder{color:var(--label-2)}
-:root[data-theme="light"] .search .input::placeholder,:root[data-theme="light"] .searchf .field::placeholder{color:rgba(60,60,67,.8)}
-.field:focus,.input:focus{box-shadow:inset 0 0 0 2px var(--acc)}
+:root[data-theme="sage"] .search .input::placeholder,:root[data-theme="sage"] .searchf .field::placeholder{color:rgba(60,60,67,.8)}
+.field:focus,.input:focus{border-color:var(--acc)}
 .field.area,textarea.input{min-height:92px;resize:vertical;line-height:1.42}
 .measure-date{display:block;margin-bottom:14px}
 .measure-date>span,.measure-field>span:first-child{display:block;color:var(--label-2);font-size:var(--fs-footnote);margin:0 2px 6px}
@@ -1084,7 +1295,7 @@ body.chips-dragging *{cursor:inherit}
   pointer-events:none;--icon-stroke:2.1;z-index:1;
 }
 .searchf .field{padding-inline-start:35px;padding-inline-end:36px;background:var(--surface-2);border-radius:10px}
-:root[data-theme="light"] .searchf .field{background:rgba(118,118,128,.12)}
+:root[data-theme="sage"] .searchf .field{background:rgba(118,118,128,.12)}
 .searchf .clear{
   position:absolute;inset-inline-end:8px;width:22px;height:22px;border-radius:50%;
   background:var(--label-3);color:var(--bg);display:flex;align-items:center;
@@ -1093,7 +1304,7 @@ body.chips-dragging *{cursor:inherit}
 /* legacy .search wrapper */
 .search{position:relative}
 .search .input{padding-inline-start:35px;background:var(--surface-2);border-radius:10px}
-:root[data-theme="light"] .search .input{background:rgba(118,118,128,.12)}
+:root[data-theme="sage"] .search .input{background:rgba(118,118,128,.12)}
 .search>svg{
   position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);z-index:1;
   width:16px;height:16px;stroke:var(--label-3);fill:none;stroke-width:2.1;stroke-linecap:round;
@@ -1122,12 +1333,12 @@ body.chips-dragging *{cursor:inherit}
 
 /* --- switch --- */
 .sw{
-  width:51px;height:31px;border-radius:99px;background:var(--surface-3);
+  width:56px;height:32px;border-radius:99px;background:var(--surface-3);
   flex:none;padding:2px;display:flex;align-items:center;
   transition:background var(--med) var(--ease);
 }
 .sw .knob{
-  width:27px;height:27px;border-radius:50%;background:#fff;
+  width:28px;height:28px;border-radius:50%;background:#fff;
   box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);
   transition:transform var(--med) var(--ease),width var(--fast) var(--ease);
 }
@@ -1136,9 +1347,9 @@ body.chips-dragging *{cursor:inherit}
    knob gets a hairline ring so it does not vanish into the track. lib/accent.js sets --knob-ring
    for an own colour; it is transparent everywhere else. */
 .sw.on .knob{box-shadow:0 0 0 1px var(--knob-ring,transparent),0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
-.sw.on .knob{transform:translateX(20px)}
-.sw:active .knob{width:31px}
-.sw.on:active .knob{transform:translateX(16px)}
+.sw.on .knob{transform:translateX(24px)}
+.sw:active .knob{width:32px}
+.sw.on:active .knob{transform:translateX(20px)}
 .sw:disabled{opacity:.4}
 
 /* --- segmented control --- */
@@ -1151,27 +1362,25 @@ body.chips-dragging *{cursor:inherit}
   background:var(--surface-3);border-radius:9px;padding:2px;isolation:isolate;
 }
 .seg>button{flex:1 1 0;min-width:0}
-:root[data-theme="light"] .seg{background:rgba(118,118,128,.12)}
+:root[data-theme="sage"] .seg{background:rgba(118,118,128,.12)}
+/* The chosen segment is the volt fill, with the accent edge Fiery needs; its text is the ink
+   made for a fill (--on-acc — --acc-ink is yellow in Super and would vanish on the volt). */
 .seg-sel{
   position:absolute;z-index:0;top:2px;bottom:2px;inset-inline-start:2px;
   width:calc((100% - 4px)/var(--n));
   transform:translateX(calc(100% * var(--i)));
-  background:var(--surface);border-radius:7px;
+  background:var(--acc);border:2px solid var(--acc-edge);border-radius:7px;
   box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.06);
   transition:transform var(--med) var(--ease);
 }
-:root[data-theme="light"] .seg-sel{background:#fff}
-/* Dark: the chosen segment is raised, a step lighter than its track, as on the iPhone. It used to
-   be --surface on a --surface-3 track, darker than the track, so the choice read as a dent pressed
-   into the control rather than the piece standing on it (design review 1.4.5). */
-:root:not([data-theme="light"]) .seg{background:rgba(118,118,128,.24)}
-:root:not([data-theme="light"]) .seg-sel{background:#636366;box-shadow:0 3px 8px rgba(0,0,0,.24),0 1px 1px rgba(0,0,0,.12)}
+:root:not([data-theme="sage"]) .seg{background:rgba(118,118,128,.24)}
 .seg button{
   position:relative;z-index:1;padding:6px 8px;font-size:.875rem;font-weight:500;
   letter-spacing:-.006em;color:var(--label);display:flex;align-items:center;
   justify-content:center;gap:5px;min-height:32px;transition:opacity var(--fast),transform var(--fast) var(--ease);
 }
 .seg button .icn{font-size:var(--fs-callout)}
+.seg button.on{color:var(--on-acc)}
 .seg button:not(.on){color:var(--label-2);font-weight:400}
 .seg button:active{transform:scale(var(--press-scale))}
 /* sitting in a list row: shrink to content instead of filling the row. The control never
@@ -1190,9 +1399,11 @@ body.chips-dragging *{cursor:inherit}
 .seg.seg-scroll::-webkit-scrollbar{display:none}
 .seg.seg-scroll>button{flex:1 0 auto;padding-inline:12px;white-space:nowrap;border-radius:7px;transition:background var(--fast),opacity var(--fast)}
 .seg.seg-scroll>.seg-sel{display:none}
-.seg.seg-scroll>button.on{background:var(--surface);box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.06)}
-:root[data-theme="light"] .seg.seg-scroll>button.on{background:#fff}
-:root:not([data-theme="light"]) .seg.seg-scroll>button.on{background:#636366}
+.seg.seg-scroll>button.on{background:var(--acc);color:var(--on-acc);border:2px solid var(--acc-edge)}
+:root[data-theme="sage"] .seg.seg-scroll>button.on{background:var(--acc);color:var(--on-acc);border:2px solid var(--acc-edge)}
+/* The scrollable segmented control's chosen button is the same volt fill as the
+   sliding thumb (Phase 3d) — the old raised-grey #636366 is gone. */
+:root:not([data-theme="sage"]) .seg.seg-scroll>button.on{background:var(--acc);color:var(--on-acc);border:2px solid var(--acc-edge)}
 /* Every segment as wide as the widest label (QA 10-05: with flex:1 1 0 the track was sized by the
    labels' sum but split evenly, so "Compact" / "Versteckt" got less than its own width and
    touched the segment's edge). A grid of equal 1fr columns sizes each to the widest one, so the
@@ -1217,7 +1428,7 @@ body.chips-dragging *{cursor:inherit}
 .lrow:has(.timef){flex-wrap:wrap}
 .lrow>.timef{margin-inline-start:auto}
 .timef::-webkit-calendar-picker-indicator{filter:invert(.5)}
-:root[data-theme="light"] .timef::-webkit-calendar-picker-indicator{filter:none}
+:root[data-theme="sage"] .timef::-webkit-calendar-picker-indicator{filter:none}
 
 /* --- stepper --- */
 .stp-w{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -1227,7 +1438,7 @@ body.chips-dragging *{cursor:inherit}
   border-radius:10px;overflow:hidden;min-width:0;
 }
 .stp button{
-  width:40px;height:44px;flex:none;color:var(--label);font-size:var(--fs-callout);
+  width:48px;height:48px;flex:none;color:var(--label);font-size:var(--fs-callout);
   display:flex;align-items:center;justify-content:center;
   transition:background var(--fast),transform var(--fast) var(--ease);--icon-stroke:2.2;
 }
@@ -1245,7 +1456,7 @@ body.chips-dragging *{cursor:inherit}
   -moz-appearance:textfield;appearance:textfield;
   /* the field is the whole height of the stepper, not just its 18px text line, so a tap
      anywhere between the two buttons focuses it */
-  height:100%;min-height:40px;cursor:text;
+  height:100%;min-height:48px;cursor:text;
 }
 .stp .num::-webkit-inner-spin-button{display:none}
 .stp.invalid{box-shadow:inset 0 0 0 1px var(--red)}
@@ -1253,12 +1464,12 @@ body.chips-dragging *{cursor:inherit}
 /* --- slider --- */
 .sld{position:relative;height:32px;display:flex;align-items:center;cursor:pointer;touch-action:none}
 .sld-track{
-  position:absolute;inset-inline-start:0;inset-inline-end:0;height:6px;border-radius:99px;
+  position:absolute;inset-inline-start:0;inset-inline-end:0;height:8px;border-radius:99px;
   background:var(--surface-3);overflow:hidden;
 }
 .sld-fill{display:block;height:100%;background:var(--acc);border-radius:99px}
 .sld-knob{
-  position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;
+  position:absolute;width:28px;height:28px;border-radius:50%;background:#fff;
   transform:translateX(-50%);
   box-shadow:0 4px 10px rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.16);
   transition:transform var(--fast) var(--ease);
@@ -1267,7 +1478,7 @@ body.chips-dragging *{cursor:inherit}
 
 /* --- checkbox --- */
 .chk,.ck{
-  width:30px;height:30px;border-radius:50%;flex:none;position:relative;
+  width:28px;height:28px;border-radius:6px;flex:none;position:relative;
   display:flex;align-items:center;justify-content:center;
   /* The ring is the screen's main control, so it gets the 3:1 a control needs: --label-4 was 1.5:1
      and vanished in a bright gym (design review 1.4.5). */
@@ -1279,7 +1490,8 @@ body.chips-dragging *{cursor:inherit}
    without painting it; the left side stays shorter so a neighbouring button keeps its edge
    (set rows have an 8px gap, so they take the full 7px) */
 .chk::before,.ck::before{content:'';position:absolute;inset:-7px -7px -7px -4px}
-.setrow .chk::before{inset:-7px}
+.setrow .chk{width:32px;height:32px}
+.setrow .chk::before{inset:-8px}
 .chk.on{background:var(--acc);box-shadow:none;color:var(--on-acc)}
 .chk:active,.ck:active{transform:scale(var(--press-scale-sm))}
 .ck svg{
@@ -1297,14 +1509,14 @@ body.chips-dragging *{cursor:inherit}
 /* Stats' sticky index (Stats.jsx StatsIndex, P5): the page ground with the bars' frost, edge to
    edge, held under the status bar; each part keeps its heading clear of it when jumped to. */
 .stats-index{
-  position:sticky;top:calc(var(--sat) + var(--conn));z-index:20;
+  position:sticky;top:calc(var(--sat) + var(--conn) + 56px);z-index:20;
   margin:-6px calc(-1 * var(--pad)) 10px;padding:6px var(--pad) 8px;
   background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent);
   -webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px);
 }
 /* A jump to a part, and a control reached by Tab, stop clear of the sticky index. One root
    padding does both; a scroll-margin on the parts as well would add up to twice the gap. */
-:root:has(.stats-index){scroll-padding-top:calc(var(--sat) + var(--conn) + 62px)}
+:root:has(.stats-index){scroll-padding-top:calc(var(--sat) + var(--conn) + 118px)}
 .stats-sect+.stats-sect{margin-top:26px}
 .stats-sect-h{font-size:var(--fs-title3);font-weight:700;letter-spacing:var(--ls-title);line-height:var(--lh-title);margin:0 2px 12px}
 .whdr.stick{
@@ -1651,7 +1863,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 .sethead .hd-swap:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .sethead .eff-sp{text-align:center}
 .sethead .ck-sp{width:30px;flex:none}
-.setrow{display:flex;align-items:center;gap:8px;padding:6px 0;position:relative}
+.setrow{display:flex;align-items:center;gap:8px;padding:4px 0;position:relative}
 .setrow+.setrow::before{
   content:'';position:absolute;inset-inline-start:32px;inset-inline-end:0;top:0;height:var(--hair);background:var(--sep);
 }
@@ -1659,12 +1871,16 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 .setph::after{content:'';flex:1;height:1px;background:var(--sep)}
 .setsep{height:1px;background:var(--sep);margin:9px 0}
 /* the per-side wrapper carries its own .n (the set number in front of the L/R rows) */
+/* The set number, a 32dp circle (§6.3): done is the volt fill, the next set to do wears a
+   2px volt ring, the rest sit on --surface-3. */
 .setrow .n,.setrow-side>.n{
-  width:24px;height:24px;border-radius:50%;background:var(--surface-2);color:var(--label-2);
-  display:flex;align-items:center;justify-content:center;font-size:var(--fs-caption);font-weight:500;flex:none;
+  width:32px;height:32px;border-radius:50%;background:var(--surface-3);color:var(--label);
+  display:flex;align-items:center;justify-content:center;font-size:var(--fs-subhead);font-weight:600;flex:none;
   position:relative;padding:0;border:0;font-family:inherit;cursor:pointer;
-  transition:background var(--fast),color var(--fast);
+  transition:background var(--fast),color var(--fast),box-shadow var(--fast);
 }
+.setrow.done .n{background:var(--acc);color:var(--on-acc)}
+.setrow.current .n{background:var(--surface);box-shadow:inset 0 0 0 2px var(--acc);color:var(--label)}
 .setrow .stp.w{flex:1.4;min-width:0}
 .setrow .stp.r{flex:1;min-width:0}
 /* The number outranks the buttons in every set row, not only the ones with an effort column
@@ -1675,7 +1891,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
    first, down to an 18 px floor, before anything is clipped. The cell itself is never narrower
    than number + two floors, so the row's flex hands a starving cell width from the others
    instead of clipping its buttons. */
-.setrow .stp button{width:32px;height:44px}
+.setrow .stp button{width:32px;height:48px}
 /* Only the weight/reps buttons: `.effcell-stp` is a `.stp` too, and its value is a `<button>`,
    so a rule on `.setrow .stp button` would outrank `.effcell-stp .val` and stop the value from
    filling the cell (it bunched left with dead space next to it at desktop widths). */
@@ -1779,7 +1995,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 /* A ticked set fades back. Its parts fade, not the row: the number keeps full opacity and is drawn
    in the faded colours instead, so the set-vs-last arrow and the failure mark on it stay readable
    (at .45 the light theme's arrow was 2:1). The look is the same as the old row opacity. */
-.setrow.done>*:not(.n){opacity:.6}
+.setrow.done>*:not(.n){opacity:.65}
 /* .45 left the text at 1.8 to 3.1:1. At .6 the --label text holds 5.7:1 (light) and the units and
    empty cells, which are --label-2 and would fade to ~2.5:1, take --label so they land the same. */
 .setrow.done .stp .val i,.setrow.done .effcell.is-empty{color:var(--label)}
@@ -2086,8 +2302,12 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 .prog-run{margin-bottom:16px}
 .prog-run .prog-name{font-weight:500;font-size:var(--fs-body);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prog-run .tag{flex:none;white-space:nowrap}
-.prog-bar{height:4px;border-radius:2px;background:var(--surface-3);margin-top:10px;overflow:hidden}
-.prog-bar span{display:block;height:100%;background:var(--acc);border-radius:2px}
+/* The running programme's progress ring: the ring beside its week and summary. */
+.prog-ring{display:flex;align-items:center;gap:12px;margin-top:12px}
+.prog-ring-t{font-size:var(--fs-body);font-weight:600}
+/* The current week in a programme's week list: a volt edge (its title was already --acc-ink).
+   An inset shadow, so the edge does not move the row. */
+.lrow.prog-now{box-shadow:inset 4px 0 0 var(--acc)}
 .prog-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .prog-actions.col{flex-direction:column;margin-top:16px}
 .prog-lift .lrow-t{font-size:var(--fs-subhead)}
@@ -2095,6 +2315,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
 .prog-pct .num{width:4ch;min-height:40px;text-align:end;background:none;border:none;outline:none;font-size:var(--fs-body);font-weight:500}
 .prog-pct i{font-style:normal;font-size:var(--fs-footnote);color:var(--label-2)}
 .lrow.prog-now .lrow-t{color:var(--acc-ink);font-weight:600}
+.lrow.prog-now .lrow-s{color:var(--label-2)}
 .prog-weeks .stp{flex:none;width:136px}
 /* "Last time" / "Best set" under the plan line (#173): a button that switches between the two,
    looking like the plain line it replaced, with a small icon to say it can be tapped. */
@@ -2147,7 +2368,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
    no tab bar (body.no-tabbar, App.jsx), the bar is docked to the bottom edge; anywhere else it
    sits just above the tab bar. */
 #timer{
-  position:fixed;inset-inline-start:12px;inset-inline-end:12px;bottom:calc(88px + var(--sab));z-index:60;
+  position:fixed;inset-inline-start:12px;inset-inline-end:12px;bottom:calc(112px + var(--sab));z-index:60;
   /* nearly opaque: the set rows underneath were reading through the old 82% and made the
      clock hard to pick out mid-set. The blur stays, so it still sits above the page. */
   background:var(--surface-raised);background:color-mix(in srgb,var(--surface-raised) 97%,transparent);
@@ -2158,6 +2379,10 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
   animation:slideup var(--med) var(--ease);
 }
 @keyframes slideup{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+#timer{flex-wrap:wrap}
+#timer .acts .btn{min-height:48px}
+.rest-ring{flex:none}
+.rest-next{flex-basis:100%;font-size:var(--fs-footnote);color:var(--label-2);padding-top:2px}
 #timer .bar{position:absolute;top:0;inset-inline-start:0;inset-inline-end:0;height:3px;background:var(--surface-3)}
 #timer .bar i{display:block;height:100%;background:var(--acc);transform-origin:left center;transition:transform 1s linear;will-change:transform}
 [dir="rtl"] #timer .bar i{transform-origin:right center}
@@ -2165,7 +2390,7 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
    gives: in a long language on a narrow phone it becomes an icon, RestTimer.jsx useSkipFits). The label under the
    clock fills the clock's width but does not widen it. */
 #timer .tclock{flex:none;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:start;padding:2px 0}
-#timer .t{font-size:1.75rem;font-weight:600;line-height:1.1;letter-spacing:-.026em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#timer .t{font-size:2.5rem;font-weight:600;line-height:1.1;letter-spacing:-.026em;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* The rest clock is as wide as the wider of its two faces, the time and Ready: the face not
    showing sits in a hidden zero-height line (data-alt), so turning Ready does not move the
    buttons beside it. */
@@ -2211,8 +2436,10 @@ button.whdr-gym{color:var(--acc-ink);cursor:pointer}
    inside it. */
 body.no-tabbar #timer{
   inset-inline-start:0;inset-inline-end:0;bottom:0;
-  border-radius:var(--r-xl) var(--r-xl) 0 0;padding:14px 14px calc(10px + var(--sab));
-  box-shadow:inset 0 var(--hair) 0 var(--raised-line),0 -10px 30px -14px rgba(0,0,0,.55);
+  height:calc(68px + var(--sab));padding:8px 14px var(--sab);
+  border-radius:0;background:var(--surface);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:inset 0 var(--hair) 0 var(--raised-line);
 }
 body.no-tabbar #timer.working{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10px 30px -14px rgba(0,0,0,.55)}
 @media (max-width:399px){
@@ -2264,7 +2491,7 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
 }
 .sheet{
   position:absolute;inset-inline-start:0;inset-inline-end:0;bottom:0;background:var(--bg-el);
-  border-radius:var(--r-xl) var(--r-xl) 0 0;
+  border-radius:16px 16px 0 0;
   padding:8px 18px calc(20px + var(--sab));
   /* A tall sheet stops short of the status bar / Dynamic Island: every cap carries the top
      safe-area inset, which the layout viewport does not (viewport-fit=cover). */
@@ -2292,15 +2519,27 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
   bottom:max(var(--picker-keyboard-bottom,0px),var(--native-kb,0px));
   padding-bottom:20px;scroll-padding-bottom:20px;
 }
-:root[data-theme="light"] .sheet{background:var(--bg)}
+:root[data-theme="sage"] .sheet{background:var(--bg)}
 @keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
 .sheet .grab{width:36px;height:5px;border-radius:99px;background:var(--label-4);margin:6px auto 14px}
+/* The sheet's own close: a 48dp disc top-right, in the grab handle's band so it sits over
+   the sheet's padding, not its content. A picker sheet hides it — its search field's clear
+   button lives in that same corner. */
+.sheet-x{position:absolute;top:8px;right:8px;z-index:2;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--label-2);background:var(--surface-2);box-shadow:0 4px 14px -4px rgba(0,0,0,.5)}
+.sheet-x:active{background:var(--surface-3)}
+.sheet-x .icn{font-size:var(--fs-subhead)}
+.sheet:has(.picker-search) .sheet-x{display:none}
+/* A sheet's primary action, stuck to the foot: full width, volt, the sheet's own background
+   behind it so the list scrolling under it does not show through. The negative margins bleed
+   it to the sheet's edges over the sheet's own padding. */
+.sheet-foot{position:sticky;bottom:0;margin:12px -18px calc(-20px - var(--sab));padding:12px 18px calc(20px + var(--sab));background:var(--bg-el);border-top:1px solid var(--sep)}
+:root[data-theme="sage"] .sheet-foot{background:var(--bg)}
 .sheet h3{font-size:var(--fs-title3);font-weight:600;letter-spacing:-.021em;margin-bottom:14px}
 .picker-search{
   position:sticky;top:0;z-index:2;margin-bottom:0;padding-bottom:10px;
   background:var(--bg-el);
 }
-:root[data-theme="light"] .picker-search{background:var(--bg)}
+:root[data-theme="sage"] .picker-search{background:var(--bg)}
 /* The swap picker's way to the Coach (#1003): full width above the lists, the accent on its icon. */
 .picker-coach{width:100%;margin:0 0 10px}
 .picker-coach .icn{color:var(--acc-ink)}
@@ -2318,7 +2557,7 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
   box-shadow:inset 0 0 0 var(--hair) var(--raised-line),0 20px 60px -12px rgba(0,0,0,.5);
   animation:pop .28s var(--ease);
 }
-:root[data-theme="light"] .center{background:#fff}
+:root[data-theme="sage"] .center{background:#fff}
 /* a dialog with real content in it (the workout summary) takes the width of the phone */
 .center.wide{width:min(94vw,440px);padding:18px}
 .fin-x{position:sticky;top:0;z-index:2;height:0;display:flex;justify-content:flex-end}
@@ -2381,7 +2620,7 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
 .sip-h{margin:18px 2px 8px}
 .sip-cell{color:var(--sip-c,var(--label))}
 .sip-cell .icn{--icon-stroke:2}
-:root[data-theme="light"] .sip-cell{color:var(--sip-cl,var(--label))}
+:root[data-theme="sage"] .sip-cell{color:var(--sip-cl,var(--label))}
 .sip-cell.on{background:var(--surface-2);color:var(--sip-c,var(--label));box-shadow:inset 0 0 0 2px var(--sip-c,var(--acc))}
 .sip-emoji{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:10px}
 .sip-e{font-size:var(--fs-title2);border-radius:11px}
@@ -2415,7 +2654,7 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
 .mk-card.on .mk-ic{background:var(--acc-soft);color:var(--acc-ink)}
 .mk-card.on .mk-ck{background:var(--acc);color:var(--on-acc);box-shadow:none}
 .mk-foot{position:sticky;bottom:0;padding:12px 0 4px;margin-top:12px;background:var(--bg-el)}
-:root[data-theme="light"] .mk-foot{background:var(--bg)}
+:root[data-theme="sage"] .mk-foot{background:var(--bg)}
 .iconbtn.mk-not{color:var(--label-3);padding:8px;margin:-8px 0}
 .iconbtn.mk-not:active{color:var(--label)}
 /* In the card view it sits on the picture, under the quick action (or in its place in the Library). */
@@ -2467,11 +2706,11 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
 .hm-grid{display:flex;gap:3px}
 .hm-col{display:flex;flex-direction:column;gap:3px}
 .hm-c{width:11px;height:11px;border-radius:3px;background:var(--surface-2);flex:none}
-.hm-c.l1{background:linear-gradient(var(--acc-line),var(--acc-line)),var(--surface-2);background:color-mix(in srgb,var(--acc) 30%,var(--surface-2))}
-.hm-c.l2{background:var(--acc);background:color-mix(in srgb,var(--acc) 55%,var(--surface-2))}
-.hm-c.l3{background:var(--acc);background:color-mix(in srgb,var(--acc) 78%,var(--surface-2))}
+.hm-c.l1{background:color-mix(in srgb,var(--acc) 30%,var(--surface))}
+.hm-c.l2{background:color-mix(in srgb,var(--acc) 55%,var(--surface))}
+.hm-c.l3{background:color-mix(in srgb,var(--acc) 78%,var(--surface))}
 .hm-c.l4{background:var(--acc)}
-.hm-c.today{box-shadow:0 0 0 1.5px var(--acc)}
+.hm-c.today{box-shadow:0 0 0 1.5px var(--label)}
 .hm-c.future{opacity:.3}
 .hm-c.noted{box-shadow:inset 0 0 0 1.5px var(--indigo)}
 .hm-legend{
@@ -2609,6 +2848,9 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
   .bm-m.l1{fill:var(--acc-line)}
   .bm-m.l2{fill:var(--acc)}
   .bm-m.l3{fill:var(--acc)}
+  .hm-c.l1{background:var(--surface-3)}
+  .hm-c.l2{background:var(--acc-soft)}
+  .hm-c.l3{background:var(--acc)}
   .hm-fatigue .bm-m.l1{fill:rgba(255,214,10,0.32)}
 }
 .hm-fatigue .hm-c.l4{background:var(--red)}
@@ -2705,38 +2947,8 @@ button.mchip{border:none;font:inherit;font-size:var(--fs-caption);cursor:pointer
 /* a tile that holds a count beside other counts (import summaries, the finish sheet, admin): the body size, not the headline figure */
 .tile .v.v-sm{font-size:var(--fs-body);letter-spacing:var(--ls-body)}
 .tile.tappable:active{background:var(--press-fill)}
-/* The week streak (components/Streak.jsx): the flame, best + freezes, the medals, the parties.
-   Colours that carry meaning get a darker ink in the light theme, so a bar or a snowflake keeps
-   3:1 against white where the system orange, green and cyan do not. --gold-ink is also every
-   yellow that is text or a thin line elsewhere (the weight goal, effort, PR badges, warnings,
-   favourites): the system yellow is 1.6:1 on white, so in the light theme those read as blank
-   space (design review 1.4.5). Fills and tints keep --yellow. */
-:root{
-  --streak-ink:var(--orange); --win-ink:var(--green); --frost:#64d2ff; --frost-soft:rgba(100,210,255,.16);
-  --flame-soft:rgba(255,159,10,.14); --flame-glow:rgba(255,138,31,.3);
-  --gold-ink:var(--yellow);
-  /* The status greens and oranges as text, a glyph or a thin bar (the set-vs-last arrows, the
-     weekly-sets status, a level's steps): the system colours in the dark theme, a darker shade of
-     the same hue in the light one, where #34c759 and #ff9500 are 2:1 on white (1.4.5 features
-     pass). 4.5:1 on the page and on a card. Fills and tints keep --green / --orange. */
-  --green-ink:var(--green); --orange-ink:var(--orange);
-  /* Red as words (a form's problem line, Integrations pass): the system red in the dark theme;
-     in the light one #ff3b30 is 3.3:1 on the sheet, so the red preset's readable shade. */
-  --red-ink:var(--red);
-  /* Teal as words (a gym pin, a recovery row's glyph): #30b0c7 is 2.4:1 on white in the light theme. */
-  --teal-ink:var(--teal);
-  /* Blue as words (an activity row's glyph, gm-hooks): #0a84ff is 3.6:1 on white in the light theme. */
-  --blue-ink:var(--blue);
-}
-:root[data-theme="light"]{
-  --streak-ink:#e06a00; --win-ink:#1a7f37; --frost:#0a7fc4; --frost-soft:rgba(10,127,196,.12);
-  --flame-soft:rgba(255,149,0,.12); --flame-glow:rgba(224,106,0,.22);
-  --gold-ink:#8f5e00;
-  --green-ink:#1a7f37; --orange-ink:#a85200;
-  --red-ink:#d70015;
-  --teal-ink:#0e7490;
-  --blue-ink:#0058c4;
-}
+/* The status inks (--green-ink, --red-ink, --streak-ink, ...) live in the theme
+   blocks at the top of this file, one verified value per theme. */
 /* The flame: a warm gradient with a light core; three gentle flickers when it appears, then still. */
 .flame{display:inline-block;flex:none;overflow:visible;vertical-align:-.12em}
 .flame-s1{stop-color:#ff4d1a} .flame-s2{stop-color:#ff8a1f} .flame-s3{stop-color:#ffc23d}
@@ -2827,7 +3039,7 @@ button.mchip{border:none;font:inherit;font-size:var(--fs-caption);cursor:pointer
 .pbar-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;color:var(--label-2)}
 .pbar-n{flex:none;font-variant-numeric:tabular-nums}
 .pbar{display:block;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
-:root[data-theme="light"] .pbar{background:var(--surface-3)}
+:root[data-theme="sage"] .pbar{background:var(--surface-3)}
 .pbar i{display:block;height:100%;border-radius:inherit;background:var(--streak-ink);
   clip-path:inset(0 calc((1 - var(--p, 0)) * 100%) 0 0 round 99px);transition:clip-path .7s cubic-bezier(.23,1,.32,1)}
 @starting-style{.pbar i{clip-path:inset(0 100% 0 0 round 99px)}}
@@ -2927,11 +3139,11 @@ button.mchip{border:none;font:inherit;font-size:var(--fs-caption);cursor:pointer
 #toast{
   position:fixed;left:50%;transform:translateX(-50%) translateY(6px);
   bottom:calc(96px + var(--sab));z-index:200;
-  background:var(--surface-2);background:color-mix(in srgb,var(--surface-2) 88%,transparent);
-  -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
-  /* 22px, not a pill radius: one line (about 41px high) still reads as a pill, and a toast that
-     wraps to four lines is a rounded box instead of a circle over the page. */
+  /* Solid, no blur: a toast is a status line, and the page showing through it made the words
+     fight the rows underneath. One line still reads as a pill at 22px. */
+  background:var(--surface-3);
   border-radius:var(--r-xl);padding:11px 20px;font-size:var(--fs-subhead);font-weight:500;
+  display:flex;align-items:center;justify-content:center;gap:8px;
   box-shadow:0 10px 30px -6px rgba(0,0,0,.5);
   opacity:0;pointer-events:none;transition:opacity var(--med),transform var(--med) var(--ease);
   /* As wide as its text up to 88vw. Without a width, left:50% left it half the screen to wrap
@@ -2942,6 +3154,7 @@ button.mchip{border:none;font:inherit;font-size:var(--fs-caption);cursor:pointer
 /* With an action (Undo): the message, then the button at the end, and the toast takes taps. */
 #toast.has-action{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 6px;text-align:start}
 #toast.has-action .toast-msg{flex:1;min-width:0;padding:7px 0}
+#toast .toast-ic{flex:none;color:var(--green-ink);font-size:var(--fs-subhead)}
 #toast .toast-act{flex:none;display:inline-flex;align-items:center;gap:5px;color:var(--acc-ink);font-weight:700;padding:8px 12px;border-radius:14px;min-height:36px}
 #toast .toast-act:active{background:var(--label-4);background:color-mix(in srgb,var(--label) 10%,transparent)}
 #toast .toast-act .icn{font-size:var(--fs-callout)}
@@ -2968,7 +3181,7 @@ body.no-tabbar.resting #toast{bottom:calc(100px + var(--sab))}
   opacity:1;transform:none;visibility:visible;pointer-events:auto;
   transition:opacity var(--fast),transform 380ms cubic-bezier(.3,1.5,.5,1),visibility 0s;
 }
-:root[data-theme="light"] #totop{background:var(--surface)}
+:root[data-theme="sage"] #totop{background:var(--surface)}
 #totop:active{transform:scale(var(--press-scale-sm))}
 #totop:focus-visible{outline:2px solid var(--acc-ink);outline-offset:2px}
 #totop .icn{font-size:1.3125rem;--icon-stroke:2.1}
@@ -2980,14 +3193,14 @@ body.totop-on.resting #app{padding-bottom:calc(232px + var(--sab))}
 
 /* ---------------------------------------------------------------- misc --- */
 .empty{text-align:center;color:var(--label-2);padding:44px 20px;font-size:var(--fs-subhead);line-height:1.45}
-.empty .ico{font-size:2.125rem;color:var(--label-2);margin-bottom:12px;display:flex;justify-content:center}
+.empty .ico{font-size:4rem;color:var(--label-2);margin-bottom:12px;display:flex;justify-content:center}
 /* An empty list with its first action in place (components/EmptyState.jsx, P9): the sentence and
    the button together, centred in a quiet frame where the rows will appear. */
 .empty-state{background:var(--surface);border-radius:var(--r-card);padding:28px 20px 22px;margin-block:4px 16px}
 .empty-state.in-sect{background:none;margin:0;padding:22px 16px 18px}
-.empty-state .ico{font-size:1.875rem;margin-bottom:10px}
+.empty-state .ico{font-size:4rem;color:var(--label-2);margin-bottom:12px;display:flex;justify-content:center}
 .empty-t{font-size:var(--fs-body);font-weight:600;color:var(--label);margin-bottom:4px}
-.empty-x{text-wrap:pretty}
+.empty-x{font-size:var(--fs-subhead);color:var(--label-2);text-wrap:pretty}
 .empty-acts{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:16px}
 .empty-acts>.btn{width:auto;min-width:min(240px,100%);padding-inline:20px}
 .steps-list{
@@ -3304,7 +3517,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
    Lighter than :active, which goes all the way to --surface-3, so the two stay distinct. */
 @media (hover:hover){
   .today-row:hover{background:var(--surface-3);background:color-mix(in srgb,var(--surface-2),var(--surface-3) 60%)}
-  :root[data-theme="light"] .today-row:hover{background:var(--surface-3);background:color-mix(in srgb,var(--surface-2),var(--surface-3) 85%)}
+  :root[data-theme="sage"] .today-row:hover{background:var(--surface-3);background:color-mix(in srgb,var(--surface-2),var(--surface-3) 85%)}
 }
 
 /* --------------------------------------------------- desktop (≥1000px) --- */
@@ -3441,6 +3654,17 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 /* a weekday: short day name, the routine's glyph (a moon on a rest day), what is on it */
 .plan-day-n{min-width:30px;flex:none;white-space:nowrap;font-size:var(--fs-subhead);font-weight:600;color:var(--label-2)}
 .plan-day-n.today{color:var(--acc-ink)}
+/* Plan's week strip (§6.2): seven columns, today volt, a dot where a routine is planned. */
+.plan-strip{display:flex;gap:4px;margin-bottom:12px}
+.plan-strip-d{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 8px;border-radius:10px;color:var(--label-2)}
+.plan-strip-d.today{color:var(--acc-ink);background:var(--surface)}
+.plan-strip-l{font-size:var(--fs-subhead);font-weight:600}
+.plan-strip-dot{width:6px;height:6px;border-radius:50%;background:var(--surface-3)}
+.plan-strip-dot.plan{background:var(--acc)}
+.plan-strip-d.today .plan-strip-dot{background:var(--acc)}
+.plan-strip-d.today .plan-strip-dot.plan{background:var(--acc-ink)}
+/* A routine card's total planned sets, under the tested .ss (which stays verbatim). */
+.plan-day-meta{font-size:var(--fs-footnote);color:var(--label-2);margin-top:2px}
 /* Arabic names the whole day: one column wide enough for the longest keeps the glyphs aligned */
 [dir="rtl"] .plan-day-n{min-width:88px}
 .item .lrow-i.rest{background:var(--surface-3);color:var(--label-2)}
@@ -3710,7 +3934,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
    map moves under it. The pin lifts a little while you drag. */
 .gmap{position:relative;height:clamp(200px,40dvh,380px);border-radius:var(--r-card);overflow:hidden;background:var(--surface-2);isolation:isolate}
 .gym-map{position:absolute;inset:0;z-index:0;background:var(--surface-2)}
-:root:not([data-theme="light"]) .gym-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+:root:not([data-theme="sage"]) .gym-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
 .gym-map.leaflet-container{font:inherit}
 .gym-map.leaflet-container .leaflet-control-attribution{font-size:.625rem;line-height:1.5;background:var(--surface);color:var(--label-2);opacity:.9;border-radius:8px 0 0 0;padding:1px 7px}
 .gym-map.leaflet-container .leaflet-control-attribution a{color:var(--label)}
@@ -3774,7 +3998,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .sbar-t{position:relative;height:8px;border-radius:4px;background:var(--surface-2)}
 .sbar-f{position:absolute;inset-block:0;inset-inline-start:0;border-radius:4px;background:var(--label-2)}
 .sbar-band{position:absolute;inset-block:0;background:rgba(48,209,88,.22);background:color-mix(in srgb,var(--green-ink) 22%,transparent)}
-:root[data-theme="light"] .sbar-band{background:rgba(26,127,55,.18);background:color-mix(in srgb,var(--green-ink) 18%,transparent)}
+:root[data-theme="sage"] .sbar-band{background:rgba(26,127,55,.18);background:color-mix(in srgb,var(--green-ink) 18%,transparent)}
 .sbar-row:has(.sbar-band) .sbar-f{inset-block:2px;border-radius:3px}
 .sbar-tick{position:absolute;inset-block:-3px;width:2px;border-radius:1px;background:var(--label)}
 .sbar-row.acc .sbar-f{background:var(--acc)}
@@ -3806,7 +4030,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .slegend li.muted{color:var(--label-dim)}
 .slegend-m{flex:none;width:10px;height:10px;border-radius:3px;background:var(--m,var(--label-2))}
 .slegend-m.band{width:14px;height:8px;border-radius:2px;background:rgba(48,209,88,.22);background:color-mix(in srgb,var(--green-ink) 22%,transparent)}
-:root[data-theme="light"] .slegend-m.band{background:rgba(26,127,55,.18);background:color-mix(in srgb,var(--green-ink) 18%,transparent)}
+:root[data-theme="sage"] .slegend-m.band{background:rgba(26,127,55,.18);background:color-mix(in srgb,var(--green-ink) 18%,transparent)}
 .slegend-m.tick{width:2px;height:12px;border-radius:1px;background:var(--label)}
 .slegend-m.dot{width:8px;height:8px;border-radius:50%}
 .slegend-v{color:var(--label);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -4542,7 +4766,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .gl-stage.off>:not(.gl-off){opacity:.4}
 .gl-off{position:absolute;inset-inline:0;top:50%;transform:translateY(-50%);margin:auto;width:max-content;max-width:80%;padding:6px 16px;border-radius:99px;
   background:var(--surface);color:var(--label);font-size:var(--fs-subhead);font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-:root:not([data-theme="light"]) .gl-stage{--gl-wall:#151820;--gl-mat:rgba(44,46,52,.92);--gl-ink:#f2f4f8;--gl-ink-2:rgba(242,244,248,.62);--gl-btn:rgba(255,255,255,.12)}
+:root:not([data-theme="sage"]) .gl-stage{--gl-wall:#151820;--gl-mat:rgba(44,46,52,.92);--gl-ink:#f2f4f8;--gl-ink-2:rgba(242,244,248,.62);--gl-btn:rgba(255,255,255,.12)}
 .gl-stage-island{justify-content:flex-start;background:var(--surface-2);min-height:0}
 .gl-stage-android{background:var(--surface-2);min-height:0;padding:12px}
 .gl-stage-app{min-height:0;background:var(--bg);padding:0}
@@ -4657,7 +4881,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .brand-lockup-mark{display:inline-block;height:1.07em;width:calc(1.07em * 352 / 174);vertical-align:-.175em;margin-inline-end:.2em;fill:#a3e635}
 .brand-lockup-open{color:#eef1f6}
 .brand-lockup-gym{color:#a3e635}
-:root[data-theme="light"] .brand-lockup-open{color:#12151b}
+:root[data-theme="sage"] .brand-lockup-open{color:#12151b}
 
 /* Add set / Warm-up / Remove: 44px tall, the leading glyph on the card's content edge; wrapped siblings share the same edge */
 .wk-add{min-height:44px;margin-inline-start:-14px}

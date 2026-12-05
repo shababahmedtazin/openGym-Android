@@ -454,6 +454,7 @@ export default {
   "Tap a trained day for details · tap any other day to plan a session": "برای دیدن جزئیات، روی روز تمرین‌شده بزنید؛ برای برنامه‌ریزی جلسه، روی روز دیگری بزنید.",
   "{0} set": "{0} ست",
   "{0} sets": "{0} ست",
+  "{0} sets planned": "{0} ست برنامه‌ریزی‌شده",
   "no sets": "بدون ست",
   "Delete workout?": "تمرین حذف شود؟",
   "This removes it from your history for good.": "این آن را برای همیشه از تاریخچه شما حذف می‌کند.",

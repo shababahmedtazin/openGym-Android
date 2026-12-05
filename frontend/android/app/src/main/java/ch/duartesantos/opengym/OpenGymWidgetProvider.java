@@ -209,6 +209,7 @@ public class OpenGymWidgetProvider extends AppWidgetProvider {
             val = b.toString();
         }
         v.setTextViewText(value, val);
+        v.setTextColor(value, accent);
         v.setTextViewText(caption, row && !c.title.isEmpty() ? c.title + (c.caption.isEmpty() ? "" : " · " + c.caption) : c.caption);
         v.setViewVisibility(caption, row && c.title.isEmpty() && c.caption.isEmpty() ? View.GONE : View.VISIBLE);
         v.setContentDescription(value, c.title + ": " + c.value + ". " + c.caption);
@@ -236,7 +237,7 @@ public class OpenGymWidgetProvider extends AppWidgetProvider {
         }
     }
 
-    /** The app's accent (Settings → Look & Home), or its green when the snapshot has none. */
+    /** The app's accent (Settings → Look & Home), or volt when the snapshot has none. */
     static int accentOf(JSONObject snap) {
         try {
             String hex = snap == null ? null : snap.optString("accent", null);
@@ -244,13 +245,13 @@ public class OpenGymWidgetProvider extends AppWidgetProvider {
         } catch (Exception e) {
             // the default below
         }
-        return 0xFFA3E635;
+        return 0xFFFFD400;
     }
 
     /**
      * `accent` as text on `bg`: as it is while it reads at 3:1 (large text, an icon), otherwise
-     * darkened in steps until it does. The brand's green (#a3e635) is 1.5:1 on the light widget's
-     * white and comes out a deep lime there; on the dark card every accent stays as it is.
+     * darkened in steps until it does. The card is black now, so the accents stay as they are;
+     * volt reads 14.67:1 on it.
      */
     static int readableOn(int accent, int bg) {
         int c = accent;

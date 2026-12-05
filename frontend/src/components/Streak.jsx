@@ -7,7 +7,6 @@ import { reducedMotion } from '../lib/use-swipe-row.js'
 import { vibrate } from '../lib/sound.js'
 import Icon from './Icon.jsx'
 import { Button } from './ui.jsx'
-import { SeasonDeco } from './Seasonal.jsx'
 import { iconChoice } from '../lib/streak-icons.js'
 import { freezeLine } from '../lib/streak-explain.js'
 import { levelOf, earnedBadges, pinnedBadges, pinnedIds, togglePin, PIN_MAX } from '../lib/levels.js'
@@ -22,17 +21,17 @@ import { useUI } from '../store/useUI.js'
  * The streak's flame: filled, a warm gradient with a light core, where the icon set's `flame` is a
  * thin outline (warm-ups keep that one). It flickers a few times when it appears, then rests
  * (index.css .flame.lit), and stays still with reduced motion. 1em square like an icon, so it sits
- * where the icon sat and the seasonal Santa hat (spot "streak-flame") still lands on its tip.
+ * where the icon sat.
  * `lit` false (no streak yet) draws it in grey.
  */
 export function StreakFlame ({ className = '', style, lit = true, plain = false }) {
   const id = 'fl' + useId().replace(/[^a-zA-Z0-9]/g, '')
-  // Settings → Icons → Streak flame (lib/streak-icons.js): your own icon or emoji, in the same
-  // 1em box, tinted by index.css from its own colour. It wins over the openGym/Emoji switch.
+  // Settings → Look & Home → Streak flame (lib/streak-icons.js): your own icon or emoji, in the same
+  // 1em box, tinted by index.css from its own colour.
   // `plain` is the default flame whatever was picked (the picker's own "default" cell).
   const own = iconChoice({ flameIcon: useStore(s => s.S?.flameIcon) }, 'flame')
   if (own && !plain) return <OwnSymbol own={own} cls={'flame flame-own' + (lit ? ' lit' : ' out') + (className ? ' ' + className : '')} style={style} />
-  return <svg className={'flame' + (lit ? ' lit glyph-svg' : ' out') + (className ? ' ' + className : '')} style={style} viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">
+  return <svg className={'flame' + (lit ? ' lit' : ' out') + (className ? ' ' + className : '')} style={style} viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id={id + 'o'} x1="0" y1="1" x2="0" y2="0">
         <stop offset="0" className="flame-s1" />
@@ -50,7 +49,6 @@ export function StreakFlame ({ className = '', style, lit = true, plain = false 
     <g className="flame-i">
       <path fill={`url(#${id}i)`} d="M12.1 22c-2.1 0-3.6-1.4-3.6-3.3 0-1.8 1-3 2.2-4.1.1 1 .6 1.7 1.2 2-.1-1.8.6-3.3 1.9-4.4.1 1.6.8 2.5 1.5 3.4.6.8 1 1.6 1 2.8 0 2.2-1.7 3.6-4.2 3.6Z" />
     </g>
-    {lit && svgEmoji('🔥')}
   </svg>
 }
 
@@ -60,15 +58,8 @@ export const TIERS = ['bronze', 'silver', 'gold', 'platinum', 'legend']
 
 /** A medal on its ribbon, coloured by tier (index.css .medal-*), or `locked` for one still to earn.
     Decorative: the row it sits in says what it is. */
-// The emoji a medal is with Settings → Icons on Emoji (components/Glyph.jsx: the drawing hides and
-// the emoji, drawn in the same box, shows). One still to earn stays drawn.
-const MEDAL_EMOJI = { bronze: '🥉', silver: '🥈', gold: '🥇', platinum: '🏅', legend: '🏆' }
-// The emoji inside an svg of ours, in its 24×24 box, shown only with emoji chosen (index.css).
-const svgEmoji = e => <text className="glyph-e" x="12" y="19.5" textAnchor="middle" fontSize="19">{e}</text>
-
 export function Medal ({ tier = 'gold', className = '' }) {
-  const emoji = MEDAL_EMOJI[tier]
-  return <svg className={'medal medal-' + tier + (emoji ? ' glyph-svg' : '') + (className ? ' ' + className : '')} viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">
+  return <svg className={'medal medal-' + tier + (className ? ' ' + className : '')} viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">
     {/* Two straps crossing into a V: the right one is the left one mirrored, drawn first and a shade
         darker so it reads as the strap behind (it used to be a lopsided five-cornered patch). */}
     <path className="medal-rib medal-rib-back" d="M17 2.4h-3.7l-2.5 6.4 3.4 1.7Z" />
@@ -76,7 +67,6 @@ export function Medal ({ tier = 'gold', className = '' }) {
     <circle className="medal-disc" cx="12" cy="15.2" r="6.3" />
     <circle className="medal-ring" cx="12" cy="15.2" r="4.3" />
     <path className="medal-star" d="m12 12.6.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3Z" />
-    {emoji && svgEmoji(emoji)}
   </svg>
 }
 
@@ -103,15 +93,15 @@ function OwnSymbol ({ own, cls, style }) {
 }
 
 /**
- * The freeze's symbol: the snowflake (or ❄️ with Icons on Emoji), or the one picked in Settings →
- * Icons → Streak freeze. `on` false is a freeze still to earn: always the plain outline, so an
- * empty slot reads the same whatever was picked.
+ * The freeze's symbol: the snowflake, or the one picked in Settings → Look & Home → Streak freeze.
+ * `on` false is a freeze still to earn: always the plain outline, so an empty slot reads the same
+ * whatever was picked.
  */
 export function FreezeGlyph ({ on = true, className = '' }) {
   const own = iconChoice({ freezeIcon: useStore(s => s.S?.freezeIcon) }, 'freeze')
   if (on && own) return <OwnSymbol own={own} cls={'frz-g frz-own' + (className ? ' ' + className : '')} />
   return <span className={'frz-g' + (on ? ' glyph' : '') + (className ? ' ' + className : '')} aria-hidden="true">
-    <Icon name="snowflake" className={on ? 'on' : ''} />{on && <span className="glyph-e">❄️</span>}
+    <Icon name="snowflake" className={on ? 'on' : ''} />
   </span>
 }
 
@@ -345,6 +335,5 @@ export function StreakParty ({ S, info, tally }) {
   const tier = TIERS[STREAK_BADGES.indexOf(party.weeks)] || 'gold'
   return <PartyBanner text={text} className={party.kind === 'badge' ? 'is-badge' : 'is-week'} onClose={() => setParty(null)}
     icon={party.kind === 'badge' ? <Medal tier={tier} /> : <StreakFlame />}>
-    <SeasonDeco spot="streak-party" />
   </PartyBanner>
 }

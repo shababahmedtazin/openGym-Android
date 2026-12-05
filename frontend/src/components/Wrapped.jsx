@@ -14,13 +14,10 @@ import { useWrappedUI } from '../lib/wrapped-ui.js'
 import { yearStats, withYear, wrappedOf } from '../lib/wrapped.js'
 import { wrappedCards, layoutWrappedCard, drawWrappedCard } from '../lib/wrapped-cards.js'
 import { monthStats, monthCards, monthLabel, monthExtras, monthRange } from '../lib/month-story.js'
-import { useNutritionLink } from './SisterApps.jsx'
-import { daysIn } from '../lib/sister-nutrition.js'
 import { todayISO } from '../lib/format.js'
 import { cardPalette } from '../lib/card-draw.js'
 import { makeCanvas, toPng, currentAccent, isRtl } from '../lib/share-image.js'
 import { viewAspect, CARD_FONT } from '../lib/workout-card.js'
-import { reducedMotion } from '../lib/seasonal.js'
 import { t, useLang, dateLocale } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
 import BodyMap from './BodyMap.jsx'
@@ -100,6 +97,12 @@ function Card({ card, index, total, still, st, body, onHideBody }) {
   </div>
 }
 
+// Whether the system asks for reduced motion (was lib/seasonal.js reducedMotion):
+// the year's review plays still instead of drifting when it is on.
+const reducedMotion = () => {
+  try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches } catch (e) { return false }
+}
+
 export default function Wrapped() {
   const year = useWrappedUI(s => s.year)
   // Your month (v1.4.5, lib/month-story.js): the same stories for one calendar month.
@@ -109,17 +112,18 @@ export default function Wrapped() {
   const update = useStore(s => s.update)
   const lang = useLang()
   const st = useMemo(() => (month ? monthStats(S, month, todayISO()) : year ? yearStats(S, year) : null), [year, month, S.workouts, S.bodyweight, S.unit, S.weekStart, S.wrappedBody, S.exUnit]) // eslint-disable-line react-hooks/exhaustive-deps
-  // The month's runs and matches, and openNutrition's days when this device is linked (gm-hooks).
+  // The month's runs and matches. (openNutrition's days used to come from the linked sister
+  // app; that link is gone with SisterApps, so the month has no nutrition card.)
   const mRange = month ? monthRange(month, todayISO()) : null
-  const food = useNutritionLink(mRange)
-  const foodDays = mRange && food && food.show.story !== false ? daysIn(food, mRange.from, mRange.to) : null
-  const extras = useMemo(() => (month ? monthExtras(S, month, foodDays) : null), [month, S.activities, S.unit, food?.at, food?.show?.story]) // eslint-disable-line react-hooks/exhaustive-deps
+  const foodDays = null
+  const extras = useMemo(() => (month ? monthExtras(S, month, foodDays) : null), [month, S.activities, S.unit]) // eslint-disable-line react-hooks/exhaustive-deps
   const cards = useMemo(() => (month ? monthCards(st, S, extras) : wrappedCards(st, S)), [st, lang, extras]) // eslint-disable-line react-hooks/exhaustive-deps
   const open = month || year
   const label = month ? monthLabel(month) : String(year)
   const [i, setI] = useState(0)
   const [dir, setDir] = useState(1)
   const still = useMemo(() => reducedMotion(), [])
+
   // A sheet on top (Share) pauses the drifting glow: on phones it kept the GPU busy and the
   // picture took seconds to draw (#1103).
   const covered = useUI(s => s.sheets.length > 0)

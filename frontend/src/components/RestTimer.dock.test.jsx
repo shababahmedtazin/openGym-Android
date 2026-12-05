@@ -44,16 +44,16 @@ const sheetHost = () => {
 
 // v1.3.11: one docked row; the clock is a button that opens the wheel at the time left.
 describe('the docked rest bar', () => {
-  it('is one row: the clock with its label, then −15, +15, pause and Skip', () => {
+  it('is one row: the clock with its label, then +15, +30, pause and Skip', () => {
     act(() => useUI.getState().startRest(90, 0))
     mount()
     const bar = host.querySelector('#timer.rest')
     expect(bar.querySelector('button.tclock .t').textContent).toBe('1:30')
     expect(bar.querySelector('.tclock .lbl').textContent).toBe('Rest')
     expect([...bar.querySelectorAll('.acts > button')].map(b => b.getAttribute('aria-label') || (b.querySelector('.on') || b).textContent.trim()))
-      .toEqual(['Less time, 15 seconds', 'More time, 15 seconds', 'Pause', 'Skip'])
-    // What is drawn stays the short "15s" on both: only the spoken name tells them apart.
-    expect([...bar.querySelectorAll('.acts > button.adj')].map(b => b.textContent.trim())).toEqual(['15s', '15s'])
+      .toEqual(['More time, 15 seconds', 'More time, 30 seconds', 'Pause', 'Skip'])
+    // What is drawn stays the short "15s"/"30s": only the spoken name tells them apart.
+    expect([...bar.querySelectorAll('.acts > button.adj')].map(b => b.textContent.trim())).toEqual(['15s', '30s'])
     expect(bar.querySelector('.tclock').getAttribute('aria-label')).toBe('1:30. Change the time left')
   })
 

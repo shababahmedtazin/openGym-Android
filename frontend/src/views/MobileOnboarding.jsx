@@ -1,18 +1,19 @@
-// Mobile build only, first launch: the choice useStore.boot() couldn't make on its own — keep
-// everything on this device, or connect to a self-hosted openGym server instead. See
-// lib/remote.js for the pairing flow this hands off to.
+// Mobile build only, first launch: a 3-step wizard — your gym offline, log a set in 2 taps,
+// pick a theme — then straight in as a guest. The server-connect sheets below (ConnectSheet,
+// CfAccessSheet) are kept for the Connect flow and its tests; see lib/remote.js for the
+// pairing flow they hand off to.
 import { useState, useRef, useEffect } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { openLostAccess } from '../components/LostAccess.jsx'
 import { t } from '../lib/i18n.js'
 import BrandLogo from '../components/BrandLogo.jsx'
+import Icon from '../components/Icon.jsx'
+import { THEMES, migrateTheme } from '../lib/themes.js'
 import { Button } from '../components/ui.jsx'
 import { askAddDeviceData } from '../sheets.jsx'
 import { normalizeServerUrl } from '../lib/remote.js'
 import { loadCfAccess, saveCfAccess } from '../lib/cf-access.js'
 import { useSheetKeyboard } from '../lib/use-sheet-keyboard.js'
-import { useOfflineBuild } from '../lib/use-offline-build.js'
 import { serverConfig } from '../lib/api.js'
 import { oidcOn, oidcLabel } from '../lib/oidc.js'
 
@@ -171,38 +172,61 @@ export function ConnectSheet({ close, initialUrl = '', again = false }) {
     <Button variant={provider ? undefined : 'primary'} onClick={go} disabled={busy}>{busy ? t('Connecting…') : t('Connect')}</Button>
     <div style={{ height: 10 }} />
     <Button icon="key" onClick={() => openCfAccess(normalizeServerUrl(url) || '')} disabled={busy}>{t('Cloudflare Access')}</Button>
-    <Button variant="ghost" className="dim" onClick={openLostAccess} disabled={busy}>{t('Lost access?')}</Button>
   </div>
 }
 
+// First launch, offline only (this fork has no server to connect to): three screens, one
+// idea each. The theme pick writes S.theme at once, so the choice previews live; Super
+// Contrast is the default (lib/themes.js DEFAULT_THEME).
 export default function MobileOnboarding() {
-  const { chooseLocalMode } = useStore()
-  // openGym Offline (lib/build-caps.js): there is no server to connect to, so one way in.
-  const offline = useOfflineBuild()
-  const head = <>
-    {/* The official lockup (assets/logo), not an icon from the app's set. */}
-    <h1 style={{ margin: '0 0 10px', display: 'flex', justifyContent: 'center' }}><BrandLogo size={36} /></h1>
-  </>
+  const { chooseLocalMode, update } = useStore()
+  const S = useStore(s => s.S)
+  const [step, setStep] = useState(0)
+  const current = migrateTheme(S.theme || 'super')
   const wrap = { display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: '78vh', textAlign: 'center' }
+  const dots = <div className="row" style={{ justifyContent: 'center', gap: 8, marginBottom: 24 }} aria-hidden="true">
+    {[0, 1, 2].map(i => <span key={i} style={{ width: 8, height: 8, borderRadius: '50%',
+      background: i === step ? 'var(--acc)' : 'var(--surface-3)' }} />)}
+  </div>
   return (
     <div className="narrow" style={wrap}>
-      {head}
-      {offline ? <>
-        <div className="muted" style={{ marginBottom: 34 }}>{t('openGym Offline has no internet permission. Your training stays on this phone, full stop.')}</div>
-        <Button variant="primary" icon="lock" onClick={() => chooseLocalMode()}>{t('Let’s go')}</Button>
+      {/* The official lockup (assets/logo), not an icon from the app's set. */}
+      <h1 style={{ margin: '0 0 10px', display: 'flex', justifyContent: 'center' }}><BrandLogo size={36} /></h1>
+      {dots}
+      {step === 0 && <>
+        <h2 className="t-large" style={{ fontWeight: 700, margin: '0 0 10px' }}>{t('Your gym, offline')}</h2>
+        <div className="muted" style={{ marginBottom: 34, lineHeight: 1.5 }}>{t('openGym Offline has no internet permission. Your training stays on this phone, full stop.')}</div>
+        <Button variant="primary" onClick={() => setStep(1)}>{t('Next')}</Button>
         <div className="dim small" style={{ marginTop: 26, lineHeight: 1.5 }}>
           {t('Back it up now and then in Settings, Data & backup. A file on your phone is the only copy there is.')}
         </div>
-      </> : <>
-      <div className="muted" style={{ marginBottom: 34 }}>{t('How do you want to use openGym?')}</div>
-      <Button variant="primary" icon="lock" onClick={() => chooseLocalMode()}>{t('Use on this device')}</Button>
-      <div style={{ height: 10 }} />
-      <Button icon="cloud" onClick={() => useUI.getState().openSheet(close => <ConnectSheet close={close} />)}>{t('Connect to my server')}</Button>
-      <div className="dim small" style={{ marginTop: 26, lineHeight: 1.5 }}>
-        {t('Local keeps everything on this phone. Connecting syncs to your own openGym server instead. You can switch later in Settings.')}
-      </div>
-      <div style={{ height: 18 }} />
-      <Button icon="gear" onClick={() => openCfAccess()}>{t('Connection settings')}</Button>
+      </>}
+      {step === 1 && <>
+        <h2 className="t-large" style={{ fontWeight: 700, margin: '0 0 10px' }}>{t('Log a set in 2 taps')}</h2>
+        <div className="muted" style={{ marginBottom: 34, lineHeight: 1.5 }}>{t('Pick a routine and tap Start. Finish a set, tap the check — the rest timer starts itself.')}</div>
+        <Button variant="primary" onClick={() => setStep(2)}>{t('Next')}</Button>
+      </>}
+      {step === 2 && <>
+        <h2 className="t-large" style={{ fontWeight: 700, margin: '0 0 10px' }}>{t('Pick a theme')}</h2>
+        <div className="muted" style={{ marginBottom: 20, lineHeight: 1.5 }}>{t('Super Contrast is the default. Pick the one you like — it applies right away.')}</div>
+        <div style={{ display: 'grid', gap: 8, marginBottom: 24, textAlign: 'start' }}>
+          {THEMES.map(th => {
+            const on = current === th.id
+            return <button key={th.id} type="button" onClick={() => update(s => { s.theme = th.id })}
+              aria-label={th.name} aria-pressed={on}
+              style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 10, borderRadius: 14,
+                border: on ? `2px solid ${th.acc}` : '2px solid var(--sep)',
+                background: 'var(--surface)', color: 'var(--label)', textAlign: 'left' }}>
+              <span aria-hidden style={{ display: 'flex', width: 44, height: 28, borderRadius: 6, overflow: 'hidden', border: '1px solid var(--sep)', flex: 'none' }}>
+                <span style={{ flex: 1, background: th.bg }} />
+                <span style={{ flex: 1, background: th.acc }} />
+              </span>
+              <span style={{ fontWeight: on ? 700 : 400 }}>{th.name}</span>
+              {on && <span style={{ marginInlineStart: 'auto' }}><Icon name="check" /></span>}
+            </button>
+          })}
+        </div>
+        <Button variant="primary" icon="lock" onClick={() => chooseLocalMode()}>{t('Let’s go')}</Button>
       </>}
     </div>
   )

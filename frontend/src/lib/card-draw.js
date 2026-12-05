@@ -4,7 +4,6 @@
 // lib/share-image.js gets the picture out of the app. No exercise picture or clip is ever drawn
 // on a card (the licence keeps those inside the app, NOTICE.md).
 
-import { inkIn } from './accent.js'
 
 // 9:16 for Stories and Reels, 1:1 for a feed or a chat.
 export const FORMATS = { story: { width: 1080, height: 1920 }, square: { width: 1080, height: 1080 } }
@@ -45,14 +44,22 @@ export function mixColor(a, b, p) {
 }
 
 // The accent as words on a light card: the accent darkened by 38 %, as before, while that reads at
-// 4.5:1 on the card's page and tiles; a lighter accent (the brand's #a3e635, a yellow, a pastel of
-// the user's own) keeps going down its own hue until it does (lib/accent.js inkIn, 1.4.5).
+// 4.5:1 on the card's page and tiles; a lighter accent (the brand's #a3e635, a yellow, a pastel)
+// keeps going down its own hue until it does, in small steps of black mixed in.
+// A readable dark shade of `hex` on a light card, 4.5:1 or better on the page and a tile.
+const inkOnLight = hex => {
+  for (let i = 1; i <= 50; i++) {
+    const c = mixColor(hex, '#000000', 1 - i * 0.02)
+    if (contrast(c, '#f2f2f7') >= 4.5 && contrast(c, '#ffffff') >= 4.5) return c
+  }
+  return '#000000'
+}
 export function accTextOnLight(a) {
   const mixed = mixColor(a, '#000000', 0.62)
   if (contrast(mixed, '#f2f2f7') >= 4.5 && contrast(mixed, '#ffffff') >= 4.5) return mixed
   const p = parseColor(a)
   const hex = p ? '#' + p.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('') : null
-  return hex ? inkIn(hex, 'light') : mixed
+  return hex ? inkOnLight(hex) : mixed
 }
 
 export function cardPalette(style, acc = BRAND.green) {

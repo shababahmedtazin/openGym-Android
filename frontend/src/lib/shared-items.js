@@ -11,7 +11,6 @@ import { normalizeMediaRef } from './media-refs.js'
 import { soundsOf, addSound, SOUNDS_MAX } from './user-sounds.js'
 import { buildPlanBundle, parsePlan, mergePlan } from './plan-share.js'
 import { iconChoice } from './streak-icons.js'
-import { accentValue } from './accent.js'
 import { dayPhotosOf } from './day-photos.js'
 
 /* The kinds, in the order of the Community tabs. `take` false: browse only (a profile picture is
@@ -88,8 +87,7 @@ export function ownItems(S, type) {
       }))
     case 'look': {
       const flame = iconChoice(S, 'flame'), freeze = iconChoice(S, 'freeze')
-      const accent = accentValue(S)
-      const payload = { ...(flame ? { flame } : {}), ...(freeze ? { freeze } : {}), ...(accent ? { accent } : {}) }
+      const payload = { ...(flame ? { flame } : {}), ...(freeze ? { freeze } : {}) }
       return Object.keys(payload).length ? [{ src: 'look:current', title: t('My look'), payload }] : []
     }
     case 'measures': {
@@ -209,10 +207,6 @@ export function applyImport(s, res, { exId } = {}) {
         const next = { k, v: x.v, ...(typeof x.c === 'string' ? { c: x.c } : {}) }
         // Only what this app knows how to draw: anything else stays as it was.
         if (iconChoice({ [kind === 'flame' ? 'flameIcon' : 'freezeIcon']: next }, kind)) s[kind === 'flame' ? 'flameIcon' : 'freezeIcon'] = next
-      }
-      if (typeof p.accent === 'string') {
-        if (/^#[0-9a-f]{6}$/i.test(p.accent)) { s.accent = 'custom'; s.accentCustom = p.accent.toLowerCase() }
-        else if (/^[a-z]{3,12}$/.test(p.accent) && accentValue({ accent: p.accent }) === p.accent) s.accent = p.accent
       }
       return t('Got it. Wearing it now.')
     }

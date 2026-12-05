@@ -1,6 +1,6 @@
 // The text inks the 1.4.5 design review settled on, measured from index.css: every grey that
 // carries words, the accent as text (--acc-ink) and the gold as text (--gold-ink) reach 4.5:1 on
-// both the page (--bg) and a card (--surface), in both themes. The tertiary --label-3 is left out
+// both the page (--bg) and a card (--surface), in all five themes. The tertiary --label-3 is left out
 // on purpose: it is for placeholders, disabled controls and hairline icons, not for reading.
 import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
@@ -19,35 +19,40 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
 const over = ({ rgb, a }, bg) => rgb.map((c, i) => c * a + bg[i] * (1 - a))
 const on = (ink, bg) => ratio(over(parse(ink), bg), bg)
 
-const dark = rule(':root'), light = rule(':root[data-theme="light"]')
+const themes = [
+  ['super', rule(':root')],
+  ['fiery', rule(':root[data-theme="fiery"]')],
+  ['summer', rule(':root[data-theme="summer"]')],
+  ['olive', rule(':root[data-theme="olive"]')],
+  ['sage', rule(':root[data-theme="sage"]')],
+]
 const grounds = decls => [hex(token(decls, '--bg')), hex(token(decls, '--surface'))]
 
 describe('design review 1.4.5: text inks', () => {
-  it('secondary text reads at 4.5:1 in both themes', () => {
-    for (const decls of [dark, light]) for (const g of grounds(decls)) expect(on(token(decls, '--label-2'), g)).toBeGreaterThanOrEqual(4.5)
+  it('secondary text reads at 4.5:1 in all five themes', () => {
+    for (const [name, decls] of themes) for (const g of grounds(decls)) expect(on(token(decls, '--label-2'), g), name).toBeGreaterThanOrEqual(4.5)
   })
   it('.dim text uses --label-dim, which reads at 4.5:1', () => {
     expect(rule('.dim')).toMatch(/color:var\(--label-dim\)/)
-    for (const g of grounds(dark)) expect(on(token(dark, '--label-dim'), g)).toBeGreaterThanOrEqual(4.5)
-    expect(token(light, '--label-dim')).toBe('var(--label-2)')
+    for (const [name, decls] of themes) for (const g of grounds(decls)) expect(on(token(decls, '--label-dim'), g), name).toBeGreaterThanOrEqual(4.5)
   })
-  it('every preset accent as text reaches 4.5:1 in the light theme', () => {
-    const inks = [...css.matchAll(/:root\[data-theme="light"\]\[data-accent="(\w+)"\]\s*\{\s*--acc-ink:(#\w+)/g)]
-    expect(inks.map(m => m[1]).sort()).toEqual(['brand', 'gold', 'lime', 'orange', 'pink', 'red', 'sky', 'teal', 'violet'])
-    for (const [, name, ink] of inks) for (const g of grounds(light)) expect(on(ink, g), name).toBeGreaterThanOrEqual(4.5)
+  it('every theme\'s accent as text reaches 4.5:1', () => {
+    for (const [name, decls] of themes) for (const g of grounds(decls)) expect(on(token(decls, '--acc-ink'), g), name).toBeGreaterThanOrEqual(4.5)
   })
-  it('the gold ink reaches 4.5:1 in the light theme', () => {
-    const gold = css.match(/--gold-ink:(#[0-9a-f]{6})/i)[1]
-    for (const g of grounds(light)) expect(on(gold, g)).toBeGreaterThanOrEqual(4.5)
+  it('the gold ink reaches 4.5:1 in every theme', () => {
+    for (const [name, decls] of themes) for (const g of grounds(decls)) expect(on(token(decls, '--gold-ink'), g), name).toBeGreaterThanOrEqual(4.5)
   })
 })
 
 // The shared rules the review fixed, each one a bug that showed on several screens.
 describe('design review 1.4.5: shared rules', () => {
-  it('raises the chosen segment in the dark theme (lighter than its track)', () => {
-    const track = rule(':root:not([data-theme="light"]) .seg'), thumb = rule(':root:not([data-theme="light"]) .seg-sel')
+  // Phase 3d: the chosen segment is the volt fill in every theme, with the accent edge
+  // Fiery needs — the old raised-grey thumb (#636366) is gone.
+  it('the chosen segment is the volt fill in every theme', () => {
+    const track = rule(':root:not([data-theme="sage"]) .seg'), thumb = rule('.seg-sel')
     expect(track).toMatch(/background:rgba\(118,118,128,\.24\)/)
-    expect(thumb).toMatch(/background:#636366/)
+    expect(thumb).toMatch(/background:var\(--acc\)/)
+    expect(thumb).toMatch(/border:2px solid var\(--acc-edge\)/)
   })
   it('styles a subtitle and the small line over a title wherever they sit', () => {
     expect(rule('.ss')).toMatch(/color:var\(--label-2\)/)
@@ -68,14 +73,14 @@ describe('design review 1.4.5: shared rules', () => {
 // The 1.4.5 features pass: the new features' rules live in index.css (insights.css folded in) and
 // follow the redesign's tokens.
 describe('1.4.5 features pass', () => {
-  const lightInk = name => css.match(new RegExp(`:root\\[data-theme="light"\\]\\{[^}]*${name}:(#[0-9a-f]{6})`, 'i'))?.[1]
-  it('the status inks reach 4.5:1 in the light theme and are the system colours in the dark', () => {
+  it('the status inks reach 4.5:1 in every theme and are the system colours in Super Contrast', () => {
     for (const name of ['--green-ink', '--orange-ink']) {
-      const ink = lightInk(name)
-      expect(ink, name).toBeTruthy()
-      for (const g of grounds(light)) expect(on(ink, g), name).toBeGreaterThanOrEqual(4.5)
+      for (const [tname, decls] of themes) for (const g of grounds(decls)) expect(on(token(decls, name), g), `${tname} ${name}`).toBeGreaterThanOrEqual(4.5)
     }
-    expect(css).toMatch(/--green-ink:var\(--green\); --orange-ink:var\(--orange\)/)
+    // In Super Contrast the inks ARE the system colours (the base :root defines both the same).
+    const superDecls = themes[0][1]
+    expect(token(superDecls, '--green-ink')).toBe(token(superDecls, '--green'))
+    expect(token(superDecls, '--orange-ink')).toBe(token(superDecls, '--orange'))
   })
   it('no separate insights stylesheet any more', async () => {
     const { existsSync } = await import('node:fs')
@@ -115,9 +120,9 @@ describe('1.4.5 features pass', () => {
     expect(rule('.wsets-home')).toMatch(/min-height:44px/)
     expect(rule('.wsets-home:active')).toMatch(/var\(--press-fill\)/)
   })
-  it('the weekly-sets band keeps a plain colour before its color-mix, in both themes', () => {
+  it('the weekly-sets band keeps a plain colour before its color-mix, in the dark and light themes', () => {
     expect(rule('.sbar-band')).toMatch(/background:rgba\([^)]+\);background:color-mix/)
-    expect(rule(':root[data-theme="light"] .sbar-band')).toMatch(/background:rgba\([^)]+\);background:color-mix/)
+    expect(rule(':root[data-theme="sage"] .sbar-band')).toMatch(/background:rgba\([^)]+\);background:color-mix/)
   })
   it('the features use text roles and logical properties', () => {
     const feature = [...css.matchAll(/(\.(?:settrend|setnote|wsets|slevel|recap|about-|wkleft)[^{]*)\{([^}]*)\}/g)]
@@ -129,7 +134,7 @@ describe('1.4.5 features pass', () => {
   })
   it('a ticked set fades its parts, not the number that carries the arrow', () => {
     expect(rule('.setrow.done')).toBe('')
-    expect(rule('.setrow.done>*:not(.n)')).toMatch(/opacity:\.6\b/)
+    expect(rule('.setrow.done>*:not(.n)')).toMatch(/opacity:\.65\b/)
     expect(rule('.setrow.done .n')).toMatch(/background:var\(--acc\);color:var\(--on-acc\)/)
   })
 })
@@ -146,10 +151,9 @@ describe('Integrations pass', () => {
     // words never in the bare system colours; a glyph (3:1 is its bar) may match its red row's text
     for (const [sel, decls] of intg.map(m => [m[1], m[2]])) if (!/-i$/.test(sel.trim())) expect(decls, sel).not.toMatch(/(^|;)color:var\(--(green|orange|red|acc)\)/)
   })
-  it('the red ink reaches 4.5:1 in the light theme and is the system red in the dark', () => {
-    const ink = css.match(/:root\[data-theme="light"\]\{[^}]*--red-ink:(#[0-9a-f]{6})/i)[1]
-    for (const g of grounds(light)) expect(on(ink, g)).toBeGreaterThanOrEqual(4.5)
-    expect(css).toMatch(/--red-ink:var\(--red\)/)
+  it('the red ink reaches 4.5:1 in every theme and is the system red in Super Contrast', () => {
+    for (const [tname, decls] of themes) for (const g of grounds(decls)) expect(on(token(decls, '--red-ink'), g), tname).toBeGreaterThanOrEqual(4.5)
+    expect(token(themes[0][1], '--red-ink')).toBe(token(themes[0][1], '--red'))
   })
   it('text roles, logical properties, the row press tier', () => {
     for (const [sel, decls] of intg.map(m => [m[1], m[2]])) {
@@ -227,7 +231,8 @@ describe('Card dismiss pass', () => {
     expect(rule('.tap-main::after')).toMatch(/position:absolute;inset:0;z-index:1/)
     expect(css).toMatch(/:where\(\.tap-host\) :where\(button, a\[href\], input, select, textarea, \[role="button"\]\):not\(\.tap-main\)\{z-index:2\}/)
     expect(rule('.tap-main:focus-visible::after')).toMatch(/outline:2\.5px solid var\(--acc-ink\)/)
-    expect(css).toMatch(/\.card\.tap-host:has\(\.tap-main:active\)\{transform:scale\(var\(--press-scale-card\)\)\}/)
+    // Phase 3d: a pressed card's border turns volt as well as the scale.
+    expect(css).toMatch(/\.card\.tap-host:has\(\.tap-main:active\)\{transform:scale\(var\(--press-scale-card\)\);border-color:var\(--acc\)\}/)
     expect(css).toMatch(/\.item\.tap-host:has\(\.tap-main:active\),\.wd-ex\.tap-host:has\(\.tap-main:active\)\{background:var\(--press-fill\)\}/)
     // a row's own fill no longer fires when one of its buttons is pressed
     expect(rule('.item:active')).toBe('')

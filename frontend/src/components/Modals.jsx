@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useUI } from '../store/useUI.js'
+import { t } from '../lib/i18n.js'
+import Icon from './Icon.jsx'
 import { keyboardOpen } from '../lib/viewport-guard.js'
 import { dismissesOnRelease, scrolledAboveTop } from '../lib/sheet-dismiss.js'
 import { trapTab, canTakeFocusBack } from '../lib/focus-trap.js'
@@ -166,6 +168,7 @@ function Sheet({ sheet }) {
       <div className="sheet" ref={el => { ref.current = el; box.current = el }} {...dialog} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
         onMouseDown={onMouseDown} onMouseMove={onMouseMove} onMouseUp={onMouseUp} onMouseLeave={onMouseUp}>
         <div className="grab" />
+        {!sheet.locked && <button type="button" className="sheet-x" aria-label={t('Close')} onClick={close}><Icon name="xmark" /></button>}
         {sheet.render(close)}
       </div>
     </div>

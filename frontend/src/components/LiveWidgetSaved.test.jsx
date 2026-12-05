@@ -30,7 +30,7 @@ vi.mock('react-router-dom', () => ({ useNavigate: () => (...a) => mocks.navs.pus
 vi.mock('../lib/mobile.js', () => ({ MOBILE: false, nativePlatform: async () => null }))
 vi.mock('@capacitor/core', () => ({ registerPlugin: () => ({}) }))
 
-const { default: LiveWidgetSettings, LiveWidgetCustomise } = await import('./LiveWidgetSettings.jsx')
+const { default: LiveWidgetSettings } = await import('./LiveWidgetSettings.jsx')
 const LL = await import('../lib/live-layout.js')
 
 let host, root
@@ -72,7 +72,6 @@ describe('a profile saved before the rework', () => {
     const want = { 'Heart rate': false, 'What’s next': false, 'Time since start': true, 'Exercise picture': true, 'Effort (RIR)': false, 'Record hints': false, Calories: true, 'Weight and reps': true, '+15 s on rests': false, 'Next exercise': false, Pause: true, 'Show a strip in the workout': true }
     for (const [title, on] of Object.entries(want)) expect(checked(title), title).toBe(on)
     expect(host.querySelector('.gl-look button.on').textContent).toBe('Clean')
-    expect(rowOf('Per exercise type').querySelector('.lrow-v').textContent).toBe('Holds')
     expect(mocks.S.liveWidget).toEqual(stored)
   })
   it('a partial or damaged v2 keeps what it says and takes the defaults for the rest', async () => {
@@ -82,7 +81,6 @@ describe('a profile saved before the rework', () => {
     expect(checked('Heart rate')).toBe(true)
     expect(checked('+15 s on rests')).toBe(true)
     expect(host.querySelector('.gl-look button.on').textContent).toBe('Detailed')
-    expect(rowOf('Per exercise type').querySelector('.lrow-v').textContent).toBe('Strength')
     // The first flip stores a clean v2 with the old choices in it.
     await flip('Pause')
     expect(mocks.S.liveWidget).toMatchObject({ v: 2, look: 'detailed', kinds: { lift: { b: ['pause'] } } })
@@ -97,18 +95,6 @@ describe('a profile saved before the rework', () => {
     await flip('Calories')
     expect(mocks.S.liveWidget.show).toMatchObject({ calories: false, heart: true, elapsed: true, picture: true })
     expect(mocks.S.liveWidget.buttons).toMatchObject({ adjust: true, pause: true })
-  })
-  it('a kind with its own picks opens Per exercise type with “Own setup” on and those picks ticked', async () => {
-    mocks.S.liveWidget = { kinds: { lift: { d: ['notes'], b: ['pause', 'addSet'] } } }
-    await render(<LiveWidgetCustomise />)
-    const row = name => [...host.querySelectorAll('.lrow')].find(r => r.querySelector('.lrow-t')?.textContent === name)
-    const on = name => row(name).querySelector('[role="switch"]').getAttribute('aria-checked') === 'true'
-    expect(on('Own setup for Strength')).toBe(true)
-    expect(on('Notes')).toBe(true)
-    expect(on('Effort')).toBe(false)
-    expect(on('Pause')).toBe(true)
-    expect(on('Add set')).toBe(true)
-    expect(on('Next exercise')).toBe(false)
   })
   it('the master switch is no part of the profile: nothing of it is ever written to S', async () => {
     mocks.S.liveWidget = { look: 'clean' }
@@ -152,23 +138,5 @@ describe('every control reaches what it claims to change', () => {
     await render(<LiveWidgetSettings />)
     await flip('Record hints')
     expect(detailsFor(glanceOf(mocks.S), 'lift')).not.toContain('record')
-  })
-  it('Per exercise type: each pick of a kind with its own setup changes that kind’s payload', async () => {
-    mocks.S.liveWidget = { buttons: { adjust: true }, kinds: { lift: { d: [], b: [] } } }
-    await render(<LiveWidgetCustomise />)
-    const rows = () => [...host.querySelectorAll('.lrow')].slice(1)
-    const names = rows().map(r => r.querySelector('.lrow-t').textContent)
-    expect(names.length).toBeGreaterThan(8)
-    const stored = () => JSON.stringify(mocks.S.liveWidget.kinds.lift)
-    for (const name of names) {
-      const was = stored()
-      const before = payload()
-      await click(rows().find(r => r.querySelector('.lrow-t').textContent === name).querySelector('[role="switch"]'))
-      await rerender(<LiveWidgetCustomise />)
-      expect(stored(), name).not.toBe(was)
-      // Equipment and Notes wait for an exercise that has them, Warm-up for a warm-up row: the
-      // samples have none, and the rows say what they wait for (detailNote). All others show now.
-      if (!['Equipment', 'Notes', 'Warm-up'].includes(name)) expect(payload(), name).not.toBe(before)
-    }
   })
 })

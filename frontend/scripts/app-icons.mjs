@@ -7,17 +7,17 @@
  * every machine, which the test checks. A variant with `art` (Halloween) is a hand-made SVG
  * instead, drawn by the small renderer below (rect, circle, line, polyline, polygon, one radial
  * gradient). Written per variant:
- *   resources/icons/<id>.svg                                  the source (the glyph ones only)
+ *   resources/icons/<id>.svg                                  the source
  *   public/app-icons/<id>.png                                 112 px preview for the settings row
- *   ios/App/App/Assets.xcassets/AppIcon-<Name>.appiconset/    1024 px, opaque (Apple refuses alpha)
  *   android/app/src/main/res/mipmap-<dpi>/ic_launcher_<id>{,_round,_foreground}.png
  *   android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_<id>{,_round}.xml
  *   android/app/src/main/res/values/app_icons.xml             the adaptive icons' background colours
  *   android/app/src/main/res/drawable/ic_launcher_monochrome.xml  the glyph alone, for Android 13's
  *                                                             themed icons (Material You, #311); every
  *                                                             adaptive icon names it, the default too
- * The default icon keeps the files @capacitor/assets made for it (docs/MOBILE.md); only its
- * preview comes from here.
+ * The first variant, Super Contrast, is the one a new install starts with: the manifest enables
+ * its alias, and it gets its files from here like every variant (the old @capacitor/assets
+ * default files are gone with the old icons).
  *
  * Usage: node scripts/app-icons.mjs            write everything
  *        node scripts/app-icons.mjs --check    exit 1 when a committed file differs from a fresh draw */
@@ -33,7 +33,6 @@ const RES = 'android/app/src/main/res'
 // Launcher icon in px per density (48 dp), and the adaptive layer (108 dp) beside it.
 export const DENSITIES = { ldpi: 0.75, mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 }
 export const PREVIEW = 112
-export const IOS_SIZE = 1024
 
 /** The glyph's rectangles, in the 512 grid of resources/icon.svg: one source for every icon. */
 export function glyph(svg = readFileSync(join(ROOT, 'resources/icon.svg'), 'utf8')) {
@@ -158,7 +157,7 @@ export function scene(svg) {
   return shapes.reverse()   // topmost first
 }
 
-/** A hand-made icon `size` px square, 4x4 samples per pixel: opaque (iOS, Android square and
+/** A hand-made icon `size` px square, 4x4 samples per pixel: opaque (Android square and
  *  adaptive layer), or cut to a circle with alpha at the edge (Android round). */
 export function drawArt(svg, size, { round = false } = {}) {
   const shapes = scene(svg)
@@ -262,33 +261,13 @@ export const monochrome = rects => `<?xml version="1.0" encoding="utf-8"?>
 </vector>
 `
 
-const iosContents = `{
-  "images" : [
-    {
-      "filename" : "icon-1024.png",
-      "idiom" : "universal",
-      "platform" : "ios",
-      "size" : "1024x1024"
-    }
-  ],
-  "info" : {
-    "author" : "xcode",
-    "version" : 1
-  }
-}
-`
-
 /** Every file this script owns, as [path relative to frontend/, () => contents]: drawn on demand. */
 export function files(rects = glyph()) {
   const out = []
   const colors = []
   for (const v of APP_ICON_VARIANTS) {
     out.push([`public/app-icons/${v.id}.png`, () => draw(v, PREVIEW, { rects })])
-    if (v.id === 'default') continue
-    if (!v.art) out.push([`resources/icons/${v.id}.svg`, () => svgOf(v, rects)])
-    const set = `ios/App/App/Assets.xcassets/${v.ios}.appiconset`
-    out.push([`${set}/Contents.json`, () => iosContents])
-    out.push([`${set}/icon-1024.png`, () => draw(v, IOS_SIZE, { rects })])
+    out.push([`resources/icons/${v.id}.svg`, () => svgOf(v, rects)])
     for (const [dpi, f] of Object.entries(DENSITIES)) {
       out.push([`${RES}/mipmap-${dpi}/ic_launcher_${v.id}.png`, () => draw(v, Math.round(48 * f), { rects })])
       out.push([`${RES}/mipmap-${dpi}/ic_launcher_${v.id}_round.png`, () => draw(v, Math.round(48 * f), { rects, round: true })])

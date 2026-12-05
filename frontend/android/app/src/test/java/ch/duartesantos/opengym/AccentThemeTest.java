@@ -13,17 +13,17 @@ public class AccentThemeTest {
 
     @Test
     public void ownColourTakesTheClosestPreset() {
-        assertEquals(2, AccentTheme.presetFor("#0066ff"));   // a blue: sky
-        assertEquals(1, AccentTheme.presetFor("#22cc55"));   // a green: lime
-        assertEquals(0, AccentTheme.presetFor("#B0F040"));   // a light lime: the brand's green
-        assertEquals(8, AccentTheme.presetFor("#FFE000"));   // a yellow: gold, case does not matter
+        assertEquals(4, AccentTheme.presetFor("#0066ff"));   // a blue: sage is the nearest of the five
+        assertEquals(4, AccentTheme.presetFor("#22cc55"));   // a green: sage is the nearest of the five
+        assertEquals(0, AccentTheme.presetFor("#B0F040"));   // a light lime: Super's volt
+        assertEquals(0, AccentTheme.presetFor("#FFE000"));   // a yellow: Super's volt, case does not matter
     }
 
     @Test
-    public void theBrandGreenComesFirst() {
-        assertEquals("brand", AccentTheme.NAMES[0]);
-        assertEquals(0xa3e635, AccentTheme.COLORS[0]);
-        assertEquals("lime", AccentTheme.NAMES[1]);
+    public void theSuperVoltComesFirst() {
+        assertEquals("super", AccentTheme.NAMES[0]);
+        assertEquals(0xffd400, AccentTheme.COLORS[0]);
+        assertEquals("fiery", AccentTheme.NAMES[1]);
     }
 
     @Test

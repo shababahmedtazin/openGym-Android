@@ -10,4 +10,9 @@
     <color name="ic_launcher_violet_background">#bf5af2</color>
     <color name="ic_launcher_halloween_background">#0d0517</color>
     <color name="ic_launcher_christmas_background">#070b16</color>
+    <color name="ic_launcher_super_background">#000000</color>
+    <color name="ic_launcher_fiery_background">#002F49</color>
+    <color name="ic_launcher_summer_background">#023047</color>
+    <color name="ic_launcher_olive_background">#273617</color>
+    <color name="ic_launcher_sage_background">#F7E1D6</color>
 </resources>

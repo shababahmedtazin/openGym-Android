@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The streak explained in the calendar (components/StreakCalendar.jsx in sheets.jsx Calendar):
 // a mark per week, the frozen week washed, a tapped week's reason, the how-to once. And your own
-// flame and freeze (components/StreakIconPicker.jsx) replacing the defaults everywhere.
+// flame and freeze (stored in the state) replacing the defaults everywhere.
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
@@ -10,7 +10,6 @@ import { useUI } from '../store/useUI.js'
 import { calendarSheet } from '../sheets.jsx'
 import { isoOf, todayISO, weekKey } from '../lib/format.js'
 import { StreakFlame, Freezes } from './Streak.jsx'
-import { StreakIconPicker } from './StreakIconPicker.jsx'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -133,21 +132,4 @@ describe('your own flame and freeze', () => {
     expect(el.querySelector('svg.flame')).toBeTruthy()
   })
 
-  it('the picker stores an icon, an emoji with its colour, and resets', () => {
-    const el = mount(<StreakIconPicker kind="flame" close={() => {}} />)
-    const heart = el.querySelector('.sip-grid [aria-label="Heart"]')
-    act(() => heart.click())
-    expect(useStore.getState().S.flameIcon).toEqual({ k: 'icon', v: 'heart', c: '#ff375f' })
-    expect(heart.getAttribute('aria-checked')).toBe('true')
-    const input = el.querySelector('.sip-input')
-    const set = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
-    act(() => { set.call(input, 'nope'); input.dispatchEvent(new Event('input', { bubbles: true })) })
-    expect(el.querySelector('.sip-bad')).toBeTruthy()
-    expect(useStore.getState().S.flameIcon.v).toBe('heart')
-    act(() => { set.call(input, '🌶️'); input.dispatchEvent(new Event('input', { bubbles: true })) })
-    const v = useStore.getState().S.flameIcon
-    expect(v.k).toBe('emoji'); expect(v.v).toBe('🌶️'); expect(v.c).toMatch(/^#[0-9a-f]{6}$/)
-    act(() => [...el.querySelectorAll('button')].find(b => b.textContent === 'Reset to default').click())
-    expect(useStore.getState().S.flameIcon).toBeUndefined()
-  })
 })

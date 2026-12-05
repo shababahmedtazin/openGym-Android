@@ -468,6 +468,7 @@ export default {
   // --- workout lifecycle ---
   '{0} set': '{0} Satz',
   '{0} sets': '{0} Sätze',
+  '{0} sets planned': '{0} Sätze geplant',
   'no sets': 'keine Sätze',
   'Delete workout?': 'Training löschen?',
   'This removes it from your history for good.': 'Das entfernt es endgültig aus deinem Verlauf.',

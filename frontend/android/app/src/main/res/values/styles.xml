@@ -21,74 +21,47 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <!-- Android 12+ draws its own splash first: the icon on the brand's dark, like drawable/splash
+        <!-- Android 12+ draws its own splash first: the icon on black, like drawable/splash
              after it, instead of the system's white in light mode. -->
-        <item name="windowSplashScreenBackground">#FF0C0E12</item>
+        <item name="windowSplashScreenBackground">#FF000000</item>
     </style>
 
     <!-- The accent laid over the theme at start and on every change (AccentTheme.java, #980):
-         selection handles, the native caret and a native field's highlight. -->
-    <style name="Accent.Brand" parent="">
-        <item name="colorAccent">#a3e635</item>
-        <item name="colorControlActivated">#a3e635</item>
-        <item name="android:colorAccent">#a3e635</item>
-        <item name="android:colorControlActivated">#a3e635</item>
-        <item name="android:textColorHighlight">#66a3e635</item>
+         selection handles, the native caret and a native field's highlight. One overlay per
+         theme, in the theme's own accent; the highlight is the accent at 40% opacity. -->
+    <style name="Accent.Super" parent="">
+        <item name="colorAccent">#FFD400</item>
+        <item name="colorControlActivated">#FFD400</item>
+        <item name="android:colorAccent">#FFD400</item>
+        <item name="android:colorControlActivated">#FFD400</item>
+        <item name="android:textColorHighlight">#66FFD400</item>
     </style>
-    <style name="Accent.Lime" parent="">
-        <item name="colorAccent">#30d158</item>
-        <item name="colorControlActivated">#30d158</item>
-        <item name="android:colorAccent">#30d158</item>
-        <item name="android:colorControlActivated">#30d158</item>
-        <item name="android:textColorHighlight">#6630d158</item>
+    <style name="Accent.Fiery" parent="">
+        <item name="colorAccent">#C1121F</item>
+        <item name="colorControlActivated">#C1121F</item>
+        <item name="android:colorAccent">#C1121F</item>
+        <item name="android:colorControlActivated">#C1121F</item>
+        <item name="android:textColorHighlight">#66C1121F</item>
     </style>
-    <style name="Accent.Sky" parent="">
-        <item name="colorAccent">#0a84ff</item>
-        <item name="colorControlActivated">#0a84ff</item>
-        <item name="android:colorAccent">#0a84ff</item>
-        <item name="android:colorControlActivated">#0a84ff</item>
-        <item name="android:textColorHighlight">#660a84ff</item>
+    <style name="Accent.Summer" parent="">
+        <item name="colorAccent">#FFB703</item>
+        <item name="colorControlActivated">#FFB703</item>
+        <item name="android:colorAccent">#FFB703</item>
+        <item name="android:colorControlActivated">#FFB703</item>
+        <item name="android:textColorHighlight">#66FFB703</item>
     </style>
-    <style name="Accent.Orange" parent="">
-        <item name="colorAccent">#ff9f0a</item>
-        <item name="colorControlActivated">#ff9f0a</item>
-        <item name="android:colorAccent">#ff9f0a</item>
-        <item name="android:colorControlActivated">#ff9f0a</item>
-        <item name="android:textColorHighlight">#66ff9f0a</item>
+    <style name="Accent.Olive" parent="">
+        <item name="colorAccent">#DCA15D</item>
+        <item name="colorControlActivated">#DCA15D</item>
+        <item name="android:colorAccent">#DCA15D</item>
+        <item name="android:colorControlActivated">#DCA15D</item>
+        <item name="android:textColorHighlight">#66DCA15D</item>
     </style>
-    <style name="Accent.Violet" parent="">
-        <item name="colorAccent">#bf5af2</item>
-        <item name="colorControlActivated">#bf5af2</item>
-        <item name="android:colorAccent">#bf5af2</item>
-        <item name="android:colorControlActivated">#bf5af2</item>
-        <item name="android:textColorHighlight">#66bf5af2</item>
-    </style>
-    <style name="Accent.Pink" parent="">
-        <item name="colorAccent">#ff375f</item>
-        <item name="colorControlActivated">#ff375f</item>
-        <item name="android:colorAccent">#ff375f</item>
-        <item name="android:colorControlActivated">#ff375f</item>
-        <item name="android:textColorHighlight">#66ff375f</item>
-    </style>
-    <style name="Accent.Red" parent="">
-        <item name="colorAccent">#ff453a</item>
-        <item name="colorControlActivated">#ff453a</item>
-        <item name="android:colorAccent">#ff453a</item>
-        <item name="android:colorControlActivated">#ff453a</item>
-        <item name="android:textColorHighlight">#66ff453a</item>
-    </style>
-    <style name="Accent.Teal" parent="">
-        <item name="colorAccent">#40c8e0</item>
-        <item name="colorControlActivated">#40c8e0</item>
-        <item name="android:colorAccent">#40c8e0</item>
-        <item name="android:colorControlActivated">#40c8e0</item>
-        <item name="android:textColorHighlight">#6640c8e0</item>
-    </style>
-    <style name="Accent.Gold" parent="">
-        <item name="colorAccent">#ffd60a</item>
-        <item name="colorControlActivated">#ffd60a</item>
-        <item name="android:colorAccent">#ffd60a</item>
-        <item name="android:colorControlActivated">#ffd60a</item>
-        <item name="android:textColorHighlight">#66ffd60a</item>
+    <style name="Accent.Sage" parent="">
+        <item name="colorAccent">#495758</item>
+        <item name="colorControlActivated">#495758</item>
+        <item name="android:colorAccent">#495758</item>
+        <item name="android:colorControlActivated">#495758</item>
+        <item name="android:textColorHighlight">#66495758</item>
     </style>
 </resources>

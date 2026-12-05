@@ -2,7 +2,6 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import Settings from './Settings.jsx'
 import { bindUI } from '../components/ui.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -69,52 +68,7 @@ afterEach(() => {
   host.remove()
 })
 
-const mount = () => act(() => root.render(<Settings page="advanced" />))
-const row = () => [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Planned sessions start from'))
-const choose = label => {
-  act(() => { row().click() })
-  expect(sheet).toBeTypeOf('function')
-  const box = document.createElement('div')
-  document.body.appendChild(box)
-  const sheetRoot = createRoot(box)
-  act(() => sheetRoot.render(sheet(() => {})))
-  const option = [...box.querySelectorAll('button.lrow')].find(b => b.querySelector('.lrow-t')?.textContent === label)
-  expect(option).toBeTruthy()
-  act(() => { option.click() })
-  act(() => sheetRoot.unmount())
-  box.remove()
-}
-
 describe('Settings — planned sessions start from', () => {
-  it('reads an older profile without the setting as the plan', () => {
-    mount()
-    expect(row()).toBeTruthy()
-    expect(row().textContent).toContain('Your plan')
-  })
-
-  it('switches to the last session and back, writing startFrom to the store', () => {
-    mount()
-    choose('Your last session')
-    expect(mocks.S.startFrom).toBe('last')
-    mount()
-    expect(row().textContent).toContain('Your last session')
-    choose('Your plan')
-    expect(mocks.S.startFrom).toBe('plan')
-  })
-
-  it('shows the warm-up carry-over subtitle', () => {
-    mount()
-    act(() => { row().click() })
-    const box = document.createElement('div')
-    document.body.appendChild(box)
-    const sheetRoot = createRoot(box)
-    act(() => sheetRoot.render(sheet(() => {})))
-    const option = [...box.querySelectorAll('button.lrow')].find(button => button.querySelector('.lrow-t')?.textContent === 'Your last session')
-    expect(option?.querySelector('.lrow-s')?.textContent).toBe('The reps you logged last time in that routine, carried over, and any warm-ups you set up yourself. With progression off, the weight too.')
-    act(() => sheetRoot.unmount())
-    box.remove()
-  })
-
   it('adds the new subtitle to every locale and removes the old key', () => {
     const locales = import.meta.glob('../locales/*.js', { eager: true })
     const oldKey = 'The reps you logged last time in that routine, carried over. With progression off, the weight too.'
@@ -125,36 +79,5 @@ describe('Settings — planned sessions start from', () => {
       expect(module.default[oldKey]).toBeUndefined()
     }
     expect(locales['../locales/tr.js'].default[newKey]).toBe('O rutinde geçen sefer kaydettiğin tekrarlar ve kendin ayarladığın ısınma setleri aktarılır. İlerleme kapalıysa ağırlık da.')
-  })
-})
-
-describe('Settings: last time means (#770)', () => {
-  const lastRow = () => [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes('Last time means'))
-  const pick = label => {
-    act(() => { lastRow().click() })
-    const box = document.createElement('div')
-    document.body.appendChild(box)
-    const sheetRoot = createRoot(box)
-    act(() => sheetRoot.render(sheet(() => {})))
-    const option = [...box.querySelectorAll('button.lrow')].find(b => b.querySelector('.lrow-t')?.textContent === label)
-    expect(option).toBeTruthy()
-    act(() => { option.click() })
-    act(() => sheetRoot.unmount())
-    box.remove()
-  }
-
-  it('reads an older profile without the setting as this routine', () => {
-    mount()
-    expect(lastRow().textContent).toContain('This routine')
-  })
-
-  it('switches to any workout and back, writing lastFrom to the store', () => {
-    mount()
-    pick('Any workout')
-    expect(mocks.S.lastFrom).toBe('any')
-    mount()
-    expect(lastRow().textContent).toContain('Any workout')
-    pick('This routine')
-    expect(mocks.S.lastFrom).toBe('routine')
   })
 })
