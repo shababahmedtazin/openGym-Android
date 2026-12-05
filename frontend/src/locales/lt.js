@@ -479,6 +479,7 @@ export default {
   "Tap a trained day for details · tap any other day to plan a session": "Spustelėkite treniruotą dieną detalei · spustelėkite bet kurią kitą dieną, kad suplanuotumėte sesiją",
   "{0} set": "{0} serija",
   "{0} sets": { one: "{0} serija", few: "{0} serijos", many: "{0} serijos", other: "{0} serijų" },
+  "{0} sets planned": { one: "{0} serija suplanuota", few: "{0} serijos suplanuotos", many: "{0} serijos suplanuotos", other: "{0} serijų suplanuotų" },
   "no sets": "nėra serijų",
   "Delete workout?": "Ištrinti treniruotę?",
   "This removes it from your history for good.": "Tai galutinai pašalins jį iš jūsų istorijos.",

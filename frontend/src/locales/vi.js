@@ -479,6 +479,7 @@ export default {
   'Tap a trained day for details · tap any other day to plan a session': 'Nhấn vào ngày đã tập để xem chi tiết · nhấn ngày khác để lên lịch tập',
   '{0} set': '{0} hiệp',
   '{0} sets': '{0} hiệp',
+  '{0} sets planned': '{0} hiệp đã lên kế hoạch',
   'no sets': 'không có hiệp nào',
   'Delete workout?': 'Xóa buổi tập?',
   'This removes it from your history for good.': 'Thao tác này sẽ xóa vĩnh viễn buổi tập khỏi lịch sử.',
