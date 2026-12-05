@@ -1061,7 +1061,7 @@ h4.sec{
 /* The routine editor's exercise rows (§6.2): 64dp cards, the sets×reps line 20px bold.
    Scoped to the editor's rows (data-routine-row) so the Routines list's rows keep their look. */
 [data-routine-row] .item{min-height:64px}
-[data-routine-row] .item .ss{font-size:1.25rem;font-weight:700;color:var(--label)}
+[data-routine-row] .item .ss{font-size:1.25rem;font-weight:700;color:var(--label-2)}
 @media (hover:hover) and (pointer:fine){
   .routine-grip{display:flex}
   .routine-grip:hover{color:var(--label-2)}
@@ -1154,7 +1154,7 @@ h4.sec{
    rows before that). So a strip never scrolls vertically (overflow-y:hidden), keeps its sideways
    overscroll to itself, and leaves both pan axes to the browser: a sideways swipe scrolls the
    strip, a vertical one that starts on it scrolls the page (pan-x alone used to swallow that). */
-.chips,.seg.seg-scroll,.fv-strip,.pc-picks,.sharew-pick,.ci-rail,.tr-controls .tr-chips,.hm-wrap,.pcard-tabs,.chips-row{
+.chips,.seg.seg-scroll,.fv-strip,.pc-picks,.sharew-pick,.ci-rail,.tr-controls .tr-chips,.hm-wrap,.pcard-tabs,.chips-row,.home-swipe{
   overflow-y:hidden;overscroll-behavior-x:contain;overscroll-behavior-y:auto;touch-action:pan-x pan-y}
 :is(.chips,.seg.seg-scroll,.fv-strip,.pc-picks,.sharew-pick,.ci-rail,.tr-chips,.pcard-tabs,.chips-row) :is(.chip,button)::before{top:0;bottom:0}
 /* The chip hit-area (.chip::before, inset:-6px) must not poke out of the strip vertically:
@@ -2848,6 +2848,9 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
   .bm-m.l1{fill:var(--acc-line)}
   .bm-m.l2{fill:var(--acc)}
   .bm-m.l3{fill:var(--acc)}
+  .hm-c.l1{background:var(--surface-3)}
+  .hm-c.l2{background:var(--acc-soft)}
+  .hm-c.l3{background:var(--acc)}
   .hm-fatigue .bm-m.l1{fill:rgba(255,214,10,0.32)}
 }
 .hm-fatigue .hm-c.l4{background:var(--red)}

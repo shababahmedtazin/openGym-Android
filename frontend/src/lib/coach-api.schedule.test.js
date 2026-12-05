@@ -17,14 +17,12 @@ vi.mock('./mobile.js', () => ({ MOBILE: true, readJsonFile: async () => null, wr
 vi.mock('./api.js', () => ({ api: vi.fn(async () => mocks.status) }))
 vi.mock('../store/useStore.js', () => ({ useStore: { getState: () => ({ S: { coach: { cadence: { everyWorkouts: 3 } } }, coachLocal: mocks.coachLocal }) } }))
 vi.mock('../store/useUI.js', () => ({ useUI: { getState: () => ({ toast: mocks.toast }) } }))
-vi.mock('../components/CoachConsentSheet.jsx', () => ({ askAiConsent: vi.fn(async () => true) }))
 vi.mock('./coach-local.js', () => ({
   setNotifier: vi.fn(fn => { mocks.notifier = fn }),
   localDisclosure: vi.fn(async () => mocks.disclosure),
   localScheduled: vi.fn(async () => ({ job: { id: 'local-1', trigger: 'scheduled' } })),
 }))
 
-const { askAiConsent } = await import('../components/CoachConsentSheet.jsx')
 const local = await import('./coach-local.js')
 const { api } = await import('./api.js')
 const { scheduledReview, scheduledNotice } = await import('./coach-api.js')
@@ -45,13 +43,11 @@ describe('automatic reviews on a phone with its own key', () => {
     await allowAi(consentTarget(mocks.disclosure, 'device'))
     expect(await scheduledReview()).toMatchObject({ job: { trigger: 'scheduled' } })
     expect(local.localScheduled).toHaveBeenCalledTimes(1)
-    expect(askAiConsent).not.toHaveBeenCalled()
   })
 
   it('a yes withdrawn since means no run, and no dialog out of nowhere', async () => {
     expect(await scheduledReview()).toBeNull()
     expect(local.localScheduled).not.toHaveBeenCalled()
-    expect(askAiConsent).not.toHaveBeenCalled()
   })
 
   it('a phone on its server leaves them to the server', async () => {

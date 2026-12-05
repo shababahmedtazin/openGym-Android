@@ -461,6 +461,7 @@ export default {
   'Tap a trained day for details · tap any other day to plan a session': 'Dotknij dnia z treningiem, aby zobaczyć szczegóły · dotknij innego dnia, aby zaplanować',
   '{0} set': '{0} seria',
   '{0} sets': { one: '{0} seria', few: '{0} serie', many: '{0} serii' },
+  '{0} sets planned': { one: '{0} seria zaplanowana', few: '{0} serie zaplanowane', many: '{0} serii zaplanowanych' },
   'no sets': 'brak serii',
   'Delete workout?': 'Usunąć trening?',
   'This removes it from your history for good.': 'To usunie go z historii na zawsze.',

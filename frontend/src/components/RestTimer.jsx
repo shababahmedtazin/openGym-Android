@@ -99,6 +99,9 @@ export default function RestTimer() {
   const countIn = useUI(s => s.countIn)
   const autoSay = useUI(s => s.autoSay)
   const { addRest, skipRest, pauseRest, resumeRest, finishWorkEarly, stopWork, goNow, stopAuto } = useUI()
+  // (Hooks must all run before any early return below: useStore after the count-in/work
+  // returns rendered fewer hooks than the rest branch and broke the dock/ready tests.)
+  const S = useStore(s => s.S)
   const on = countIn || work || timer
   const actsRef = useRef(null)
   const skipFits = useSkipFits(actsRef, [!!timer && !work, t('Skip'), t('Dismiss')])
@@ -159,7 +162,6 @@ export default function RestTimer() {
   // turns Ready, so a thumb on +15 never lands on −15.
   const label = timer.kind === 'switch' ? t('Switch sides') : timer.paused ? t('Paused') : t('Rest')
   // The next set after this rest, for the preview under the clock ("Next: Bench press, 80 kg × 8").
-  const S = useStore(s => s.S)
   const nextLine = !timer.ready ? restNextLine(S, timer.forIdx) : ''
   // A rest before a hold that starts by itself says which one, and offers Stop auto under the
   // rest's own buttons (which keep their places: Pause, +15 s and Skip are the chain's for a rest).

@@ -2,11 +2,13 @@
 // 12 px from it on every one of them (#704, #764). Each page lays its header out inline, so this
 // reads the source: the block right after the chevron is the title, at marginInlineStart 12,
 // with no font size of its own.
+// (Muscles is NOT here: Phase 5 moved it to the shared TopBar, so its back chevron is rendered
+// by TopBar.jsx, not inline in Muscles.jsx. Restoring an inline one would show two back buttons.)
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const PAGES = ['History', 'CheckIn', 'Measurements', 'Muscles', 'ProgressPhotos', 'StructuralBalance']
+const PAGES = ['History', 'CheckIn', 'Measurements', 'ProgressPhotos', 'StructuralBalance']
 
 const titleAfterBack = name => {
   const src = readFileSync(fileURLToPath(new URL(`./${name}.jsx`, import.meta.url)), 'utf8')

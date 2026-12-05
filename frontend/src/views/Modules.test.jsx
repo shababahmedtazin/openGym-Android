@@ -69,15 +69,18 @@ describe('the Modules page', () => {
   })
 
   it('a switch writes that one module, and the preset turns Custom', () => {
+    // (Was 'Seasonal themes': the seasonal module went with the seasonal themes in Phase 1b,
+    // so the switch now flips Form videos instead. Community is hidden here — no signed-in
+    // user, so libraryOn is false — leaving 11 shown modules, 10 on after the flip.)
     mount()
-    act(() => sw('Seasonal themes').click())
-    expect(mocks.S.modules).toEqual({ seasonal: false })
+    act(() => sw('Form videos').click())
+    expect(mocks.S.modules).toEqual({ videos: false })
     mount()
-    expect(sw('Seasonal themes').getAttribute('aria-checked')).toBe('false')
+    expect(sw('Form videos').getAttribute('aria-checked')).toBe('false')
     expect(row('Start from').querySelector('.lrow-v').textContent).toBe('Custom')
-    expect(host.textContent).toContain('11 of 12 modules on.')
-    act(() => sw('Seasonal themes').click())
-    expect(isOn(mocks.S, 'seasonal')).toBe(true)
+    expect(host.textContent).toContain('10 of 11 modules on.')
+    act(() => sw('Form videos').click())
+    expect(isOn(mocks.S, 'videos')).toBe(true)
   })
 
   it('the preset row picks a preset for every module at once', () => {
