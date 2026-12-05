@@ -459,6 +459,7 @@ export default {
   // --- workout lifecycle ---
   '{0} set': '{0} sorozat',
   '{0} sets': '{0} sorozat',
+  '{0} sets planned': '{0} sorozat tervezve',
   'no sets': 'nincs sorozat',
   'Delete workout?': 'Törlöd az edzést?',
   'This removes it from your history for good.': 'Ez véglegesen eltávolítja az előzményeidből.',
