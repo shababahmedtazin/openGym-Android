@@ -488,6 +488,7 @@ export default {
   "Tap a trained day for details · tap any other day to plan a session": "Tryk på en træningsdag for detaljer · tryk på en anden dag for at planlægge et pas",
   "{0} set": "{0} sæt",
   "{0} sets": "{0} sæt",
+  "{0} sets planned": "{0} sæt planlagt",
   "no sets": "ingen sæt",
   "Delete workout?": "Slet passet?",
   "This removes it from your history for good.": "Dette fjerner det permanent fra din historik.",

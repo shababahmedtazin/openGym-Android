@@ -1028,6 +1028,7 @@ export const PT_BR_OVERRIDES = {
   'Copy': 'Cópia',
   'Search…': 'Buscar…',
   '{0} planned for {1}': '{0} planejado para {1}',
+  '{0} sets planned': '{0} séries planejadas',
   'Planned': 'Planejado',
   'Completed': 'Concluído',
   'Weekly muscle volume': 'Volume muscular semanal',
