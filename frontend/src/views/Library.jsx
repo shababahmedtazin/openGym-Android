@@ -130,10 +130,12 @@ export default function Library() {
       {BODYPARTS.map(b => <button key={b} className={'chip' + (bp === b ? ' on ichip' : '')} aria-pressed={bp === b}
         onClick={() => { setBp(bp === b ? '' : b); setShown(40) }}>{t(b)}{bp === b && <Icon name="xmark" />}</button>)}
     </div>
-    {/* Equipment as chips (plan §6.6): All, then the equipment the current pool has. */}
+    {/* Equipment as chips (plan §6.6): the same 'Any equipment' the exercise picker and the
+        Filters sheet call it — 'All' here read as all body parts next to the body-part row, and
+        hid the body-part filter's own clear from anything looking for it. */}
     {eqOpts.length > 1 && <div className="chips lib-eq" style={{ marginTop: 8 }}>
       <button type="button" className={'chip nocap' + (!eqOn ? ' on' : '')} aria-pressed={!eqOn}
-        onClick={() => { setEq(''); setShown(40) }}>{t('All')}</button>
+        onClick={() => { setEq(''); setShown(40) }}>{t('Any equipment')}</button>
       {eqOpts.map(x => <button key={x} type="button" className={'chip' + (eqOn === x ? ' on' : '')} aria-pressed={eqOn === x}
         onClick={() => { setEq(x); setShown(40) }}>{t(x)}</button>)}
     </div>}

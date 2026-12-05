@@ -145,7 +145,7 @@ export const SEARCH = [
   { page: 'workout', title: 'Record hints', icon: 'trophy', tint: 'var(--yellow)', kw: 'live widget live activities lock screen dynamic island notification record pr hint', when: c => c.recordHints !== false },
   { page: 'workout', title: 'Calories', icon: 'flame', tint: 'var(--orange)', kw: 'live widget live activities lock screen dynamic island notification calories kcal energy' },
   { page: 'workout', title: 'Exercise picture', icon: 'image', tint: 'var(--teal)', kw: 'live widget live activities lock screen dynamic island notification picture still image' },
-  { page: 'workout', title: 'Weight and reps', icon: 'slider', tint: 'var(--blue)', kw: 'live widget live activities lock screen dynamic island notification buttons plus minus weight reps' },
+  { page: 'workout', title: 'Weight and reps', icon: 'slider', tint: 'var(--blue)', kw: 'live widget live activities lock screen dynamic island notification buttons plus minus weight reps off not showing try' },
   { page: 'workout', title: '+15 s on rests', icon: 'timer', tint: 'var(--green)', kw: 'live widget live activities lock screen dynamic island notification buttons rest longer add time', when: c => !c.android },
   { page: 'workout', title: 'Next exercise', icon: 'skipForward', tint: 'var(--blue)', kw: 'live widget live activities lock screen dynamic island notification buttons next exercise skip' },
   { page: 'workout', title: 'Pause', icon: 'pause', tint: 'var(--grey)', kw: 'live widget live activities lock screen dynamic island notification buttons pause workout' },

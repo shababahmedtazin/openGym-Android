@@ -64,7 +64,11 @@ describe('History grows as it is scrolled', () => {
     expect(rows(host)).toBe(150)
     // all there: nothing left to observe
     expect(observers).toHaveLength(0)
-    expect(host.querySelector('.list .item:last-child .tt').textContent).toBe('Push 0')
+    // NB: `.list .item:last-child` no longer finds the last row — every row's .item is the
+    // sole child of its SwipeRow .swfront (so every .item is a :last-child), and the rows are
+    // split across one .list per week. Take the last .item in the document instead.
+    const items = host.querySelectorAll('.list .item')
+    expect(items[items.length - 1].querySelector('.tt').textContent).toBe('Push 0')
   })
 
   it('coming back renders as many rows as before (so the scroll position can be restored)', async () => {
