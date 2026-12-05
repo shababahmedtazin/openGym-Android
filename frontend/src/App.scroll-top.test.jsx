@@ -57,10 +57,13 @@ afterEach(() => {
   localStorage.removeItem('gym_guest')
 })
 
+// Stats' History button is the TopBar's History action now (Phase 5), not a .hdr button.
+const statsHistory = '#app .topbar button[aria-label="History"]'
+
 describe('on a long page', () => {
   it('the button comes in far down, and a tap glides to the top', async () => {
     await start('#/stats')
-    await appear('#app .hdr button[aria-label="History"]')
+    await appear(statsHistory)
     expect(document.querySelector('#totop.on')).toBeNull()
     await scrolledTo(2400)
     expect(document.querySelector('#totop.on')).toBeTruthy()
@@ -74,7 +77,7 @@ describe('on a long page', () => {
   it('keeps the bottom room while the page glides up, and lets it go near the top', async () => {
     window.scrollTo = vi.fn(x => { scrolls.push(x) })   // a glide: nothing moves yet
     await start('#/stats')
-    await appear('#app .hdr button[aria-label="History"]')
+    await appear(statsHistory)
     await scrolledTo(2400)
     expect(document.body.classList.contains('totop-on')).toBe(true)
     await tap(document.querySelector('#totop'))
@@ -86,7 +89,7 @@ describe('on a long page', () => {
 
   it('the tab you are on, tapped again, glides to the top too', async () => {
     await start('#/stats')
-    await appear('#app .hdr button[aria-label="History"]')
+    await appear(statsHistory)
     await scrolledTo(1500)
     await tap([...document.querySelectorAll('#tabbar button')].find(b => b.textContent === 'Stats'))
     expect(window.location.hash).toBe('#/stats')
@@ -95,9 +98,9 @@ describe('on a long page', () => {
 
   it('leaves the remembered position alone: back from History lands where Stats was', async () => {
     await start('#/stats')
-    await appear('#app .hdr button[aria-label="History"]')
+    await appear(statsHistory)
     await scrolledTo(3000)
-    await tap(document.querySelector('#app .hdr button[aria-label="History"]'))
+    await tap(document.querySelector(statsHistory))
     expect(window.location.hash).toBe('#/history')
     expect(scrolls.at(-1)).toEqual([0, 0])
     await tap(await appear('#app [data-back]'))

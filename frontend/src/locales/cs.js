@@ -479,6 +479,7 @@ export default {
   'Tap a trained day for details · tap any other day to plan a session': 'Klepnutím na odcvičený den zobrazíš podrobnosti · klepnutím na jiný den naplánuješ trénink',
   '{0} set': '{0} série',
   '{0} sets': { one: '{0} série', few: '{0} série', many: '{0} série', other: '{0} sérií' },
+  '{0} sets planned': { one: '{0} série naplánovaná', few: '{0} série naplánované', many: '{0} série naplánované', other: '{0} sérií naplánovaných' },
   'no sets': 'žádné série',
   'Delete workout?': 'Smazat trénink?',
   'This removes it from your history for good.': 'Tím ho natrvalo odstraníš z historie.',

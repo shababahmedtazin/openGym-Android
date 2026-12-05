@@ -28,6 +28,8 @@ import { fetchToStore, mayFetch } from '../lib/media-sync.js'
 import { prefetchAllowed } from '../lib/media-prefetch.js'
 import { LOOP_MAX_SEC } from '../lib/media-limits.js'
 import Icon from './Icon.jsx'
+import { youtubeId } from '../lib/youtube.js'
+import YouTubeVideo from './YouTubeVideo.jsx'
 
 /** Opens a link after a tap: sanitised again here, since plan files and backups can bring any
  *  string in, and in a new browsing context with no opener and no Referer. */
@@ -115,8 +117,8 @@ export function CustomThumb({ ex }) {
 export function LinkCard({ url, compact, mini }) {
   const u = cleanUrl(url)
   if (!u) return null
-  // (A YouTube link used to mount an embedded player here; that component is gone with
-  // YouTubeVideo, so the link falls through to the plain link card below and opens externally.)
+  const yt = youtubeId(u)
+  if (yt) return <YouTubeVideo key={yt} videoId={yt} compact={compact} mini={mini} />
   const video = linkKind(u) === 'video'
   let host = ''
   try { host = new URL(u).hostname } catch { /* cleanUrl already vouched for it */ }

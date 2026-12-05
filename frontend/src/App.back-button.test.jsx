@@ -41,7 +41,7 @@ beforeEach(async () => {
   scrolls = []
   window.scrollTo = vi.fn((x, y) => { scrolls.push([x, y]); Object.defineProperty(window, 'scrollY', { configurable: true, value: y }) })
   await act(async () => { root.render(<App />) })
-  await appear('#app .hdr button[aria-label="History"]')   // Stats loads on demand too
+  await appear('#app .topbar button[aria-label="History"]')   // Stats loads on demand too; its History action lives in the TopBar now, not a .hdr
 })
 afterEach(() => {
   act(() => root.unmount())
@@ -53,7 +53,7 @@ afterEach(() => {
 describe("a page's own back button", () => {
   it('brings Stats back where it was scrolled, not at the top', async () => {
     await scrolledTo(900)
-    await tap(document.querySelector('#app .hdr button[aria-label="History"]'))
+    await tap(document.querySelector('#app .topbar button[aria-label="History"]'))
     expect(window.location.hash).toBe('#/history')
     expect(scrolls.at(-1)).toEqual([0, 0])          // a page you open starts at the top
     await tap(await appear('#app [data-back]'))
@@ -71,14 +71,17 @@ describe("a page's own back button", () => {
 
   it('a page opened at the top is remembered at the top, though no scroll event says so', async () => {
     const row = text => [...document.querySelectorAll('#app button, #app [role="button"]')].find(b => b.textContent.trim().startsWith(text))
-    await go('#/settings/workout')
+    // Timer alerts → Voice is the surviving one-level-deeper pair: the Workout page's
+    // Fine-tuning page is gone (Phase 7), and the Voice row only shows while spoken cues are on.
+    act(() => useStore.getState().update(s => { s.spokenCues = true }))
+    await go('#/settings/alerts')
     await scrolledTo(400)                                    // an earlier visit, left halfway down
     await go('#/settings')
-    await tap(await appear(() => row('Workout')))            // opened again: at the top
-    expect(window.location.hash).toBe('#/settings/workout')
-    await tap(row('Fine-tuning'))
+    await tap(await appear(() => row('Timer alerts')))      // opened again: at the top
+    expect(window.location.hash).toBe('#/settings/alerts')
+    await tap(await appear(() => row('Voice')))
     await tap(document.querySelector('#app [data-back]'))    // back the way it came
-    expect(window.location.hash).toBe('#/settings/workout')
+    expect(window.location.hash).toBe('#/settings/alerts')
     expect(scrolls.at(-1)).toEqual([0, 0])
   })
 })

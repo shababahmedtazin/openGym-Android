@@ -492,6 +492,7 @@ export default {
   'Tap a trained day for details · tap any other day to plan a session': 'বিস্তারিত দেখতে ট্রেন করা দিনে ট্যাপ করুন · সেশন প্ল্যান করতে অন্য যেকোনো দিনে ট্যাপ করুন',
   '{0} set': '{0}টি সেট',
   '{0} sets': '{0}টি সেট',
+  '{0} sets planned': '{0}টি সেট পরিকল্পিত',
   'no sets': 'কোনো সেট নেই',
   'Delete workout?': 'ওয়ার্কআউট মুছবেন?',
   'This removes it from your history for good.': 'এটি আপনার ইতিহাস থেকে স্থায়ীভাবে সরিয়ে দেয়।',

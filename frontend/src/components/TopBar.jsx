@@ -36,7 +36,12 @@ export default function TopBar() {
   const { title, subtitle, back, actions = [] } = topbar
   return (
     <header className="topbar">
-      {back && <button className="iconbtn" onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))} aria-label={t('Back')}><Icon name="chevronLeft" /></button>}
+      {/* data-back on a named route is what App.jsx's capture-phase click handler reads to know
+          where a back tap lands, so the page it goes to comes back scrolled where it was: without
+          it a TopBar back pushed its page at the top, the way the old .hdr buttons used to before
+          they carried one. A plain back goes back in history (a POP), which App.jsx already
+          restores, so it needs no destination. */}
+      {back && <button className="iconbtn" data-back={typeof back === 'string' ? back : undefined} onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))} aria-label={t('Back')}><Icon name="chevronLeft" /></button>}
       <div className="topbar-titles">
         <h1>{title}</h1>
         {subtitle && <div className="topbar-sub">{subtitle}</div>}
