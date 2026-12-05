@@ -463,6 +463,7 @@ export default {
   'Tap a trained day for details · tap any other day to plan a session': 'Tocca un giorno allenato per i dettagli · tocca un altro giorno per pianificare',
   '{0} set': '{0} serie',
   '{0} sets': '{0} serie',
+  '{0} sets planned': '{0} serie pianificate',
   'no sets': 'nessuna serie',
   'Delete workout?': 'Eliminare allenamento?',
   'This removes it from your history for good.': 'Verrà rimosso per sempre dalla cronologia.',
