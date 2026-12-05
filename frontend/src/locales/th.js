@@ -459,6 +459,7 @@ export default {
   // --- workout lifecycle ---
   '{0} set': '{0} เซ็ต',
   '{0} sets': '{0} เซ็ต',
+  '{0} sets planned': '{0} เซ็ตที่วางแผนไว้',
   'no sets': 'ไม่มีเซ็ต',
   'Delete workout?': 'ลบการออกกำลังกายนี้?',
   'This removes it from your history for good.': 'จะลบออกจากประวัติอย่างถาวร',
